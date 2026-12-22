@@ -5,17 +5,17 @@ set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SRC_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 VERSION=$("$SRC_DIR/scripts/extract_version.sh")
-OUTPUT_DIR=${MPZ_OUTPUT_DIR:-$HOME/Desktop}
-TMP_DIR=$(mktemp -d -t mpz-build-macos-qt6-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+OUTPUT_DIR=${MUSIK_OUTPUT_DIR:-$HOME/Desktop}
+TMP_DIR=$(mktemp -d -t musik-build-macos-qt6-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
 cd "$TMP_DIR"
 
 SUFFIX="${PACKAGE_VERSION:+-$PACKAGE_VERSION}"
-ARTIFACT_NAME=mpz-$VERSION$SUFFIX-macos-universal
+ARTIFACT_NAME=musik-$VERSION$SUFFIX-macos-universal
 # Name shown in Finder / Applications / "Open With" — this is the on-disk
 # bundle name, which is what macOS displays (CFBundleDisplayName only applies
 # when it matches the filesystem name). Kept separate from the versioned
 # DMG/artifact file name on purpose.
-APP_NAME="mpz music player"
+APP_NAME="musik music player"
 
 echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"
@@ -42,25 +42,25 @@ if [ -z "$MACDEPLOYQT" ] || [ ! -x "$MACDEPLOYQT" ]; then
     exit 1
 fi
 
-"$MACDEPLOYQT" ./mpz.app -always-overwrite -verbose=1
+"$MACDEPLOYQT" ./musik.app -always-overwrite -verbose=1
 
 # Ad-hoc codesign: enough for Gatekeeper "right-click → Open" bypass,
 # not enough for redistribution without warnings. Replace later with
 # Developer ID signing when an Apple Developer account exists.
-codesign --deep --force --sign - ./mpz.app
+codesign --deep --force --sign - ./musik.app
 
 mkdir -p "$OUTPUT_DIR"
 rm -rf "$OUTPUT_DIR/$APP_NAME.app" "$OUTPUT_DIR/$ARTIFACT_NAME.dmg"
-cp -R ./mpz.app "$OUTPUT_DIR/$APP_NAME.app"
+cp -R ./musik.app "$OUTPUT_DIR/$APP_NAME.app"
 
-VOL_NAME="mpz music player"
+VOL_NAME="musik music player"
 STAGE_DIR="$TMP_DIR/dmg_stage"
 RW_DMG="$TMP_DIR/rw.dmg"
 MOUNT_POINT="/Volumes/$VOL_NAME"
 
 rm -rf "$STAGE_DIR"
 mkdir -p "$STAGE_DIR"
-cp -R ./mpz.app "$STAGE_DIR/$APP_NAME.app"
+cp -R ./musik.app "$STAGE_DIR/$APP_NAME.app"
 ln -s /Applications "$STAGE_DIR/Applications"
 
 hdiutil create -volname "$VOL_NAME" -srcfolder "$STAGE_DIR" \

@@ -407,5 +407,5 @@ void TestSettingsDialog::applySavesEditedShortcuts() {
   QCOMPARE(shortcuts->sequenceFor(spec.action), QKeySequence::fromString("Ctrl+Alt+Z", QKeySequence::PortableText));
 }
 
-MPZ_GUI_TEST_MAIN(TestSettingsDialog)
+MUSIK_GUI_TEST_MAIN(TestSettingsDialog)
 #include "tst_settingsdialog.moc"

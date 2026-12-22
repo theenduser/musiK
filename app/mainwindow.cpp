@@ -6,7 +6,7 @@
 #include "lyrics/lyricswidget.h"
 #include "playlist_ui/trackinfodialog.h"
 #include "icons.h"
-#include "mpzapplication.h"
+#include "musikapplication.h"
 #include "asynctasks.h"
 #include "textelide.h"
 
@@ -76,7 +76,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->verticalLayout->insertWidget(1, banner);
   QIcon app_icon;
   for (const QString &size : {"16x16", "22x22", "24x24", "32x32", "48x48", "64x64", "256x256"})
-    app_icon.addFile(":/app/resources/icons/" + size + "/mpz.png");
+    app_icon.addFile(":/app/resources/icons/" + size + "/musik.png");
   setWindowIcon(app_icon);
 
   tasks = new BackgroundTasks(this);
@@ -450,7 +450,7 @@ void MainWindow::setupWindowsMediaControls() {
 #ifdef Q_OS_WIN
 void MainWindow::setupWindowsTaskbar() {
   win_taskbar = new WindowsTaskbar(player, this, this);
-  connect(static_cast<MpzApplication *>(qApp), &MpzApplication::paletteChanged, win_taskbar, &WindowsTaskbar::refresh);
+  connect(static_cast<MusikApplication *>(qApp), &MusikApplication::paletteChanged, win_taskbar, &WindowsTaskbar::refresh);
 }
 #endif
 
@@ -597,7 +597,7 @@ void MainWindow::openSettings() {
   SettingsDialog dlg(global_conf, local_conf, shortcuts, this);
   connect(&dlg, &SettingsDialog::trayIconToggled, this, &MainWindow::setupTrayIcon);
   connect(&dlg, &SettingsDialog::waveformToggled, player, &Playback::Controller::setWaveformEnabled);
-  connect(&dlg, &SettingsDialog::colorSchemeChanged, static_cast<MpzApplication *>(qApp), &MpzApplication::applyColorScheme);
+  connect(&dlg, &SettingsDialog::colorSchemeChanged, static_cast<MusikApplication *>(qApp), &MusikApplication::applyColorScheme);
 #ifdef ENABLE_GAPLESS
   connect(&dlg, &SettingsDialog::crossfadeChanged, this, &MainWindow::applyCrossfade);
 #endif
@@ -614,7 +614,7 @@ void MainWindow::setupTrayIcon() {
     return;
   }
   trayicon = new TrayIcon(this);
-  connect(static_cast<MpzApplication *>(qApp), &MpzApplication::paletteChanged, trayicon, &TrayIcon::refreshIcons);
+  connect(static_cast<MusikApplication *>(qApp), &MusikApplication::paletteChanged, trayicon, &TrayIcon::refreshIcons);
   connect(player, &Playback::Controller::started, trayicon, &TrayIcon::on_playerStarted);
   connect(player, &Playback::Controller::stopped, trayicon, &TrayIcon::on_playerStopped);
   connect(player, &Playback::Controller::paused, trayicon, &TrayIcon::on_playerPaused);
@@ -744,7 +744,7 @@ void MainWindow::setupUpdateChecker() {
 
 #if defined(ENABLE_CRASH_HANDLER)
 void MainWindow::setupCrashReporter() {
-  const QString path = QString::fromStdString(mpz::crash_log_path());
+  const QString path = QString::fromStdString(musik::crash_log_path());
   if (path.isEmpty()) {
     return;
   }

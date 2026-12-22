@@ -188,7 +188,7 @@ void TestMpdConnection::probe_reportsATimeoutWhenTheServerNeverAnswers() {
 
 void TestMpdConnection::probe_reportsHostNotFoundForAnUnresolvableHost() {
   // .invalid is reserved, so it must never resolve.
-  const auto result = client->probe(QUrl("mpd://mpz-nothing-here.invalid:6600"));
+  const auto result = client->probe(QUrl("mpd://musik-nothing-here.invalid:6600"));
   QVERIFY(!result.first);
   QVERIFY(!result.second.isEmpty());
 }

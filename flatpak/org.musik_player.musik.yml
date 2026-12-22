@@ -1,8 +1,8 @@
-id: org.mpz_player.mpz
+id: org.musik_player.musik
 runtime: org.kde.Platform
 runtime-version: '6.11'
 sdk: org.kde.Sdk
-command: mpz
+command: musik
 
 finish-args:
   - --socket=wayland
@@ -19,7 +19,7 @@ finish-args:
   - --filesystem=/run/media
 
 modules:
-  - name: mpz
+  - name: musik
     buildsystem: cmake-ninja
     builddir: true
     config-opts:
@@ -38,5 +38,5 @@ modules:
       #     type: git
       #     tag-pattern: '^([\d.]+)$'
 
-# flatpak-builder --user --install --force-clean build-flatpak flatpak/org.mpz_player.mpz.yml
-# flatpak run org.mpz_player.mpz
+# flatpak-builder --user --install --force-clean build-flatpak flatpak/org.musik_player.musik.yml
+# flatpak run org.musik_player.musik

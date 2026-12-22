@@ -98,7 +98,7 @@ void TestFileOpen::filesFromARunningInstanceAppendAnotherPlaylist() {
 }
 
 void TestFileOpen::fileOpenEventQueuesUntilDrained() {
-  auto *app = static_cast<MpzApplication *>(qApp);
+  auto *app = static_cast<MusikApplication *>(qApp);
   QFileOpenEvent event(QStringLiteral("/music/dropped.mp3"));
 
   QCoreApplication::sendEvent(app, &event);
@@ -108,8 +108,8 @@ void TestFileOpen::fileOpenEventQueuesUntilDrained() {
 }
 
 void TestFileOpen::fileOpenEventIsDeliveredWhenConnected() {
-  auto *app = static_cast<MpzApplication *>(qApp);
-  QSignalSpy spy(app, &MpzApplication::filesOpened);
+  auto *app = static_cast<MusikApplication *>(qApp);
+  QSignalSpy spy(app, &MusikApplication::filesOpened);
   QFileOpenEvent event(QStringLiteral("/music/opened.mp3"));
 
   QCoreApplication::sendEvent(app, &event);
@@ -119,5 +119,5 @@ void TestFileOpen::fileOpenEventIsDeliveredWhenConnected() {
   QVERIFY(app->drainPendingFiles().isEmpty());
 }
 
-MPZ_GUI_TEST_MAIN(TestFileOpen)
+MUSIK_GUI_TEST_MAIN(TestFileOpen)
 #include "tst_fileopen.moc"

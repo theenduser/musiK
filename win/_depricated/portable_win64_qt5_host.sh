@@ -18,19 +18,19 @@ echo -e "CMake:\t$CMAKE_PATH"
 echo -e "Ninja:\t$NINJA_PATH"
 
 SRC_DIR=$(cd `dirname $0` && cd .. && pwd)
-VERSION=$(gawk 'match($0, /project\(mpz VERSION (.+) LANGUAGES/, m) { print m[1]; }' < CMakeLists.txt | tr -d '\n')
-TMP_DIR=$(mktemp -d -t mpz-build-win64-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+VERSION=$(gawk 'match($0, /project\(musik VERSION (.+) LANGUAGES/, m) { print m[1]; }' < CMakeLists.txt | tr -d '\n')
+TMP_DIR=$(mktemp -d -t musik-build-win64-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
 cd $TMP_DIR
 
-ARTIFACT_NAME=mpz-$VERSION-win64-qt5-portable/
+ARTIFACT_NAME=musik-$VERSION-win64-qt5-portable/
 
 echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"
 echo -e "build dir:\t$TMP_DIR"
 
 cmake -DCMAKE_BUILD_TYPE=Release -GNinja -DUSE_QT5=ON $SRC_DIR && ninja
-windeployqt.exe ./mpz.exe --dir $ARTIFACT_NAME
-cp ./mpz.exe $ARTIFACT_NAME
+windeployqt.exe ./musik.exe --dir $ARTIFACT_NAME
+cp ./musik.exe $ARTIFACT_NAME
 rm -rf $HOME/Desktop/$ARTIFACT_NAME
 cp -R $ARTIFACT_NAME $HOME/Desktop/
 
@@ -38,4 +38,4 @@ echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"
 echo -e "build dir:\t$TMP_DIR"
 
-# gh release upload 1.0.19 ~/Desktop/mpz-1.0.19-win64-portable.zip
+# gh release upload 1.0.19 ~/Desktop/musik-1.0.19-win64-portable.zip

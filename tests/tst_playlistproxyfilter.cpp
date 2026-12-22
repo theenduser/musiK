@@ -40,11 +40,11 @@ private:
 
 void TestPlaylistProxyFilter::initTestCase() {
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
 }
 
 void TestPlaylistProxyFilter::cleanupTestCase() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestPlaylistProxyFilter::init() {
@@ -123,7 +123,7 @@ void TestPlaylistProxyFilter::forwardsReorderAndAppendSignals() {
   QDataStream stream(&bytes, QIODevice::WriteOnly);
   stream << qint32(1) << qint32(0);
   QMimeData mime;
-  mime.setData(QStringLiteral("application/x-mpz-playlist-tracks"), bytes);
+  mime.setData(QStringLiteral("application/x-musik-playlist-tracks"), bytes);
   proxy->activeModel()->dropMimeData(&mime, Qt::MoveAction, 3, 0, QModelIndex());
   QCOMPARE(reordered.count(), 1);
 

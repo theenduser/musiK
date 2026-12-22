@@ -24,7 +24,7 @@
 #include <pthread.h>
 #endif
 
-namespace mpz {
+namespace musik {
 
 namespace {
 

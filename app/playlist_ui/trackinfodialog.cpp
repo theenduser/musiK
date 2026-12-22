@@ -37,14 +37,14 @@
 #include <wavproperties.h>
 #include <wavpackproperties.h>
 #include <xmproperties.h>
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
   #include <dsdiffproperties.h>
   #include <dsfproperties.h>
 #endif
-#if MPZ_TAGLIB_SINCE(2, 1)
+#if MUSIK_TAGLIB_SINCE(2, 1)
   #include <shortenproperties.h>
 #endif
-#if MPZ_TAGLIB_SINCE(2, 2)
+#if MUSIK_TAGLIB_SINCE(2, 2)
   #include <matroskaproperties.h>
 #endif
 
@@ -97,7 +97,7 @@ namespace {
       case TagLib::MPEG::Header::Version1: return "MPEG-1";
       case TagLib::MPEG::Header::Version2: return "MPEG-2";
       case TagLib::MPEG::Header::Version2_5: return "MPEG-2.5";
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
       case TagLib::MPEG::Header::Version4: return "MPEG-4";
 #endif
     }
@@ -134,7 +134,7 @@ namespace {
     return QString();
   }
 
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
   QString mpeg_channel_configuration(TagLib::MPEG::Header::ChannelConfiguration c) {
     switch (c) {
       case TagLib::MPEG::Header::FrontCenter: return "Front Center";
@@ -380,7 +380,7 @@ void TrackInfoDialog::add_other_rows() {
     add_table_row(model_other, "Version", mpeg_version(x->version()));
     add_table_row(model_other, "Layer", QString::number(x->layer()));
     add_table_row(model_other, "Channel mode", mpeg_channel_mode(x->channelMode()));
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
     const QString cfg = mpeg_channel_configuration(x->channelConfiguration());
     if (!cfg.isEmpty()) {
       add_table_row(model_other, "Channel configuration", cfg);
@@ -405,7 +405,7 @@ void TrackInfoDialog::add_other_rows() {
   } else if (auto *x = dynamic_cast<TagLib::Ogg::Opus::Properties *>(p)) {
     add_table_row(model_other, "Opus version", QString::number(x->opusVersion()));
     add_table_row(model_other, "Input sample rate", QString("%1 Hz").arg(x->inputSampleRate()));
-#if MPZ_TAGLIB_SINCE(2, 3)
+#if MUSIK_TAGLIB_SINCE(2, 3)
     add_table_row(model_other, "Output gain", QString::number(x->outputGain()));
 #endif
   } else if (auto *x = dynamic_cast<TagLib::Ogg::Speex::Properties *>(p)) {
@@ -432,7 +432,7 @@ void TrackInfoDialog::add_other_rows() {
     add_table_row(model_other, "Sample frames", QString::number(x->sampleFrames()));
     add_table_row(model_other, "Version", QString::number(x->version()));
     add_table_row(model_other, "Lossless", bool_text(x->isLossless()));
-#if MPZ_TAGLIB_SINCE(2, 2)
+#if MUSIK_TAGLIB_SINCE(2, 2)
     add_table_row(model_other, "DSD", bool_text(x->isDsd()));
 #endif
   } else if (auto *x = dynamic_cast<TagLib::MPC::Properties *>(p)) {
@@ -464,7 +464,7 @@ void TrackInfoDialog::add_other_rows() {
   } else if (auto *x = dynamic_cast<TagLib::XM::Properties *>(p)) {
     add_table_row(model_other, "Samples", QString::number(x->sampleCount()));
   }
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
   else if (auto *x = dynamic_cast<TagLib::DSF::Properties *>(p)) {
     add_table_row(model_other, "Bits per sample", QString::number(x->bitsPerSample()));
     add_table_row(model_other, "Sample count", QString::number(x->sampleCount()));
@@ -477,14 +477,14 @@ void TrackInfoDialog::add_other_rows() {
     add_table_row(model_other, "Sample count", QString::number(x->sampleCount()));
   }
 #endif
-#if MPZ_TAGLIB_SINCE(2, 1)
+#if MUSIK_TAGLIB_SINCE(2, 1)
   else if (auto *x = dynamic_cast<TagLib::Shorten::Properties *>(p)) {
     add_table_row(model_other, "Bits per sample", QString::number(x->bitsPerSample()));
     add_table_row(model_other, "Shorten version", QString::number(x->shortenVersion()));
     add_table_row(model_other, "File type", QString::number(x->fileType()));
   }
 #endif
-#if MPZ_TAGLIB_SINCE(2, 2)
+#if MUSIK_TAGLIB_SINCE(2, 2)
   else if (auto *x = dynamic_cast<TagLib::Matroska::Properties *>(p)) {
     add_table_row(model_other, "Bits per sample", QString::number(x->bitsPerSample()));
     add_table_row(model_other, "Doc type", qstr(x->docType()));

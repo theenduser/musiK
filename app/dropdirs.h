@@ -13,7 +13,7 @@
 #include <QUrl>
 
 namespace DropUtil {
-  inline const QString libraryRootFormat = QStringLiteral("application/x-mpz-library-root");
+  inline const QString libraryRootFormat = QStringLiteral("application/x-musik-library-root");
 
   inline QList<QDir> droppedDirs(const QMimeData *mime) {
     QList<QDir> dirs;

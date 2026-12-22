@@ -46,11 +46,11 @@ private:
 void TestGlobalConfig::init() {
   tempDir.setAutoRemove(true);
   QVERIFY(tempDir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
 }
 
 void TestGlobalConfig::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestGlobalConfig::writeGlobalYaml(const QByteArray &body) {

@@ -1,6 +1,6 @@
 #include "mainwindow.h"
 #include "cli.h"
-#include "mpzapplication.h"
+#include "musikapplication.h"
 #include "rnjesus.h"
 #include "ipc/instance.h"
 #include "track.h"
@@ -53,7 +53,7 @@ void registerMetaTypes() {
 #endif
 }
 
-void load_locale(MpzApplication &a, const QString &conf_language) {
+void load_locale(MusikApplication &a, const QString &conf_language) {
   QString system_language = QLocale::system().name().split("_").first();
   QString lang;
   if (conf_language.isEmpty()) {
@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
   }
 #endif
 #ifdef ENABLE_CRASH_HANDLER
-  mpz::install_crash_handler();
+  musik::install_crash_handler();
 #endif
   registerMetaTypes();
   RNJesus::seed();
@@ -90,8 +90,8 @@ int main(int argc, char *argv[]) {
   QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
 #endif
 
-  MpzApplication a(argc, argv);
-  a.setApplicationName("mpz");
+  MusikApplication a(argc, argv);
+  a.setApplicationName("musik");
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
   const QByteArray desktop_file_id = DESKTOP_FILE_ID;
   const QByteArray icon_name = ICON_NAME;
@@ -114,7 +114,7 @@ int main(int argc, char *argv[]) {
 #ifdef ENABLE_CRASH_HANDLER
   const QString crashDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
   QDir().mkpath(crashDir);
-  mpz::set_crash_log_path((crashDir + "/crash.log").toStdString());
+  musik::set_crash_log_path((crashDir + "/crash.log").toStdString());
 #endif
 #ifdef Q_OS_WIN
   WindowsTaskbar::setAppUserModelId();
@@ -131,10 +131,10 @@ int main(int argc, char *argv[]) {
   }
 #endif
   a.setApplicationVersion(version);
-  a.setApplicationDisplayName(QString("%1 v%2").arg(a.applicationName(), a.applicationVersion()));
+  a.setApplicationDisplayName(QString("%1 v%2").arg(QStringLiteral("musiK"), a.applicationVersion()));
 #ifdef ENABLE_CRASH_HANDLER
-  mpz::set_system_info(SysInfo::get().join("\n").toStdString());
-  QObject::connect(&a, &QCoreApplication::aboutToQuit, &a, []() { mpz::set_crash_phase("shutting-down"); });
+  musik::set_system_info(SysInfo::get().join("\n").toStdString());
+  QObject::connect(&a, &QCoreApplication::aboutToQuit, &a, []() { musik::set_crash_phase("shutting-down"); });
 #endif
 
   auto arguments = Cli::arguments(argc, argv);
@@ -158,21 +158,21 @@ int main(int argc, char *argv[]) {
       break;
   }
 
-  // Files opened from Finder before the main window exists arrive as QFileOpenEvent and queue up inside MpzApplication; merge
+  // Files opened from Finder before the main window exists arrive as QFileOpenEvent and queue up inside MusikApplication; merge
   // them into the initial argument list. Later FileOpen events route through the same IPC signal as a second-instance file drop.
   arguments << a.drainPendingFiles();
 
   a.applyColorScheme(local_conf.colorScheme());
 
   MainWindow w(arguments, &instance, local_conf, global_conf);
-  QObject::connect(&a, &MpzApplication::filesOpened, &instance, &IPC::Instance::load_files_received);
+  QObject::connect(&a, &MusikApplication::filesOpened, &instance, &IPC::Instance::load_files_received);
 #ifdef Q_OS_MACOS
-  QObject::connect(&a, &MpzApplication::activated, &w, &MainWindow::onAppActivated);
+  QObject::connect(&a, &MusikApplication::activated, &w, &MainWindow::onAppActivated);
 #endif
 
   w.show();
 #ifdef ENABLE_CRASH_HANDLER
-  mpz::set_crash_phase("running");
+  musik::set_crash_phase("running");
 #endif
   return a.exec();
 }

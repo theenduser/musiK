@@ -11,7 +11,7 @@
 
 namespace Playback::Gapless {
   namespace {
-    Q_LOGGING_CATEGORY(mpzGapless, "mpz.gapless", QtWarningMsg)
+    Q_LOGGING_CATEGORY(musikGapless, "musik.gapless", QtWarningMsg)
     // stream decode-ahead: keep only a small PCM runway so the decoder reads the ring
     // at playback rate and the Stream ring stays near threshold (like QMediaPlayer)
     constexpr qint64 kStreamRunwaySeconds = 1;
@@ -82,7 +82,7 @@ namespace Playback::Gapless {
       if (pos.segment >= 0 && pos.track.uid() == t.uid()) {
         current_segment = pos.segment;
         synthetic_playing_on_play = true;
-        qCDebug(mpzGapless) << "adopt boundary uid" << t.uid();
+        qCDebug(musikGapless) << "adopt boundary uid" << t.uid();
         return;
       }
     }
@@ -92,7 +92,7 @@ namespace Playback::Gapless {
       const Timeline::Pos pos = timeline.map(audibleAbsFrame());
       const bool inside = pos.segment >= 0 && pos.track_frame >= begin_f &&
                           (dur_f <= 0 || pos.track_frame < begin_f + dur_f);
-      qCDebug(mpzGapless) << "cue same-file uid" << t.uid() << "inside" << inside;
+      qCDebug(musikGapless) << "cue same-file uid" << t.uid() << "inside" << inside;
       if (inside && timeline.segmentTrack(current_segment).uid() != t.uid()) {
         adoptRegion(t, pos);
         synthetic_playing_on_play = true;
@@ -111,7 +111,7 @@ namespace Playback::Gapless {
       setPositionMs(0);
       return;
     }
-    qCDebug(mpzGapless) << "hard switch uid" << t.uid() << "cue" << t.isCue();
+    qCDebug(musikGapless) << "hard switch uid" << t.uid() << "cue" << t.isCue();
     hardSwitchTo(t);
   }
 
@@ -303,7 +303,7 @@ namespace Playback::Gapless {
       return false;
     }
     if (output_recovery_pending) {
-      qCWarning(mpzGapless) << "audio output restored on" << active_device.id()
+      qCWarning(musikGapless) << "audio output restored on" << active_device.id()
                             << "at frame" << read_cursor_frame;
     }
     cancelOutputRecovery();
@@ -364,7 +364,7 @@ namespace Playback::Gapless {
     }
     output_recovery_pending = true;
     const qint64 audible = audibleAbsFrame();
-    qCWarning(mpzGapless) << "audio output lost:" << reason << "device" << active_device.id()
+    qCWarning(musikGapless) << "audio output lost:" << reason << "device" << active_device.id()
                           << "parking at frame" << audible << "read_cursor" << read_cursor_frame;
     destroySink();
     if (catchup_target_frame < 0) {
@@ -394,7 +394,7 @@ namespace Playback::Gapless {
     updateEffectiveDevice();
     preferred_device_missing = !output_device_id.isEmpty() && findPreferredDevice().isNull();
     const QAudioDevice device = outputDevice();
-    qCDebug(mpzGapless) << "output recovery attempt after" << output_parked_since.elapsed()
+    qCDebug(musikGapless) << "output recovery attempt after" << output_parked_since.elapsed()
                         << "ms on" << device.id();
     if (!device.isNull()) {
       if (!device.isFormatSupported(sink_format) &&
@@ -430,7 +430,7 @@ namespace Playback::Gapless {
 
   void Engine::abandonOutputRecovery(const QString &reason) {
     cancelOutputRecovery();
-    qCWarning(mpzGapless) << "audio output recovery gave up:" << reason;
+    qCWarning(musikGapless) << "audio output recovery gave up:" << reason;
     advance_on_eof = false; // a dead output must not walk the playlist
     setState(MediaPlayer::StoppedState);
     emit error(reason);
@@ -488,7 +488,7 @@ namespace Playback::Gapless {
     if (url != current_url) {
       return;
     }
-    qCWarning(mpzGapless) << "decode error" << url << message;
+    qCWarning(musikGapless) << "decode error" << url << message;
     emit error(message);
     decoder_finished = true;
     eof_done = true;
@@ -715,7 +715,7 @@ namespace Playback::Gapless {
       return;
     }
     if (t.uid() == 0 || current_state == MediaPlayer::StoppedState || sink_format.sampleRate() <= 0) {
-      qCDebug(mpzGapless) << "prepare none" << t.uid() << "state" << current_state;
+      qCDebug(musikGapless) << "prepare none" << t.uid() << "state" << current_state;
       return;
     }
     if (t.url() == current_url) {
@@ -741,7 +741,7 @@ namespace Playback::Gapless {
     prepared_begin_frame = begin_f;
     prepared_end_frame = end_f;
     prepared_segment_appended = true;
-    qCDebug(mpzGapless) << "prepare same-file" << t.uid();
+    qCDebug(musikGapless) << "prepare same-file" << t.uid();
   }
 
   void Engine::prepareNewFile(const Track &t) {
@@ -769,7 +769,7 @@ namespace Playback::Gapless {
     cache.setPrebufferEntry(prepared_url, format.bytesPerFrame(), prepared_cap_bytes);
     cache.protect(prepared_url, prepared_begin_frame); // pin the head so the capped ring holds the track start
     const bool continuous = sameFormat(format, sink_format);
-    qCDebug(mpzGapless) << "prepare" << (continuous ? "continuous" : "drain-restart") << prepared_url;
+    qCDebug(musikGapless) << "prepare" << (continuous ? "continuous" : "drain-restart") << prepared_url;
     if (continuous) {
       if (decoder_finished) {
         appendPreparedSegment();
@@ -815,7 +815,7 @@ namespace Playback::Gapless {
     if (url != prepared_url) {
       return;
     }
-    qCWarning(mpzGapless) << "prebuffer error" << url << message;
+    qCWarning(musikGapless) << "prebuffer error" << url << message;
     resetPreparedState(); // next stays unprepared; the current file still advances via EOF
   }
 
@@ -850,7 +850,7 @@ namespace Playback::Gapless {
     if (plan->frames > 0) {
       fade = *plan;
       fade.segment = idx;
-      qCDebug(mpzGapless) << "fade" << (fade.sum ? "mixramp" : "crossfade")
+      qCDebug(musikGapless) << "fade" << (fade.sum ? "mixramp" : "crossfade")
                           << double(fade.frames) / sink_format.sampleRate() << "s into" << prepared_track.uid();
     }
     prepared_segment_appended = true;
@@ -867,7 +867,7 @@ namespace Playback::Gapless {
       return none;
     }
     if (crossfade.skip_album && Crossfade::isNextAlbumTrack(timeline.segmentTrack(last), prepared_track)) {
-      qCDebug(mpzGapless) << "fade skipped: next track of the album" << prepared_track.uid();
+      qCDebug(musikGapless) << "fade skipped: next track of the album" << prepared_track.uid();
       return none;
     }
     const qint64 old_start = timeline.segmentStartAbs(last);
@@ -904,7 +904,7 @@ namespace Playback::Gapless {
       } else if (head.kind != LoudnessTrace::Quiet::Unavailable && tail.kind != LoudnessTrace::Quiet::Unavailable) {
         plan.frames = 0; // a song never crosses the level: gapless, as in MPD
       }
-      qCDebug(mpzGapless) << "mixramp head" << head.kind << head.seconds << "tail" << tail.kind << tail.seconds;
+      qCDebug(musikGapless) << "mixramp head" << head.kind << head.seconds << "tail" << tail.kind << tail.seconds;
     }
     plan.frames = qMin(qMin(plan.frames, qMin(old_len, new_len) / 2), qMin(head_capacity, old_end - read_cursor_frame));
     if (plan.frames < rate / 10) {
@@ -933,7 +933,7 @@ namespace Playback::Gapless {
       chosen = nearestSupported(device, prepared_format);
     }
     const bool reformat = !sameFormat(chosen, prepared_format);
-    qCDebug(mpzGapless) << "drain-restart" << prepared_url << "reformat" << reformat;
+    qCDebug(musikGapless) << "drain-restart" << prepared_url << "reformat" << reformat;
     cache.promote(prepared_url);
     if (decoder) {
       decoder->disconnect(this);
@@ -1095,7 +1095,7 @@ namespace Playback::Gapless {
     if (device.id() == active_device.id()) {
       return;
     }
-    qCDebug(mpzGapless) << "device switchSink" << active_device.id() << "->" << device.id();
+    qCDebug(musikGapless) << "device switchSink" << active_device.id() << "->" << device.id();
     const qint64 captured_frame = audibleAbsFrame();
     const qint64 captured_ms = positionMs();
     sink->reset(); // discard buffered audio; do not drain
@@ -1158,7 +1158,7 @@ namespace Playback::Gapless {
       return;
     }
     stall_timer.restart();
-    qCWarning(mpzGapless) << "stalled at" << audible << current_url
+    qCWarning(musikGapless) << "stalled at" << audible << current_url
                           << "segment" << current_segment << "of" << timeline.segmentCount()
                           << "read_cursor" << read_cursor_frame
                           << "decoder_finished" << decoder_finished
@@ -1170,12 +1170,12 @@ namespace Playback::Gapless {
     if (audible == stall_recovery_audible) {
       if (!stall_fallback_done) {
         stall_fallback_done = true;
-        qCWarning(mpzGapless) << "stall recovery failed, skipping to next track";
+        qCWarning(musikGapless) << "stall recovery failed, skipping to next track";
         finishPlayback();
       }
       return;
     }
-    qCWarning(mpzGapless) << "stall recovery: restarting current track";
+    qCWarning(musikGapless) << "stall recovery: restarting current track";
     const qint64 ms = positionMs();
     const Track t = current_track;
     const bool adv = advance_on_eof;
@@ -1401,7 +1401,7 @@ namespace Playback::Gapless {
     if (prepared_segment_appended && next == timeline.segmentCount() - 1) {
       clearPreparedFlags(); // the prepared segment/decoder/entry are now the current ones
     }
-    qCDebug(mpzGapless) << "boundary crossing" << (cross_file ? "cross-file" : "same-file") << boundary_adopt_uid;
+    qCDebug(musikGapless) << "boundary crossing" << (cross_file ? "cross-file" : "same-file") << boundary_adopt_uid;
     const int rate = sink_format.sampleRate();
     emit positionChanged(rate > 0 ? timeline.segmentLeadIn(next) * 1000 / rate : 0);
     QTimer::singleShot(0, this, [this]() { emit nextRequested(); });
@@ -1449,7 +1449,7 @@ namespace Playback::Gapless {
 
   void Engine::finishPlayback(bool reached_track_end) {
     if (advance_on_eof) {
-      qCDebug(mpzGapless) << "EOF fallback advance"; // sink stopped: incoming setTrack hard-starts (no adoption)
+      qCDebug(musikGapless) << "EOF fallback advance"; // sink stopped: incoming setTrack hard-starts (no adoption)
       pending_track_finished = reached_track_end;
       eof_advance_timer.start(0);
       emit positionChanged(0);
@@ -1556,7 +1556,7 @@ namespace Playback::Gapless {
       }
       onStreamStopped();
     });
-    qCDebug(mpzGapless) << "stream connect" << current_url << "epoch" << stream_epoch;
+    qCDebug(musikGapless) << "stream connect" << current_url << "epoch" << stream_epoch;
     stream_source->startStream(current_url); // may emit streamError synchronously
   }
 
@@ -1573,13 +1573,13 @@ namespace Playback::Gapless {
   void Engine::onStreamRingFill(quint32 current, quint32 total) {
     emit streamBufferfillChanged(current, total); // raw ring bytes -> status bar
     if (!decoder && current >= total) {
-      qCDebug(mpzGapless) << "stream priming" << current_url;
+      qCDebug(musikGapless) << "stream priming" << current_url;
       startStreamDecoder();
     }
   }
 
   void Engine::onStreamError(const QString &message) {
-    qCWarning(mpzGapless) << "stream error" << current_url << message;
+    qCWarning(musikGapless) << "stream error" << current_url << message;
     onStreamStopped(); // pre-audio -> advance/stop; mid-stream -> the decoder's EOF advances
   }
 

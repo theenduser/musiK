@@ -7,7 +7,7 @@
 // That the handed-over files actually become a playlist is asserted in-process by tst_fileopen.
 //
 // The IPC socket lives under QStandardPaths::CacheLocation, which no environment variable relocates on macOS, so these
-// cases synchronize on the app's own log output instead of on the socket file, and skip when a real mpz already owns it.
+// cases synchronize on the app's own log output instead of on the socket file, and skip when a real musik already owns it.
 class TestSingleInstance : public QObject {
   Q_OBJECT
 
@@ -49,7 +49,7 @@ void TestSingleInstance::cleanup() {
 }
 
 void TestSingleInstance::seed(bool single_instance) {
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", config_dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", config_dir.path().toUtf8());
   Config::Global global;
   Config::Local local;
   global.saveSingleInstance(single_instance);
@@ -60,7 +60,7 @@ void TestSingleInstance::seed(bool single_instance) {
 
 QProcess *TestSingleInstance::launch(const QStringList &args) {
   auto env = QProcessEnvironment::systemEnvironment();
-  env.insert("MPZ_CONFIG_DIR_OVERRIDE", config_dir.path());
+  env.insert("MUSIK_CONFIG_DIR_OVERRIDE", config_dir.path());
   env.insert("QT_QPA_PLATFORM", "offscreen");
 
   auto *proc = new QProcess;
@@ -70,7 +70,7 @@ QProcess *TestSingleInstance::launch(const QStringList &args) {
   });
   proc->setProcessEnvironment(env);
   proc->setWorkingDirectory(config_dir.path());
-  proc->setProgram(QStringLiteral(MPZ_BINARY));
+  proc->setProgram(QStringLiteral(MUSIK_BINARY));
   proc->setArguments(args);
   proc->start();
   running << proc;
@@ -103,7 +103,7 @@ void TestSingleInstance::secondInstanceHandsItsFilesOverAndExits() {
   QVERIFY(first->waitForStarted(30000));
   QTRY_VERIFY_WITH_TIMEOUT(listening(first) || first->state() != QProcess::Running, 30000);
   if (!listening(first)) {
-    QSKIP("another mpz instance already owns the single-instance socket");
+    QSKIP("another musik instance already owns the single-instance socket");
   }
 
   auto *second = launch({music});
@@ -127,5 +127,5 @@ void TestSingleInstance::secondInstanceRunsOnItsOwnWhenSingleInstanceIsOff() {
   QVERIFY(!listening(first));
 }
 
-MPZ_GUI_TEST_MAIN(TestSingleInstance)
+MUSIK_GUI_TEST_MAIN(TestSingleInstance)
 #include "tst_singleinstance.moc"

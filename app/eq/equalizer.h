@@ -9,7 +9,7 @@
 #include <vector>
 
 namespace Eq {
-  // Not thread-safe: the mpz engine drives it entirely on the GUI thread.
+  // Not thread-safe: the musik engine drives it entirely on the GUI thread.
   class Equalizer {
   public:
     void setEnabled(bool on);

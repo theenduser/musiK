@@ -26,16 +26,16 @@ function removePreviousInstall() {
     // override is not visible here, so it purges the default location instead.
     var targetDir = installer.value("TargetDir");
     if (targetDir === "")
-        targetDir = installer.value("ApplicationsDir") + "/mpz-player";
+        targetDir = installer.value("ApplicationsDir") + "/musik-player";
 
     var maintenanceTool = targetDir + "/maintenancetool.exe";
     if (!installer.fileExists(maintenanceTool))
         return;
 
     if (!cli) {
-        var answer = QMessageBox.question("mpz.existing.install", "Existing installation",
-            "A previous version of mpz is installed in:\n" + targetDir +
-            "\n\nIf mpz is running it will be closed, and the old version removed, " +
+        var answer = QMessageBox.question("musik.existing.install", "Existing installation",
+            "A previous version of musik is installed in:\n" + targetDir +
+            "\n\nIf musik is running it will be closed, and the old version removed, " +
             "before installing this version. Continue?",
             QMessageBox.Yes | QMessageBox.No);
         if (answer !== QMessageBox.Yes) {
@@ -44,7 +44,7 @@ function removePreviousInstall() {
         }
     }
 
-    installer.execute("taskkill", ["/F", "/IM", "mpz.exe"]);
+    installer.execute("taskkill", ["/F", "/IM", "musik.exe"]);
     if (!cli)
         installer.gainAdminRights();
 
@@ -56,9 +56,9 @@ function removePreviousInstall() {
         result[1] = 1;
 
     if (result[1] != 0) {
-        QMessageBox.critical("mpz.remove.failed", "Could not remove previous version",
+        QMessageBox.critical("musik.remove.failed", "Could not remove previous version",
             "Removing the previous version in " + targetDir + " failed. Please uninstall " +
-            "mpz manually, then run this installer again.", QMessageBox.Ok);
+            "musik manually, then run this installer again.", QMessageBox.Ok);
         if (cli)
             installer.setCanceled();
         else

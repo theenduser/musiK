@@ -39,11 +39,11 @@ private:
 void TestReplayGainManager::init() {
   dir = std::make_unique<QTemporaryDir>();
   QVERIFY(dir->isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir->filePath(QStringLiteral("config")).toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir->filePath(QStringLiteral("config")).toUtf8());
 }
 
 void TestReplayGainManager::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 QString TestReplayGainManager::makeTrackFile(const QString &relative) {

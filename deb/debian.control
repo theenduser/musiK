@@ -1,4 +1,4 @@
-Source: mpz
+Source: musik
 Section: sound
 Priority: optional
 Maintainer: Oleg Antonyan  <oleg.b.antonyan@gmail.com>
@@ -6,7 +6,7 @@ Build-Depends: debhelper (>= 10), build-essential, cmake, qt6-tools-dev, qt6-bas
 Standards-Version: 3.9.4
 Homepage: https://github.com/olegantonyan/mpz
 
-Package: mpz
+Package: musik
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}, hicolor-icon-theme
 Description: Music player for big local collections. Treats your folders with music as a library. Features 3-column UI: directory tree viewer, playlists list and tracks from current playlist. Similar to "album list" in Foobar2000.

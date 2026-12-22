@@ -46,14 +46,14 @@ private:
 void TestDirectoryProxy::initTestCase() {
   QVERIFY(cfg.isValid());
   QVERIFY(library.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", cfg.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", cfg.path().toUtf8());
   for (const QString &name : {"rock", "jazz", "blues"}) {
     QVERIFY(QDir().mkpath(library.filePath(name)));
   }
 }
 
 void TestDirectoryProxy::cleanupTestCase() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestDirectoryProxy::init() {

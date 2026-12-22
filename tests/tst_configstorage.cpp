@@ -31,11 +31,11 @@ private:
 void TestConfigStorage::init() {
   tempDir.setAutoRemove(true);
   QVERIFY(tempDir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
 }
 
 void TestConfigStorage::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestConfigStorage::configPathRespectsEnvOverride() {

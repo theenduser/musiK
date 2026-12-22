@@ -134,6 +134,6 @@ void TestMpdPlaybackOrder::unknownTrackFallsBackToTheGlobalOrder() {
   expectFlags(true, true, false);
 }
 
-MPZ_GUI_TEST_MAIN(TestMpdPlaybackOrder)
+MUSIK_GUI_TEST_MAIN(TestMpdPlaybackOrder)
 
 #include "tst_mpdplaybackorder.moc"

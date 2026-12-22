@@ -27,9 +27,9 @@ MacMenuBar::MacMenuBar(MainWindow *win, Config::Global &global_c, Config::Local 
   QObject(win), window(win), global_conf(global_c), local_conf(local_c), modus_operandi(modus) {
   auto *bar = window->menuBar();
 
-  auto *app_menu = bar->addMenu(tr("mpz"));
+  auto *app_menu = bar->addMenu(tr("musiK"));
 
-  auto *about = app_menu->addAction(tr("About mpz"));
+  auto *about = app_menu->addAction(tr("About musiK"));
   about->setMenuRole(QAction::AboutRole);
   connect(about, &QAction::triggered, this, [this]() { AboutDialog(global_conf, local_conf).exec(); });
 
@@ -38,7 +38,7 @@ MacMenuBar::MacMenuBar(MainWindow *win, Config::Global &global_c, Config::Local 
   shortcut_actions << qMakePair(Shortcuts::Action::Settings, prefs);
   connect(prefs, &QAction::triggered, shortcuts, &Shortcuts::openSettings);
 
-  auto *quit = app_menu->addAction(tr("Quit mpz"));
+  auto *quit = app_menu->addAction(tr("Quit musiK"));
   quit->setMenuRole(QAction::QuitRole);
   shortcut_actions << qMakePair(Shortcuts::Action::Quit, quit);
   connect(quit, &QAction::triggered, window, &MainWindow::requestQuit);
@@ -201,12 +201,12 @@ MacMenuBar::MacMenuBar(MainWindow *win, Config::Global &global_c, Config::Local 
 
   auto *help = bar->addMenu(tr("Help"));
 
-  auto *website = help->addAction(tr("mpz Website"));
+  auto *website = help->addAction(tr("musiK Website"));
   connect(website, &QAction::triggered, this, []() {
     QDesktopServices::openUrl(QUrl("https://mpz-player.org"));
   });
 
-  auto *github = help->addAction(tr("mpz GitHub"));
+  auto *github = help->addAction(tr("musiK GitHub"));
   connect(github, &QAction::triggered, this, []() {
     QDesktopServices::openUrl(QUrl("https://github.com/olegantonyan/mpz"));
   });

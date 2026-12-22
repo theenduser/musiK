@@ -10,4 +10,4 @@ BUILD_DIR="build/$PRESET"
 cmake --preset "$PRESET" -B "$BUILD_DIR"
 cmake --build "$BUILD_DIR"
 
-exec "$BUILD_DIR/mpz" "${@:2}"
+exec "$BUILD_DIR/musik" "${@:2}"

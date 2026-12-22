@@ -25,7 +25,7 @@ namespace {
     QDataStream stream(&bytes, QIODevice::WriteOnly);
     stream << row;
     auto *mime = new QMimeData;
-    mime->setData(QStringLiteral("application/x-mpz-playlist-row"), bytes);
+    mime->setData(QStringLiteral("application/x-musik-playlist-row"), bytes);
     return mime;
   }
 
@@ -63,11 +63,11 @@ private:
 
 void TestPlaylistsUiModel::init() {
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
 }
 
 void TestPlaylistsUiModel::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
   QFile::remove(dir.filePath("local.yml"));
 }
 

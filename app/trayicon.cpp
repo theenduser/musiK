@@ -7,7 +7,7 @@
 
 TrayIcon::TrayIcon(QMainWindow *parent) : QObject(parent) {
 #ifdef Q_OS_MACOS
-  QIcon icon(QStringLiteral(":/app/resources/icons/mpz-template.svg"));
+  QIcon icon(QStringLiteral(":/app/resources/icons/musik-template.svg"));
   icon.setIsMask(true);
   trayicon = new QSystemTrayIcon(icon, parent);
 #else
@@ -17,7 +17,7 @@ TrayIcon::TrayIcon(QMainWindow *parent) : QObject(parent) {
   menu = new QMenu(parent);
 
   quit = new QAction(tr("Quit"), this);
-  show_window = new QAction(tr("Show mpz"), this);
+  show_window = new QAction(tr("Show musiK"), this);
 
   play = new QAction(tr("Play"), this);
   play->setIcon(Icons::get(Icons::Icon::Play));

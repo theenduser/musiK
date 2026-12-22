@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.mpz_player.mpz</id>
+  <id>org.musik_player.musik</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
 
-  <name>mpz Music Player</name>
+  <name>musik Music Player</name>
   <summary>Play local music by folder</summary>
   <summary xml:lang="ru">Локальная музыка по папкам</summary>
   <summary xml:lang="ja">大規模なローカルコレクション向けの音楽プレーヤー</summary>
@@ -15,12 +15,12 @@
   <description>
     <p>
       A folder player for big local music collections. Instead of indexing
-      every file into a library, mpz treats your files and folders as the
+      every file into a library, musik treats your files and folders as the
       library and provides a convenient way to build playlists directly from
       folders.
     </p>
-    <p xml:lang="ru">Проигрыватель для больших локальных музыкальных коллекций, работающий с папками. Вместо того чтобы индексировать каждый файл в библиотеку, mpz считает библиотекой сами файлы и папки и позволяет удобно собирать плейлисты прямо из папок.</p>
-    <p xml:lang="sr">Плејер за велике локалне музичке колекције који ради са фасциклама. Уместо да индексира сваку датотеку у библиотеку, mpz саме датотеке и фасцикле третира као библиотеку и омогућава лако прављење плејлисти директно из фасцикли.</p>
+    <p xml:lang="ru">Проигрыватель для больших локальных музыкальных коллекций, работающий с папками. Вместо того чтобы индексировать каждый файл в библиотеку, musik считает библиотекой сами файлы и папки и позволяет удобно собирать плейлисты прямо из папок.</p>
+    <p xml:lang="sr">Плејер за велике локалне музичке колекције који ради са фасциклама. Уместо да индексира сваку датотеку у библиотеку, musik саме датотеке и фасцикле третира као библиотеку и омогућава лако прављење плејлисти директно из фасцикли.</p>
     <p>
       The main feature is the three-column UI: a directory tree, the list of
       playlists, and the tracks of the current playlist — similar to
@@ -88,7 +88,7 @@
     <keyword xml:lang="sr">радио</keyword>
   </keywords>
 
-  <developer id="org.mpz_player">
+  <developer id="org.musik_player">
     <name>Oleg Antonyan</name>
   </developer>
 

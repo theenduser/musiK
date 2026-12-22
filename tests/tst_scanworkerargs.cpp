@@ -27,8 +27,8 @@ void TestScanWorkerArgs::flagIsStable() {
 }
 
 void TestScanWorkerArgs::detectsTheFlagAtAnyPosition() {
-  QVERIFY(invocation({"mpz", "--replaygain-worker"}));
-  QVERIFY(invocation({"mpz", "--other", "--replaygain-worker"}));
+  QVERIFY(invocation({"musik", "--replaygain-worker"}));
+  QVERIFY(invocation({"musik", "--other", "--replaygain-worker"}));
 }
 
 void TestScanWorkerArgs::ignoresArgv0() {
@@ -36,10 +36,10 @@ void TestScanWorkerArgs::ignoresArgv0() {
 }
 
 void TestScanWorkerArgs::rejectsNearMisses() {
-  QVERIFY(!invocation({"mpz"}));
-  QVERIFY(!invocation({"mpz", "--replaygain-worker=1"}));
-  QVERIFY(!invocation({"mpz", "-replaygain-worker"}));
-  QVERIFY(!invocation({"mpz", "--ReplayGain-Worker"}));
+  QVERIFY(!invocation({"musik"}));
+  QVERIFY(!invocation({"musik", "--replaygain-worker=1"}));
+  QVERIFY(!invocation({"musik", "-replaygain-worker"}));
+  QVERIFY(!invocation({"musik", "--ReplayGain-Worker"}));
 }
 
 QTEST_GUILESS_MAIN(TestScanWorkerArgs)

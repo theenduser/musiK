@@ -1,4 +1,4 @@
-Name:       mpz
+Name:       musik
 Version:    2.1.10
 Release:    1%{?dist}
 Summary:    Music player for the large local collections
@@ -43,10 +43,10 @@ DESTDIR=%{buildroot} cmake --install _build
 %files
 %license license.txt
 %{_bindir}/%{name}
-%{_datadir}/applications/org.mpz_player.mpz.desktop
-%{_datadir}/metainfo/org.mpz_player.mpz.metainfo.xml
-%{_datadir}/icons/hicolor/scalable/apps/org.mpz_player.mpz.svg
-%{_datadir}/icons/hicolor/*/apps/org.mpz_player.mpz.png
+%{_datadir}/applications/org.musik_player.musik.desktop
+%{_datadir}/metainfo/org.musik_player.musik.metainfo.xml
+%{_datadir}/icons/hicolor/scalable/apps/org.musik_player.musik.svg
+%{_datadir}/icons/hicolor/*/apps/org.musik_player.musik.png
 
 
 %changelog

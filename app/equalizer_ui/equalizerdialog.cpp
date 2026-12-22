@@ -506,7 +506,7 @@ namespace EqualizerUi {
     label->setTextInteractionFlags(Qt::TextBrowserInteraction);
     label->setWordWrap(true);
     label->setText(QStringLiteral(
-      "<p>mpz reads the <b>EqualizerAPO / AutoEQ</b> text format: a <tt>Preamp:</tt> line "
+      "<p>musiK reads the <b>EqualizerAPO / AutoEQ</b> text format: a <tt>Preamp:</tt> line "
       "plus <tt>Filter N: ON PK Fc … Gain … Q …</tt> lines. Download a headphone "
       "correction preset, then choose the file below.</p>"
       "<p><b>Where to download</b> — pick the <b>Parametric EQ</b> file "

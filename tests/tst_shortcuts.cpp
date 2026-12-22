@@ -172,7 +172,7 @@ QString TestShortcuts::firstLocallyRegisteredKey() {
 void TestShortcuts::applyOverrides_persistsAndKeepsUnknownKeys() {
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
   {
     QFile f(dir.filePath(QStringLiteral("global.yml")));
     QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
@@ -193,13 +193,13 @@ void TestShortcuts::applyOverrides_persistsAndKeepsUnknownKeys() {
   QCOMPARE(stored.value("next"), QString("Ctrl+Alt+N"));
   QCOMPARE(stored.value("not_an_action"), QString("Ctrl+K"));
 
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestShortcuts::applyOverrides_emptyDropsOwnKeysOnly() {
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
   {
     QFile f(dir.filePath(QStringLiteral("global.yml")));
     QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Text));
@@ -219,13 +219,13 @@ void TestShortcuts::applyOverrides_emptyDropsOwnKeysOnly() {
   QVERIFY(!stored.contains("next"));
   QCOMPARE(stored.value("not_an_action"), QString("Ctrl+K"));
 
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestShortcuts::applyOverrides_rebindsTheLiveQShortcut() {
   QTemporaryDir dir;
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
 
   const QString key = firstLocallyRegisteredKey();
   QVERIFY(!key.isEmpty());
@@ -251,7 +251,7 @@ void TestShortcuts::applyOverrides_rebindsTheLiveQShortcut() {
   QCOMPARE(matching, 1);
   QCOMPARE(parent.findChildren<QShortcut *>().size(), before);
 
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 // not GUILESS: QKeySequence::Preferences needs a platform theme

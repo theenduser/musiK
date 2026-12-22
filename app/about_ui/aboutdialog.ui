@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>About mpz</string>
+   <string>About musiK</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -31,7 +31,7 @@
         </size>
        </property>
        <property name="pixmap">
-        <pixmap resource="../../resources.qrc">:/app/resources/icons/64x64/mpz.png</pixmap>
+        <pixmap resource="../../resources.qrc">:/app/resources/icons/64x64/musik.png</pixmap>
        </property>
        <property name="scaledContents">
         <bool>true</bool>
@@ -52,7 +52,7 @@
           </font>
          </property>
          <property name="text">
-          <string>mpz</string>
+          <string>musiK</string>
          </property>
         </widget>
        </item>

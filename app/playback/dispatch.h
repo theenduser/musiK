@@ -58,6 +58,8 @@ namespace Playback {
     quint64 about_to_finish_uid = 0; // playing track whose aboutToFinish was already received
     bool pending_random_mode = false; // random-mode flag captured when the pending pick was pre-committed
     bool stop_after_current = false;
+    quint64 resume_uid = 0; // track to start when play is pressed after stop-after-current
+    quint64 resume_selected_uid = 0; // selection at that moment; a changed selection wins
   };
 }
 

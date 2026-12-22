@@ -121,7 +121,7 @@ private:
 void TestCovers::initTestCase() {
   QStandardPaths::setTestModeEnabled(true);
   QVERIFY(cfg.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", cfg.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", cfg.path().toUtf8());
 
   // Covers is a process-wide singleton over one ModusOperandi, so both live for the whole binary and every test gets a fresh directory instead.
   local = std::make_unique<Config::Local>();
@@ -288,9 +288,9 @@ void TestCovers::provider_userAgentCarriesTheContactForm() {
       provider.makeRequest(url, CoverArt::Online::Provider::Ua::Contact)
           .header(QNetworkRequest::UserAgentHeader).toString();
 
-  QVERIFY(plain.startsWith("mpz/"));
+  QVERIFY(plain.startsWith("musik/"));
   QVERIFY(!plain.contains("github.com"));
-  QVERIFY(contact.startsWith("mpz/"));
+  QVERIFY(contact.startsWith("musik/"));
   QVERIFY(contact.contains("github.com/olegantonyan/mpz"));
 }
 

@@ -1,5 +1,5 @@
-#ifndef MPZ_MPD_TEST_SERVER_H
-#define MPZ_MPD_TEST_SERVER_H
+#ifndef MUSIK_MPD_TEST_SERVER_H
+#define MUSIK_MPD_TEST_SERVER_H
 
 #include "mpd_client/entity.h"
 #include "mpd_client/output.h"
@@ -28,7 +28,7 @@
 #include <cmath>
 
 namespace MpdTest {
-  // app/main.cpp holds the real registerMetaTypes(), but main.cpp is in the executable and not in mpz_lib, so test binaries never run it.
+  // app/main.cpp holds the real registerMetaTypes(), but main.cpp is in the executable and not in musik_lib, so test binaries never run it.
   // Without the mpd_idle registration the queued Connection::idleEvent -> Client connection is dropped and no idle-derived signal ever fires.
   inline void registerMetaTypes() {
     qRegisterMetaType<MpdClient::Song>("MpdClient::Song");
@@ -335,8 +335,8 @@ namespace MpdTest {
       }
       // Two outputs so enabling and disabling one is observable. Only the first carries a mixer: mpd averages volume
       // across mixer-carrying outputs, so a second software mixer would couple the output cases to the volume cases.
-      out << "audio_output {\n  type \"null\"\n  name \"mpz test out\"\n  mixer_type \"software\"\n}\n"
-          << "audio_output {\n  type \"null\"\n  name \"mpz test out 2\"\n  mixer_type \"none\"\n}\n";
+      out << "audio_output {\n  type \"null\"\n  name \"musik test out\"\n  mixer_type \"software\"\n}\n"
+          << "audio_output {\n  type \"null\"\n  name \"musik test out 2\"\n  mixer_type \"none\"\n}\n";
 
       QFile f(confPath());
       if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
@@ -470,4 +470,4 @@ namespace MpdTest {
   };
 }
 
-#endif // MPZ_MPD_TEST_SERVER_H
+#endif // MUSIK_MPD_TEST_SERVER_H

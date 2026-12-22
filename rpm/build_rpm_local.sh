@@ -1,11 +1,11 @@
 #!/bin/bash
 
 SRC_DIR=$(cd `dirname $0` && cd .. && pwd)
-VERSION=$(gawk 'match($0, /project\(mpz VERSION (.+) LANGUAGES/, m) { print m[1]; }' < CMakeLists.txt | tr -d '\n')
-TMP_DIR=$(mktemp -d -t mpz-build-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
-TMP_SRC_DIR=mpz-$VERSION
-TMP_SRC_FULL_DIR=$TMP_DIR/mpz-$VERSION
-SPECFILE=rpm/mpz.spec
+VERSION=$(gawk 'match($0, /project\(musik VERSION (.+) LANGUAGES/, m) { print m[1]; }' < CMakeLists.txt | tr -d '\n')
+TMP_DIR=$(mktemp -d -t musik-build-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+TMP_SRC_DIR=musik-$VERSION
+TMP_SRC_FULL_DIR=$TMP_DIR/musik-$VERSION
+SPECFILE=rpm/musik.spec
 
 echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"

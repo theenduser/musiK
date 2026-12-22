@@ -23,4 +23,4 @@ BUILD_DIR="build/$PRESET"
 cmake --preset "$PRESET" -B "$BUILD_DIR" "${EXTRA_CMAKE_ARGS[@]}"
 cmake --build "$BUILD_DIR"
 
-exec "$BUILD_DIR/mpz.app/Contents/MacOS/mpz" "${@:2}"
+exec "$BUILD_DIR/musik.app/Contents/MacOS/musik" "${@:2}"

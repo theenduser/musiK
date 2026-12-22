@@ -212,5 +212,5 @@ void TestTagEditor::navigationIsBoundedAndAutosaves() {
   QCOMPARE(Track(first).artist(), QString("Autosaved"));
 }
 
-MPZ_GUI_TEST_MAIN(TestTagEditor)
+MUSIK_GUI_TEST_MAIN(TestTagEditor)
 #include "tst_tageditor.moc"

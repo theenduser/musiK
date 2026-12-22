@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(mpz VERSION 2.1.10 LANGUAGES CXX C)
+project(musik VERSION 2.1.10 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
@@ -34,7 +34,7 @@ option(ENABLE_UPDATE_CHECK "Enable builtin update checker (checks GitHub for new
 
 option(BUILD_TESTING "Build unit tests" OFF)
 
-set(MPZ_LIB mpz_lib)
+set(MUSIK_LIB musik_lib)
 
 option(USE_QT5 "Use Qt5, the default is Qt6" OFF)
 if (USE_QT5)
@@ -47,10 +47,10 @@ endif()
 
 set(PACKAGE_VERSION "" CACHE STRING "An additional version info passed from packaging step")
 # keep the default: flatpak requires the MPRIS name to match the app id. snap needs an override, it forbids dots
-set(MPRIS_SERVICE_SUFFIX "org.mpz_player.mpz" CACHE STRING "Suffix appended to org.mpris.MediaPlayer2. for the MPRIS bus name")
+set(MPRIS_SERVICE_SUFFIX "org.musik_player.musik" CACHE STRING "Suffix appended to org.mpris.MediaPlayer2. for the MPRIS bus name")
 # snap needs overrides here too: snapd prefixes the desktop id and requires snap.<snap-name>.* icons
-set(DESKTOP_FILE_ID "org.mpz_player.mpz" CACHE STRING "Desktop entry id, without the .desktop suffix")
-set(ICON_NAME "org.mpz_player.mpz" CACHE STRING "Themed icon name")
+set(DESKTOP_FILE_ID "org.musik_player.musik" CACHE STRING "Desktop entry id, without the .desktop suffix")
+set(ICON_NAME "org.musik_player.musik" CACHE STRING "Themed icon name")
 
 set(PROJECT_SOURCES
   app/icons.cpp
@@ -94,7 +94,7 @@ set(PROJECT_SOURCES
   app/cli.cpp
   app/ipc/instance.cpp
   app/mainmenu.cpp
-  app/mpzapplication.cpp
+  app/musikapplication.cpp
   app/colorschemeoverride.cpp
   app/mainwindow.cpp
   app/directory_ui/directorymodel/proxy.cpp
@@ -252,12 +252,12 @@ if (WIN32)
     set(CMAKE_RC_COMPILE_OBJECT "<CMAKE_RC_COMPILER> --input-format=rc --output-format=coff -i <SOURCE> -o <OBJECT>")
   endif()
   enable_language("RC")
-  string(TIMESTAMP MPZ_BUILD_YEAR "%Y")
+  string(TIMESTAMP MUSIK_BUILD_YEAR "%Y")
   configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/mpz.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/mpz.rc
+    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.rc.in
+    ${CMAKE_CURRENT_BINARY_DIR}/musik.rc
     @ONLY)
-  list(APPEND MPZ_EXE_SOURCES ${CMAKE_CURRENT_BINARY_DIR}/mpz.rc)
+  list(APPEND MUSIK_EXE_SOURCES ${CMAKE_CURRENT_BINARY_DIR}/musik.rc)
   list(APPEND PROJECT_SOURCES app/windows/windowstaskbar.cpp)
 endif()
 
@@ -297,63 +297,63 @@ endif()
 # Everything but main() lives here so GUI tests can link the whole app.
 # OBJECT and not STATIC: a static archive drops the AUTORCC resource initializers
 # nothing references, which silently takes the icons and translations with them.
-add_library(${MPZ_LIB} OBJECT ${PROJECT_SOURCES})
+add_library(${MUSIK_LIB} OBJECT ${PROJECT_SOURCES})
 
 # Tests link the whole library; without per-function sections --gc-sections has
 # nothing to strip and every test binary carries a full copy of the app.
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-  target_compile_options(${MPZ_LIB} PRIVATE -ffunction-sections -fdata-sections)
+  target_compile_options(${MUSIK_LIB} PRIVATE -ffunction-sections -fdata-sections)
 endif()
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-  qt_add_executable(${CMAKE_PROJECT_NAME} MANUAL_FINALIZATION app/main.cpp ${MPZ_EXE_SOURCES})
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_DEVICES_MENU ENABLE_DR_METER)
+  qt_add_executable(${CMAKE_PROJECT_NAME} MANUAL_FINALIZATION app/main.cpp ${MUSIK_EXE_SOURCES})
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_DEVICES_MENU ENABLE_DR_METER)
 else()
-  add_executable(${CMAKE_PROJECT_NAME} app/main.cpp ${MPZ_EXE_SOURCES})
+  add_executable(${CMAKE_PROJECT_NAME} app/main.cpp ${MUSIK_EXE_SOURCES})
 endif()
-target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${MPZ_LIB})
+target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${MUSIK_LIB})
 
 if (ENABLE_GAPLESS)
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_GAPLESS)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_GAPLESS)
 endif()
 
 foreach(_qt_comp IN LISTS QT_COMPONENTS)
-  target_link_libraries(${MPZ_LIB} PUBLIC Qt${QT_VERSION_MAJOR}::${_qt_comp})
+  target_link_libraries(${MUSIK_LIB} PUBLIC Qt${QT_VERSION_MAJOR}::${_qt_comp})
 endforeach()
 
 if (WIN32)
-  target_link_libraries(${MPZ_LIB} PUBLIC shell32 ole32)
+  target_link_libraries(${MUSIK_LIB} PUBLIC shell32 ole32)
 endif()
 
 if (WIN32 AND NOT MINGW)
-  target_compile_definitions(${MPZ_LIB} PUBLIC SMTC_ENABLE)
-  target_link_libraries(${MPZ_LIB} PUBLIC runtimeobject) # C++/WinRT activation factory
+  target_compile_definitions(${MUSIK_LIB} PUBLIC SMTC_ENABLE)
+  target_link_libraries(${MUSIK_LIB} PUBLIC runtimeobject) # C++/WinRT activation factory
 endif()
 
 if (APPLE)
-  target_link_libraries(${MPZ_LIB} PUBLIC
+  target_link_libraries(${MUSIK_LIB} PUBLIC
     "-framework IOKit" "-framework MediaPlayer" "-framework AppKit" "-framework Foundation")
 endif()
 
-target_include_directories(${MPZ_LIB} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
-target_include_directories(${MPZ_LIB} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(${MUSIK_LIB} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
+target_include_directories(${MUSIK_LIB} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
 
-target_compile_definitions(${MPZ_LIB} PUBLIC VERSION="${PROJECT_VERSION}")
-target_compile_definitions(${MPZ_LIB} PUBLIC
+target_compile_definitions(${MUSIK_LIB} PUBLIC VERSION="${PROJECT_VERSION}")
+target_compile_definitions(${MUSIK_LIB} PUBLIC
   DESKTOP_FILE_ID="${DESKTOP_FILE_ID}" ICON_NAME="${ICON_NAME}")
 if (ENABLE_DBUS)
-  target_compile_definitions(${MPZ_LIB} PUBLIC MPRIS_ENABLE)
-  target_compile_definitions(${MPZ_LIB} PUBLIC MPZ_ENABLE_DBUS)
-  target_compile_definitions(${MPZ_LIB} PUBLIC MPRIS_SERVICE_SUFFIX="${MPRIS_SERVICE_SUFFIX}")
+  target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_ENABLE)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC MUSIK_ENABLE_DBUS)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_SERVICE_SUFFIX="${MPRIS_SERVICE_SUFFIX}")
 endif()
 if (ENABLE_MPD_SUPPORT)
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_MPD_SUPPORT)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_MPD_SUPPORT)
 endif()
 if (ENABLE_UPDATE_CHECK)
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_UPDATE_CHECK)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_UPDATE_CHECK)
 endif()
 
-set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER org.mpz-player.mpz)
+set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER org.musik-player.musik)
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
   ${BUNDLE_ID_OPTION}
   MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
@@ -363,19 +363,19 @@ set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
 )
 
 if(APPLE)
-  set(_icns_file ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/mpz.icns)
+  set(_icns_file ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.icns)
   target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${_icns_file})
   set_source_files_properties(${_icns_file} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
   set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
-    MACOSX_BUNDLE_ICON_FILE mpz.icns
+    MACOSX_BUNDLE_ICON_FILE musik.icns
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/app/Info.plist.in
-    MACOSX_BUNDLE_BUNDLE_NAME "mpz"
-    MACOSX_BUNDLE_EXECUTABLE_NAME "mpz"
+    MACOSX_BUNDLE_BUNDLE_NAME "musik"
+    MACOSX_BUNDLE_EXECUTABLE_NAME "musik"
   )
 endif()
 
 if(PACKAGE_VERSION)
-  target_compile_definitions(${MPZ_LIB} PUBLIC PACKAGE_VERSION="${PACKAGE_VERSION}")
+  target_compile_definitions(${MUSIK_LIB} PUBLIC PACKAGE_VERSION="${PACKAGE_VERSION}")
 endif()
 
 
@@ -391,7 +391,7 @@ endif()
 
 # 3RDPARTY
 # add_subdirectory(EXCLUDE_FROM_ALL) drops the vendored deps' install() rules;
-# they still build because mpz links them.
+# they still build because musik links them.
 
 # YAML-CPP
 option(USE_SYSTEM_YAMLCPP "Use Yaml-cpp provided by the OS" OFF)
@@ -399,16 +399,16 @@ if(USE_SYSTEM_YAMLCPP)
   find_package(yaml-cpp REQUIRED)
   message(STATUS "using system-wide yaml-cpp ${yaml-cpp_VERSION}")
   if(TARGET yaml-cpp::yaml-cpp)
-    target_link_libraries(${MPZ_LIB} PUBLIC yaml-cpp::yaml-cpp)
+    target_link_libraries(${MUSIK_LIB} PUBLIC yaml-cpp::yaml-cpp)
   else()
     # yaml-cpp < 0.8 only exports the un-namespaced target
-    target_link_libraries(${MPZ_LIB} PUBLIC yaml-cpp)
+    target_link_libraries(${MUSIK_LIB} PUBLIC yaml-cpp)
   endif()
 else()
   set(YAMLCPP_DIR 3rdparty/yaml-cpp-0.9.0)
   message(STATUS "using vendored yaml-cpp from ${YAMLCPP_DIR}")
   add_subdirectory(${YAMLCPP_DIR} EXCLUDE_FROM_ALL)
-  target_link_libraries(${MPZ_LIB} PUBLIC yaml-cpp::yaml-cpp)
+  target_link_libraries(${MUSIK_LIB} PUBLIC yaml-cpp::yaml-cpp)
 endif()
 # ENDOF YAML-CPP
 
@@ -417,7 +417,7 @@ option(USE_SYSTEM_TAGLIB "Use Taglib provided by the OS" OFF)
 if (USE_SYSTEM_TAGLIB)
   find_package(TagLib 1.12 REQUIRED)
   message(STATUS "using system-wide taglib ${TagLib_VERSION}")
-  target_link_libraries(${MPZ_LIB} PUBLIC TagLib::tag)
+  target_link_libraries(${MUSIK_LIB} PUBLIC TagLib::tag)
 else()
   set(TAGLIB_DIR 3rdparty/taglib-2.3.2)
   message(STATUS "using vendored taglib from ${TAGLIB_DIR}")
@@ -459,7 +459,7 @@ else()
     $<BUILD_INTERFACE:${_taglib_root}/taglib/wavpack>
     $<BUILD_INTERFACE:${_taglib_root}/taglib/xm>
   )
-  target_link_libraries(${MPZ_LIB} PUBLIC tag)
+  target_link_libraries(${MUSIK_LIB} PUBLIC tag)
 endif()
 # ENDOF TAGLIB
 
@@ -489,7 +489,7 @@ else()
   target_include_directories(ebur128 INTERFACE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/${EBUR128_DIR}/ebur128>)
 
-  # It is a C library, and the automoc unit mpz's global AUTOMOC adds to it only drags
+  # It is a C library, and the automoc unit musik's global AUTOMOC adds to it only drags
   # C++ flags into a target that has no Qt in it.
   set_target_properties(ebur128 PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 
@@ -506,7 +506,7 @@ else()
   endif()
 endif()
 if (ENABLE_GAPLESS)
-  target_link_libraries(${MPZ_LIB} PUBLIC ebur128)
+  target_link_libraries(${MUSIK_LIB} PUBLIC ebur128)
 endif()
 # ENDOF LIBEBUR128
 
@@ -520,12 +520,12 @@ endif()
 option(ENABLE_QHOTKEY "Enable global media-key hotkeys via QHotkey" ${DEFAULT_ENABLE_QHOTKEY})
 if (ENABLE_QHOTKEY)
   message(STATUS "global hotkeys ON")
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_QHOTKEY)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_QHOTKEY)
   option(USE_SYSTEM_QHOTKEY "Use QHotkey provided by the OS" OFF)
   if (USE_SYSTEM_QHOTKEY)
     find_library(QHOTKEY_LIB qhotkey REQUIRED)
     message(STATUS "using system-wide qhotkey")
-    target_link_libraries(${MPZ_LIB} PUBLIC ${QHOTKEY_LIB})
+    target_link_libraries(${MUSIK_LIB} PUBLIC ${QHOTKEY_LIB})
   else()
     set(QHOTKEY_DIR 3rdparty/QHotkey-1.5.0)
     message(STATUS "using vendored qhotkey from ${QHOTKEY_DIR}")
@@ -533,7 +533,7 @@ if (ENABLE_QHOTKEY)
     set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
     add_subdirectory(${QHOTKEY_DIR} EXCLUDE_FROM_ALL)
     unset(CMAKE_POLICY_VERSION_MINIMUM)
-    target_link_libraries(${MPZ_LIB} PUBLIC qhotkey)
+    target_link_libraries(${MUSIK_LIB} PUBLIC qhotkey)
   endif()
 else()
   message(STATUS "global hotkeys OFF")
@@ -546,10 +546,10 @@ if (ENABLE_MPD_SUPPORT)
   if (USE_SYSTEM_LIBMPDCLIENT)
     message(STATUS "using system-wide libmpdclient")
     find_library(MPDCLIENT_LIB mpdclient REQUIRED)
-    target_link_libraries(${MPZ_LIB} PUBLIC ${MPDCLIENT_LIB})
+    target_link_libraries(${MUSIK_LIB} PUBLIC ${MPDCLIENT_LIB})
   else()
     include(3rdparty/libmpdclient.cmake)
-    target_link_libraries(${MPZ_LIB} PUBLIC mpdclient)
+    target_link_libraries(${MUSIK_LIB} PUBLIC mpdclient)
   endif()
 endif()
 # ENDOF LIBMPDCLIENT
@@ -571,7 +571,7 @@ else()
   include(3rdparty/sqlite3.cmake)
 endif()
 if (ENABLE_GAPLESS)
-  target_link_libraries(${MPZ_LIB} PUBLIC sqlite3)
+  target_link_libraries(${MUSIK_LIB} PUBLIC sqlite3)
 endif()
 # ENDOF SQLITE3
 
@@ -580,7 +580,7 @@ endif()
 # function names from stripped release binaries with no DWARF shipped: on Linux
 # -rdynamic exports symbols into .dynsym; on macOS dladdr reads the retained
 # Mach-O symbol table. On MSVC/Windows PE has no .dynsym equivalent, so symbols
-# come from mpz.pdb shipped next to mpz.exe, read at runtime via dbghelp.
+# come from musik.pdb shipped next to musik.exe, read at runtime via dbghelp.
 # The legacy Qt5 x86 MinGW build is excluded.
 # cpptrace itself only builds on these three platforms; anywhere else it #errors out.
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin" OR (WIN32 AND NOT MINGW))
@@ -611,20 +611,20 @@ if(ENABLE_CRASH_HANDLER)
     endif()
     add_subdirectory(${CPPTRACE_DIR} EXCLUDE_FROM_ALL)
   endif()
-  target_sources(${MPZ_LIB} PRIVATE app/crash_handler.cpp)
-  target_link_libraries(${MPZ_LIB} PUBLIC cpptrace::cpptrace)
-  target_compile_definitions(${MPZ_LIB} PUBLIC ENABLE_CRASH_HANDLER)
+  target_sources(${MUSIK_LIB} PRIVATE app/crash_handler.cpp)
+  target_link_libraries(${MUSIK_LIB} PUBLIC cpptrace::cpptrace)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_CRASH_HANDLER)
   if(UNIX AND NOT APPLE)
     target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -rdynamic)
   elseif(WIN32 AND NOT MINGW)
     # Emit a PDB from the optimized Release build so dbghelp symbolizes at runtime.
     # /OPT:REF /OPT:ICF restore the folding /DEBUG disables; /O2 stays untouched.
-    target_compile_options(${MPZ_LIB} PRIVATE $<$<CONFIG:Release>:/Zi>)
+    target_compile_options(${MUSIK_LIB} PRIVATE $<$<CONFIG:Release>:/Zi>)
     target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
       $<$<CONFIG:Release>:/DEBUG>
       $<$<CONFIG:Release>:/OPT:REF>
       $<$<CONFIG:Release>:/OPT:ICF>)
-    target_link_libraries(${MPZ_LIB} PUBLIC dbghelp)
+    target_link_libraries(${MUSIK_LIB} PUBLIC dbghelp)
   endif()
 else()
   message(STATUS "crash handler OFF")
@@ -652,7 +652,7 @@ install(TARGETS ${CMAKE_PROJECT_NAME}
 )
 if(NOT APPLE AND NOT WIN32)
   configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/mpz.desktop.in
+    ${CMAKE_CURRENT_SOURCE_DIR}/musik.desktop.in
     ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
     @ONLY)
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
@@ -731,16 +731,16 @@ if(NOT APPLE AND NOT WIN32)
   endif()
 
   configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/org.mpz_player.mpz.metainfo.xml.in
-    ${CMAKE_CURRENT_BINARY_DIR}/org.mpz_player.mpz.metainfo.xml
+    ${CMAKE_CURRENT_SOURCE_DIR}/org.musik_player.musik.metainfo.xml.in
+    ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
     @ONLY)
-  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.mpz_player.mpz.metainfo.xml
+  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
-  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/mpz.svg
+  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.svg
     DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
     RENAME ${ICON_NAME}.svg)
-  file(GLOB ICON_FILES "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/*x*/mpz.png")
+  file(GLOB ICON_FILES "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/*x*/musik.png")
   foreach(icon IN LISTS ICON_FILES)
     get_filename_component(size_dir "${icon}" DIRECTORY)
     get_filename_component(size_dir "${size_dir}" NAME)

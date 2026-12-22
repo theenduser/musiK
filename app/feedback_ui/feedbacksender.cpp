@@ -8,7 +8,7 @@
 #include <QtGlobal>
 
 namespace {
-  const QString endpoint = QStringLiteral("https://us-central1-random-360814.cloudfunctions.net/mpz-feedback");
+  const QString endpoint = QStringLiteral("");
 }
 
 FeedbackSender::FeedbackSender(QObject *parent) : QObject(parent) {

@@ -19,7 +19,7 @@ namespace ReplayGain {
 
     static int defaultWorkerCount();
 
-    // Decode in child processes. Off by default so tests, which have no mpz binary to spawn, keep decoding in process.
+    // Decode in child processes. Off by default so tests, which have no musik binary to spawn, keep decoding in process.
     void setWorker(const QString &program, const QStringList &arguments);
 
     bool isScanning() const { return in_flight > 0 || !pending.isEmpty() || !producer_done; }

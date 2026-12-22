@@ -131,7 +131,7 @@ namespace Radio {
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     QNetworkRequest req{QUrl(trimmed)};
-    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("mpz"));
+    req.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("musik"));
 
     QEventLoop loop;
     QTimer timeout;

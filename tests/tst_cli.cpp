@@ -29,8 +29,8 @@ void TestCli::initTestCase() {
 }
 
 void TestCli::arguments_dropTheBinaryAndKeepOrder() {
-  QCOMPARE(parse({"mpz"}), QStringList());
-  QCOMPARE(parse({"mpz", "/a.mp3", "/b.flac"}), QStringList({"/a.mp3", "/b.flac"}));
+  QCOMPARE(parse({"musik"}), QStringList());
+  QCOMPARE(parse({"musik", "/a.mp3", "/b.flac"}), QStringList({"/a.mp3", "/b.flac"}));
 }
 
 void TestCli::isVersionRequest_matchesTheExactFlagOnly() {

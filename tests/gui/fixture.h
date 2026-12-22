@@ -1,9 +1,9 @@
-#ifndef MPZ_GUI_TEST_FIXTURE_H
-#define MPZ_GUI_TEST_FIXTURE_H
+#ifndef MUSIK_GUI_TEST_FIXTURE_H
+#define MUSIK_GUI_TEST_FIXTURE_H
 
 #include "config/global.h"
 #include "config/local.h"
-#include "mpzapplication.h"
+#include "musikapplication.h"
 #include "track.h"
 
 #include <fileref.h>
@@ -17,12 +17,12 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-// MainWindow reaches for MpzApplication (tray icon, Windows taskbar), which a plain QTEST_MAIN QApplication would make an invalid downcast.
-#define MPZ_GUI_TEST_MAIN(TestClass) \
+// MainWindow reaches for MusikApplication (tray icon, Windows taskbar), which a plain QTEST_MAIN QApplication would make an invalid downcast.
+#define MUSIK_GUI_TEST_MAIN(TestClass) \
   int main(int argc, char *argv[]) { \
-    MpzApplication app(argc, argv); \
-    app.setApplicationName("mpz"); \
-    app.setApplicationDisplayName("mpz test"); \
+    MusikApplication app(argc, argv); \
+    app.setApplicationName("musik"); \
+    app.setApplicationDisplayName("musik test"); \
     QTEST_SET_MAIN_SOURCE_PATH \
     TestClass tc; \
     return QTest::qExec(&tc, argc, argv); \
@@ -36,7 +36,7 @@ namespace GuiTest {
       if (!dir.isValid()) {
         return false;
       }
-      qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+      qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
       QStandardPaths::setTestModeEnabled(true);
 
       Config::Global global;
@@ -111,4 +111,4 @@ namespace GuiTest {
   }
 }
 
-#endif // MPZ_GUI_TEST_FIXTURE_H
+#endif // MUSIK_GUI_TEST_FIXTURE_H

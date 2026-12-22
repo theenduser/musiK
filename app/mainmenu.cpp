@@ -25,7 +25,7 @@ void MainMenu::on_open() {
   QAction equalizer(tr("Equalizer"));
   QAction replaygain(tr("ReplayGain"));
   QAction lpog(tr("Playback log"));
-  QAction about(tr("About mpz"));
+  QAction about(tr("About musiK"));
   QAction quit(tr("Quit"));
   QAction feedback(tr("Got feedback?"));
   QAction mpdupdate(tr("mpd update"));

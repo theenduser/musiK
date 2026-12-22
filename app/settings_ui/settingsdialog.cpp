@@ -92,7 +92,7 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
 #ifdef ENABLE_CRASH_HANDLER
   auto *open_crash_log_dir_btn = new QPushButton(tr("Open crash log directory"), this);
   connect(open_crash_log_dir_btn, &QPushButton::clicked, this, []() {
-    const QString dir = QFileInfo(QString::fromStdString(mpz::crash_log_path())).absolutePath();
+    const QString dir = QFileInfo(QString::fromStdString(musik::crash_log_path())).absolutePath();
     QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
   });
   folder_buttons->addWidget(open_crash_log_dir_btn);
@@ -139,7 +139,7 @@ QWidget *SettingsDialog::buildPlaybackTab() {
   pv->addWidget(check_inhibit_sleep);
 
 #ifdef ENABLE_MPD_SUPPORT
-  check_mpd_stop_on_close = new QCheckBox(tr("Stop MPD playback when closing mpz"));
+  check_mpd_stop_on_close = new QCheckBox(tr("Stop MPD playback when closing musiK"));
   check_mpd_stop_on_close->setChecked(global_conf.mpdStopPlayerOnClose());
   pv->addWidget(check_mpd_stop_on_close);
 #endif
@@ -604,7 +604,7 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   if (wayland) {
     auto *hotkeys_note = new QLabel(tr(
       "Wayland does not let applications grab global keys. Assign the media keys "
-      "in your desktop environment's keyboard settings instead - they reach mpz over MPRIS."));
+      "in your desktop environment's keyboard settings instead - they reach musiK over MPRIS."));
     hotkeys_note->setWordWrap(true);
     hotkeys_note->setStyleSheet("color: #d35400;");
     vbox->addWidget(hotkeys_note);

@@ -13,7 +13,7 @@
 #include <QSet>
 
 namespace {
-  const QString playlistTracksMime = QStringLiteral("application/x-mpz-playlist-tracks");
+  const QString playlistTracksMime = QStringLiteral("application/x-musik-playlist-tracks");
 
   QString commonAlbum(const QVector<Track> &tracks) {
     const QString album = tracks.first().album();

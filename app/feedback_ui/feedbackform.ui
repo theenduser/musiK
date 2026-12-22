@@ -17,7 +17,7 @@
    <item>
     <widget class="QLabel" name="label">
      <property name="text">
-      <string>Found a bug? Need a feature? Tell developer what you think about mpz</string>
+      <string>Found a bug? Need a feature? Tell developer what you think about musiK</string>
      </property>
     </widget>
    </item>

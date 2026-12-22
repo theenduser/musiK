@@ -8,7 +8,7 @@
   <key>CFBundleIdentifier</key>                  <string>${MACOSX_BUNDLE_GUI_IDENTIFIER}</string>
   <key>CFBundleInfoDictionaryVersion</key>       <string>6.0</string>
   <key>CFBundleName</key>                        <string>${MACOSX_BUNDLE_BUNDLE_NAME}</string>
-  <key>CFBundleDisplayName</key>                 <string>mpz music player</string>
+  <key>CFBundleDisplayName</key>                 <string>musiK music player</string>
   <key>CFBundlePackageType</key>                 <string>APPL</string>
   <key>CFBundleSignature</key>                   <string>????</string>
   <key>CFBundleShortVersionString</key>          <string>${MACOSX_BUNDLE_SHORT_VERSION_STRING}</string>
@@ -59,7 +59,7 @@
       <key>LSHandlerRank</key>                   <string>Alternate</string>
       <key>LSItemContentTypes</key>
       <array>
-        <string>org.mpz-player.cue-sheet</string>
+        <string>org.musik-player.cue-sheet</string>
       </array>
     </dict>
   </array>
@@ -161,7 +161,7 @@
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
-      <key>UTTypeIdentifier</key>       <string>org.mpz-player.cue-sheet</string>
+      <key>UTTypeIdentifier</key>       <string>org.musik-player.cue-sheet</string>
       <key>UTTypeDescription</key>      <string>Cue sheet</string>
       <key>UTTypeConformsTo</key>
       <array><string>public.text</string></array>

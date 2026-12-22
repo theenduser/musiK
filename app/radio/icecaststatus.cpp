@@ -144,7 +144,7 @@ namespace Radio {
     }
     QNetworkRequest req{u};
     req.setHeader(QNetworkRequest::UserAgentHeader,
-                  QString("mpz/%1").arg(QCoreApplication::applicationVersion()));
+                  QString("musik/%1").arg(QCoreApplication::applicationVersion()));
     if (!auth_header.isEmpty()) {
       req.setRawHeader("Authorization", auth_header);
     }

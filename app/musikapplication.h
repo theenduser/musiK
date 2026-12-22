@@ -1,15 +1,15 @@
-#ifndef MPZAPPLICATION_H
-#define MPZAPPLICATION_H
+#ifndef MUSIKAPPLICATION_H
+#define MUSIKAPPLICATION_H
 
 #include "colorschemeoverride.h"
 
 #include <QApplication>
 #include <QStringList>
 
-class MpzApplication : public QApplication {
+class MusikApplication : public QApplication {
   Q_OBJECT
 public:
-  MpzApplication(int &argc, char **argv);
+  MusikApplication(int &argc, char **argv);
 
   QStringList drainPendingFiles();
 
@@ -29,4 +29,4 @@ private:
   ColorSchemeOverride color_scheme_override;
 };
 
-#endif // MPZAPPLICATION_H
+#endif // MUSIKAPPLICATION_H

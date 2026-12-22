@@ -33,7 +33,7 @@ void FeedbackForm::setCrashReport(const QString &crashText, const QString &crash
   crash_mode = true;
   crash_id = crashId;
   setWindowTitle(tr("Crash report"));
-  ui->label->setText(tr("mpz closed unexpectedly last time. Send this report to help fix it?"));
+  ui->label->setText(tr("musiK closed unexpectedly last time. Send this report to help fix it?"));
   ui->textEditText->setPlainText(crashText);
   ui->lineEditAuthor->setText(QStringLiteral("auto-crash-report"));
   ui->checkBoxAutoCrashReport->setChecked(local_conf.crashReportConsent() != QStringLiteral("disabled"));

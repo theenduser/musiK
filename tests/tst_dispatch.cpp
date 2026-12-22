@@ -86,11 +86,11 @@ private:
 
 void TestDispatch::initTestCase() {
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
 }
 
 void TestDispatch::cleanupTestCase() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestDispatch::init() {

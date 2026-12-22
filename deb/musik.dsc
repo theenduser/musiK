@@ -1,7 +1,7 @@
 Format: 1.0
-Source: mpz
+Source: musik
 Version: 2.1.10-0
-Binary: mpz
+Binary: musik
 Maintainer: Oleg Antonyan  <oleg.b.antonyan@gmail.com>
 Architecture: any
 Homepage: https://github.com/olegantonyan/mpz

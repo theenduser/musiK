@@ -1,14 +1,14 @@
-#ifndef MPZ_CRASH_HANDLER_H
-#define MPZ_CRASH_HANDLER_H
+#ifndef MUSIK_CRASH_HANDLER_H
+#define MUSIK_CRASH_HANDLER_H
 
 #include <string>
 
-namespace mpz {
+namespace musik {
 
 // On POSIX, installs sigaction(SA_SIGINFO) handlers for SIGSEGV/SIGABRT/SIGBUS/SIGFPE/SIGILL; on Windows, a SetUnhandledExceptionFilter
 // for SEH faults plus a SIGABRT handler. Both also set a std::terminate handler. On fault, prints a cpptrace stack trace to
 // stderr (and appends it to the crash-log file when one is set). Symbol resolution: Linux -rdynamic .dynsym, macOS Mach-O
-// symbol table, Windows the mpz.pdb shipped beside mpz.exe (read via dbghelp) — demangled names either way.
+// symbol table, Windows the musik.pdb shipped beside musik.exe (read via dbghelp) — demangled names either way.
 void install_crash_handler();
 
 // Registers the file that each crash trace is appended to, separated by a banner. Call once after

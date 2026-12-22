@@ -544,5 +544,5 @@ void TestMainWindow::repeatOneStopsWhenOnlyCueIsPastEof() {
 }
 #endif
 
-MPZ_GUI_TEST_MAIN(TestMainWindow)
+MUSIK_GUI_TEST_MAIN(TestMainWindow)
 #include "tst_mainwindow.moc"

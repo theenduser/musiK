@@ -54,8 +54,8 @@ void MacDockIcon::buildFrames() {
     return;
   }
 
-  QPixmap base(":/app/resources/icons/dock/mpz-base.png");
-  QPixmap dots(":/app/resources/icons/dock/mpz-dots.png");
+  QPixmap base(":/app/resources/icons/dock/musik-base.png");
+  QPixmap dots(":/app/resources/icons/dock/musik-dots.png");
   if (base.isNull() || dots.isNull()) {
     qWarning() << "dock icon layers missing, not animating";
     return;

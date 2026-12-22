@@ -35,7 +35,7 @@ private:
 
 void TestSortPresets::initTestCase() {
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
   low = make("aaa", 1, 1990);
   high = make("zzz", 9, 2020);
 }
@@ -45,7 +45,7 @@ void TestSortPresets::init() {
 }
 
 void TestSortPresets::cleanupTestCase() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 Track TestSortPresets::make(const QString &name, quint16 tracknum, quint16 year) {

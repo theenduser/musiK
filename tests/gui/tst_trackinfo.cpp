@@ -194,5 +194,5 @@ void TestTrackInfo::lyricsWidgetGivesUpWithoutProviders() {
   QCOMPARE(widget.findChild<QPlainTextEdit *>()->placeholderText(), QString("No lyrics found."));
 }
 
-MPZ_GUI_TEST_MAIN(TestTrackInfo)
+MUSIK_GUI_TEST_MAIN(TestTrackInfo)
 #include "tst_trackinfo.moc"

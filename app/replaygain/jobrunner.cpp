@@ -40,7 +40,7 @@
 
 namespace ReplayGain {
   namespace {
-    Q_LOGGING_CATEGORY(mpzReplayGain, "mpz.replaygain", QtWarningMsg)
+    Q_LOGGING_CATEGORY(musikReplayGain, "musik.replaygain", QtWarningMsg)
 
     const int kStallTimeoutMs = 30000;
     const int kAbortPollMs = 25;
@@ -259,7 +259,7 @@ namespace ReplayGain {
         // A stream that reports no channels makes Qt build an empty ffmpeg channel layout, and the plugin then crashes inside swr_init instead of erroring out.
         file_error = tr("unreadable audio stream");
       }
-      qCDebug(mpzReplayGain) << "decoding" << work.path << "error" << file_error;
+      qCDebug(musikReplayGain) << "decoding" << work.path << "error" << file_error;
 
       if (file_error.isEmpty()) {
         QAudioDecoder decoder;

@@ -264,5 +264,5 @@ void TestSmallDialogs::everyIconResolves() {
   }
 }
 
-MPZ_GUI_TEST_MAIN(TestSmallDialogs)
+MUSIK_GUI_TEST_MAIN(TestSmallDialogs)
 #include "tst_smalldialogs.moc"

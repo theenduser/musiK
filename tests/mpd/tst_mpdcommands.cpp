@@ -244,8 +244,8 @@ void TestMpdCommands::outputs_listsTheTwoConfiguredOutputs() {
 
   QCOMPARE(outputs.size(), 2);
   QCOMPARE(outputs.at(0).id(), 0);
-  QCOMPARE(outputs.at(0).name(), QString("mpz test out"));
-  QCOMPARE(outputs.at(1).name(), QString("mpz test out 2"));
+  QCOMPARE(outputs.at(0).name(), QString("musik test out"));
+  QCOMPARE(outputs.at(1).name(), QString("musik test out 2"));
   QVERIFY(outputs.at(0).isEnabled());
   QVERIFY(outputs.at(0).isValid());
 }

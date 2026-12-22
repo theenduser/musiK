@@ -16,7 +16,7 @@ namespace CoverArt {
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
       nam.setTransferTimeout(10000);
 #endif
-      // Cover Art Archive answers front-500 with a redirect to archive.org. Qt6 follows redirects by default, Qt5 does not, and mpz builds both.
+      // Cover Art Archive answers front-500 with a redirect to archive.org. Qt6 follows redirects by default, Qt5 does not, and musik builds both.
       nam.setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
     }
 
@@ -24,10 +24,10 @@ namespace CoverArt {
       QNetworkRequest req(url);
       if (ua == Ua::Contact) {
         req.setHeader(QNetworkRequest::UserAgentHeader,
-                      QString("mpz/%1 ( https://github.com/olegantonyan/mpz )").arg(qApp->applicationVersion()));
+                      QString("musik/%1 ( https://github.com/olegantonyan/mpz )").arg(qApp->applicationVersion()));
       } else {
         req.setHeader(QNetworkRequest::UserAgentHeader,
-                      QString("mpz/%1").arg(qApp->applicationVersion()));
+                      QString("musik/%1").arg(qApp->applicationVersion()));
       }
       return req;
     }

@@ -144,5 +144,5 @@ void TestShortcutsEditor::applyPersistsOnlyChangedKeys() {
            QKeySequence::fromString("Ctrl+Alt+Z", QKeySequence::PortableText));
 }
 
-MPZ_GUI_TEST_MAIN(TestShortcutsEditor)
+MUSIK_GUI_TEST_MAIN(TestShortcutsEditor)
 #include "tst_shortcutseditor.moc"

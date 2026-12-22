@@ -11,7 +11,7 @@
 #include <QTimer>
 
 namespace {
-  const QString playlistRowMime = QStringLiteral("application/x-mpz-playlist-row");
+  const QString playlistRowMime = QStringLiteral("application/x-musik-playlist-row");
 }
 
 namespace PlaylistsUi {

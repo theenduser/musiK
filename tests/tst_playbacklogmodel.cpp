@@ -21,11 +21,11 @@ private:
 
 void TestPlaybackLogModel::init() {
   QVERIFY(dir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", dir.path().toUtf8());
 }
 
 void TestPlaybackLogModel::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestPlaybackLogModel::append_putsTheNewestFirst() {

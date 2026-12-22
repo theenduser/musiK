@@ -186,7 +186,7 @@ WindowsTaskbar::~WindowsTaskbar() {
 }
 
 void WindowsTaskbar::setAppUserModelId() {
-  SetCurrentProcessExplicitAppUserModelID(L"mpz-player.mpz");
+  SetCurrentProcessExplicitAppUserModelID(L"musik-player.musik");
 }
 
 void WindowsTaskbar::buildIcons() {

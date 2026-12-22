@@ -29,12 +29,12 @@ namespace Config {
   }
 
   QString Storage::configPath() {
-    QString override = qEnvironmentVariable("MPZ_CONFIG_DIR_OVERRIDE");
+    QString override = qEnvironmentVariable("MUSIK_CONFIG_DIR_OVERRIDE");
     if (!override.isEmpty()) {
       return override;
     }
     auto cfg_path = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation);
-    return QString("%1/mpz").arg(cfg_path);
+    return QString("%1/musik").arg(cfg_path);
   }
 
   QVersionNumber Storage::appVersion() const {

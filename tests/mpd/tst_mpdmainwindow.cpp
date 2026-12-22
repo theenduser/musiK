@@ -173,6 +173,6 @@ void TestMpdMainWindow::perPlaylistRepeatOneTogglesSingleImmediately() {
   QVERIFY(server.command("status").contains("state: play"));
 }
 
-MPZ_GUI_TEST_MAIN(TestMpdMainWindow)
+MUSIK_GUI_TEST_MAIN(TestMpdMainWindow)
 
 #include "tst_mpdmainwindow.moc"

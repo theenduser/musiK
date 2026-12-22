@@ -22,12 +22,12 @@ fi
 
 SRC_DIR=$(cd `dirname $0` && cd .. && pwd)
 VERSION=$("$SRC_DIR/scripts/extract_version.sh")
-OUTPUT_DIR=${MPZ_OUTPUT_DIR:-$HOME/Desktop}
-TMP_DIR=$(mktemp -d -t mpz-build-win32-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+OUTPUT_DIR=${MUSIK_OUTPUT_DIR:-$HOME/Desktop}
+TMP_DIR=$(mktemp -d -t musik-build-win32-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
 cd $TMP_DIR
 
 SUFFIX="${PACKAGE_VERSION:+-$PACKAGE_VERSION}"
-ARTIFACT_NAME=mpz-$VERSION$SUFFIX-win-legacy-qt5-portable
+ARTIFACT_NAME=musik-$VERSION$SUFFIX-win-legacy-qt5-portable
 
 echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"
@@ -41,9 +41,9 @@ fi
 
 cmake -DCMAKE_BUILD_TYPE=Release -GNinja -DUSE_QT5=ON $EXTRA_CMAKE_ARGS $SRC_DIR && ninja
 # set -e misses a cmake-configure failure hidden inside `cmake && ninja`.
-test -f ./mpz.exe || { echo "ERROR: build failed, mpz.exe was not produced" >&2; exit 1; }
-windeployqt.exe ./mpz.exe --dir $ARTIFACT_NAME
-cp ./mpz.exe $ARTIFACT_NAME
+test -f ./musik.exe || { echo "ERROR: build failed, musik.exe was not produced" >&2; exit 1; }
+windeployqt.exe ./musik.exe --dir $ARTIFACT_NAME
+cp ./musik.exe $ARTIFACT_NAME
 rm -rf "$OUTPUT_DIR/$ARTIFACT_NAME" "$OUTPUT_DIR/$ARTIFACT_NAME.zip"
 cp -R "$ARTIFACT_NAME" "$OUTPUT_DIR/"
 (cd "$OUTPUT_DIR" && 7z a "$ARTIFACT_NAME.zip" "$ARTIFACT_NAME")
@@ -52,4 +52,4 @@ echo -e "version:\t$VERSION"
 echo -e "source dir:\t$SRC_DIR"
 echo -e "build dir:\t$TMP_DIR"
 
-# gh release upload 1.0.19 ~/Desktop/mpz-1.0.19-win32-portable.zip
+# gh release upload 1.0.19 ~/Desktop/musik-1.0.19-win32-portable.zip

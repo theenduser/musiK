@@ -131,7 +131,7 @@ QStringList Mpris::SupportedUriSchemes() const {
 }
 
 QStringList Mpris::SupportedMimeTypes() const {
-  // Keep in sync with MimeType= in mpz.desktop.in
+  // Keep in sync with MimeType= in musik.desktop.in
   static QStringList res = QStringList() << "x-content/audio-player"
                                          << "application/ogg"
                                          << "application/vnd.ms-asf"

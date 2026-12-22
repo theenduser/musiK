@@ -29,11 +29,11 @@ private:
 void TestLocalConfig::init() {
   tempDir.setAutoRemove(true);
   QVERIFY(tempDir.isValid());
-  qputenv("MPZ_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
+  qputenv("MUSIK_CONFIG_DIR_OVERRIDE", tempDir.path().toUtf8());
 }
 
 void TestLocalConfig::cleanup() {
-  qunsetenv("MPZ_CONFIG_DIR_OVERRIDE");
+  qunsetenv("MUSIK_CONFIG_DIR_OVERRIDE");
 }
 
 void TestLocalConfig::writeLocalYaml(const QByteArray &body) {

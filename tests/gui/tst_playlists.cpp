@@ -16,7 +16,7 @@ namespace {
     QDataStream stream(&bytes, QIODevice::WriteOnly);
     stream << row;
     auto *mime = new QMimeData;
-    mime->setData(QStringLiteral("application/x-mpz-playlist-row"), bytes);
+    mime->setData(QStringLiteral("application/x-musik-playlist-row"), bytes);
     return mime;
   }
 }
@@ -216,5 +216,5 @@ void TestPlaylists::m3uExportListsTheTrackPaths() {
   QVERIFY(m3u.contains("/music/two.mp3"));
 }
 
-MPZ_GUI_TEST_MAIN(TestPlaylists)
+MUSIK_GUI_TEST_MAIN(TestPlaylists)
 #include "tst_playlists.moc"

@@ -5,8 +5,8 @@
     <name>AboutDialog</name>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="55"/>
-        <source>mpz</source>
-        <translation>mpz</translation>
+        <source>musik</source>
+        <translation>musik</translation>
     </message>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="82"/>
@@ -41,8 +41,8 @@
     </message>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="14"/>
-        <source>About mpz</source>
-        <translation>mpz について</translation>
+        <source>About musik</source>
+        <translation>musik について</translation>
     </message>
     <message>
         <location filename="../../about_ui/aboutdialog.cpp" line="27"/>
@@ -761,8 +761,8 @@
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.ui" line="20"/>
-        <source>Found a bug? Need a feature? Tell developer what you think about mpz</source>
-        <translation>バグを発見？機能リクエスト？mpz について開発者に意見を伝える</translation>
+        <source>Found a bug? Need a feature? Tell developer what you think about musik</source>
+        <translation>バグを発見？機能リクエスト？musik について開発者に意見を伝える</translation>
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.ui" line="30"/>
@@ -796,8 +796,8 @@
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.cpp" line="36"/>
-        <source>mpz closed unexpectedly last time. Send this report to help fix it?</source>
-        <translation>前回 mpz が予期せず終了しました。修正に役立てるため、このレポートを送信しますか？</translation>
+        <source>musik closed unexpectedly last time. Send this report to help fix it?</source>
+        <translation>前回 musik が予期せず終了しました。修正に役立てるため、このレポートを送信しますか？</translation>
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.cpp" line="72"/>
@@ -867,13 +867,13 @@
     <name>MacMenuBar</name>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="30"/>
-        <source>mpz</source>
-        <translation>mpz</translation>
+        <source>musik</source>
+        <translation>musik</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="32"/>
-        <source>About mpz</source>
-        <translation>mpz について</translation>
+        <source>About musik</source>
+        <translation>musik について</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="36"/>
@@ -882,8 +882,8 @@
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="41"/>
-        <source>Quit mpz</source>
-        <translation>mpz を終了</translation>
+        <source>Quit musik</source>
+        <translation>musik を終了</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="46"/>
@@ -1013,13 +1013,13 @@
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="199"/>
-        <source>mpz Website</source>
-        <translation>mpz ウェブサイト</translation>
+        <source>musik Website</source>
+        <translation>musik ウェブサイト</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="204"/>
-        <source>mpz GitHub</source>
-        <translation>mpz GitHub</translation>
+        <source>musik GitHub</source>
+        <translation>musik GitHub</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="209"/>
@@ -1068,8 +1068,8 @@
     </message>
     <message>
         <location filename="../../mainmenu.cpp" line="28"/>
-        <source>About mpz</source>
-        <translation>mpz について</translation>
+        <source>About musik</source>
+        <translation>musik について</translation>
     </message>
     <message>
         <location filename="../../mainmenu.cpp" line="29"/>
@@ -1970,8 +1970,8 @@
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="605"/>
-        <source>Wayland does not let applications grab global keys. Assign the media keys in your desktop environment&apos;s keyboard settings instead - they reach mpz over MPRIS.</source>
-        <translation>Wayland ではアプリケーションがグローバルキーを取得できません。代わりにデスクトップ環境のキーボード設定でメディアキーを割り当ててください。MPRIS 経由で mpz に届きます。</translation>
+        <source>Wayland does not let applications grab global keys. Assign the media keys in your desktop environment&apos;s keyboard settings instead - they reach musik over MPRIS.</source>
+        <translation>Wayland ではアプリケーションがグローバルキーを取得できません。代わりにデスクトップ環境のキーボード設定でメディアキーを割り当ててください。MPRIS 経由で musik に届きます。</translation>
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="202"/>
@@ -2287,8 +2287,8 @@
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="142"/>
-        <source>Stop MPD playback when closing mpz</source>
-        <translation>mpz 終了時に MPD の再生を停止</translation>
+        <source>Stop MPD playback when closing musik</source>
+        <translation>musik 終了時に MPD の再生を停止</translation>
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="657"/>
@@ -3008,8 +3008,8 @@
     </message>
     <message>
         <location filename="../../trayicon.cpp" line="20"/>
-        <source>Show mpz</source>
-        <translation>mpz を表示</translation>
+        <source>Show musik</source>
+        <translation>musik を表示</translation>
     </message>
     <message>
         <location filename="../../trayicon.cpp" line="22"/>

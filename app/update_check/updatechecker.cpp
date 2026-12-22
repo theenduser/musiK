@@ -48,7 +48,7 @@ void UpdateChecker::check() {
 
 void UpdateChecker::fetch() {
   QNetworkRequest req{QUrl(latest_release_url)};
-  req.setHeader(QNetworkRequest::UserAgentHeader, QString("mpz/%1").arg(qApp->applicationVersion()));
+  req.setHeader(QNetworkRequest::UserAgentHeader, QString("musik/%1").arg(qApp->applicationVersion()));
   req.setRawHeader("Accept", "application/vnd.github+json");
 
   auto *reply = nam.get(req);
@@ -102,7 +102,7 @@ bool UpdateChecker::isNewer(const QString &remoteTag, const QString &localVersio
 }
 
 QString UpdateChecker::cachePath() const {
-  return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QDir::separator() + "mpz_update_check.json";
+  return QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QDir::separator() + "musik_update_check.json";
 }
 
 bool UpdateChecker::readCache(qint64 &last_check, QString &version, QString &url) const {

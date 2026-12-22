@@ -1,6 +1,6 @@
 #include "sleeplock.h"
 
-#if defined(Q_OS_LINUX) && defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && defined(MUSIK_ENABLE_DBUS)
   #include <QDBusConnection>
   #include <QDBusMessage>
   #include <QDBusReply>
@@ -16,11 +16,11 @@
 #endif
 
 SleepLock::SleepLock(QObject *parent) : QObject(parent)
-#if defined(Q_OS_LINUX) && !defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && !defined(MUSIK_ENABLE_DBUS)
   , proc(parent)
 #endif
 {
-#if defined(Q_OS_LINUX) && !defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && !defined(MUSIK_ENABLE_DBUS)
   proc.setProgram("systemd-inhibit");
   QStringList args;
   args << "--what=sleep:idle";
@@ -33,7 +33,7 @@ SleepLock::SleepLock(QObject *parent) : QObject(parent)
 }
 
 void SleepLock::activate(bool state) {
-#if defined(Q_OS_LINUX) && defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && defined(MUSIK_ENABLE_DBUS)
   if (state) {
     if (inhibit_handle.isEmpty()) {
       QDBusMessage msg = QDBusMessage::createMethodCall(
@@ -80,7 +80,7 @@ void SleepLock::activate(bool state) {
 #elif defined(Q_OS_MACOS)
   if (state) {
     if (sleep_assertion == kIOPMNullAssertionID) {
-      CFStringRef reason = CFSTR("mpz is playing music");
+      CFStringRef reason = CFSTR("musiK is playing music");
       IOPMAssertionCreateWithName(kIOPMAssertionTypePreventUserIdleSystemSleep,
                                   kIOPMAssertionLevelOn, reason, &sleep_assertion);
     }

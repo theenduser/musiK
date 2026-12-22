@@ -1,23 +1,23 @@
-#include "mpzapplication.h"
+#include "musikapplication.h"
 
 #include <QEvent>
 #include <QFileOpenEvent>
 #include <QUrl>
 
-MpzApplication::MpzApplication(int &argc, char **argv) : QApplication(argc, argv) {
+MusikApplication::MusikApplication(int &argc, char **argv) : QApplication(argc, argv) {
 }
 
-QStringList MpzApplication::drainPendingFiles() {
+QStringList MusikApplication::drainPendingFiles() {
   QStringList files = pending_files;
   pending_files.clear();
   return files;
 }
 
-void MpzApplication::applyColorScheme(const QString &scheme) {
+void MusikApplication::applyColorScheme(const QString &scheme) {
   color_scheme_override.apply(ColorSchemeOverride::modeFromString(scheme));
 }
 
-bool MpzApplication::event(QEvent *event) {
+bool MusikApplication::event(QEvent *event) {
 #ifdef Q_OS_MACOS
   if (event->type() == QEvent::ApplicationActivate) {
     emit activated();

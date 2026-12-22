@@ -315,5 +315,5 @@ void TestPlaybackController::replayGainStatusMenuMirrorsTheMode() {
 #endif
 }
 
-MPZ_GUI_TEST_MAIN(TestPlaybackController)
+MUSIK_GUI_TEST_MAIN(TestPlaybackController)
 #include "tst_playbackcontroller.moc"

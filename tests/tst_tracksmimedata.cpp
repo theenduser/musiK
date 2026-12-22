@@ -20,7 +20,7 @@ private slots:
 
 void TestTracksMimeData::carriesItsOwnFormat() {
   TracksMimeData mime({mk("/a.mp3")}, "album");
-  QCOMPARE(TracksMimeData::format, QStringLiteral("application/x-mpz-tracks"));
+  QCOMPARE(TracksMimeData::format, QStringLiteral("application/x-musik-tracks"));
   QVERIFY(mime.hasFormat(TracksMimeData::format));
 }
 

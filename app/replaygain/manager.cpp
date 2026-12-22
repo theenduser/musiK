@@ -69,7 +69,7 @@ namespace ReplayGain {
   }
 
   QString Manager::storeDirectory() {
-    const QString override = qEnvironmentVariable("MPZ_CONFIG_DIR_OVERRIDE");
+    const QString override = qEnvironmentVariable("MUSIK_CONFIG_DIR_OVERRIDE");
     if (!override.isEmpty()) {
       return override;
     }

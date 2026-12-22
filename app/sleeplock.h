@@ -4,7 +4,7 @@
 #include <QObject>
 #include <QString>
 
-#if defined(Q_OS_LINUX) && !defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && !defined(MUSIK_ENABLE_DBUS)
   #include <QProcess>
 #endif
 
@@ -21,7 +21,7 @@ public slots:
   void activate(bool state);
 
 private:
-#if defined(Q_OS_LINUX) && defined(MPZ_ENABLE_DBUS)
+#if defined(Q_OS_LINUX) && defined(MUSIK_ENABLE_DBUS)
   QString inhibit_handle;
 #elif defined(Q_OS_LINUX)
   QProcess proc;

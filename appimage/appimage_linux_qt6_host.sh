@@ -17,8 +17,8 @@ if [ -n "$RUNTIME_FILE" ]; then
 fi
 
 VERSION=$("$SRC_DIR/scripts/extract_version.sh")
-OUTPUT_DIR=${MPZ_OUTPUT_DIR:-$HOME/Desktop}
-TMP_DIR=$(mktemp -d -t mpz-build-appimage-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+OUTPUT_DIR=${MUSIK_OUTPUT_DIR:-$HOME/Desktop}
+TMP_DIR=$(mktemp -d -t musik-build-appimage-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
 cd "$TMP_DIR"
 
 ARCH=$(uname -m)
@@ -32,11 +32,11 @@ esac
 
 # Name-Version-Architecture.AppImage, per the AppImage catalog nomenclature.
 SUFFIX="${PACKAGE_VERSION:+-$PACKAGE_VERSION}"
-ARTIFACT_NAME=mpz-$VERSION$SUFFIX-$ARCH
+ARTIFACT_NAME=musik-$VERSION$SUFFIX-$ARCH
 
 # appimagetool rejects an empty -u, so keep this unset for non-release builds.
-if [ -n "${MPZ_UPDATE_REPO:-}" ]; then
-    export LDAI_UPDATE_INFORMATION="gh-releases-zsync|${MPZ_UPDATE_REPO%%/*}|${MPZ_UPDATE_REPO#*/}|latest|mpz-*-$ARCH.AppImage.zsync"
+if [ -n "${MUSIK_UPDATE_REPO:-}" ]; then
+    export LDAI_UPDATE_INFORMATION="gh-releases-zsync|${MUSIK_UPDATE_REPO%%/*}|${MUSIK_UPDATE_REPO#*/}|latest|musik-*-$ARCH.AppImage.zsync"
 fi
 
 find_tool() {
@@ -89,12 +89,12 @@ cmake -DCMAKE_BUILD_TYPE=Release \
       ${EXTRA_CMAKE_ARGS[@]+"${EXTRA_CMAKE_ARGS[@]}"} \
       "$SRC_DIR"
 ninja
-test -f ./mpz || { echo "ERROR: build failed, mpz was not produced" >&2; exit 1; }
+test -f ./musik || { echo "ERROR: build failed, musik was not produced" >&2; exit 1; }
 
 DESTDIR="$TMP_DIR/AppDir" cmake --install . --prefix /usr
 
 # appimagetool only looks for the old .appdata.xml name.
-cp AppDir/usr/share/metainfo/org.mpz_player.mpz.metainfo.xml AppDir/usr/share/metainfo/org.mpz_player.mpz.appdata.xml
+cp AppDir/usr/share/metainfo/org.musik_player.musik.metainfo.xml AppDir/usr/share/metainfo/org.musik_player.musik.appdata.xml
 
 export QMAKE
 # Lets linuxdeploy find the Qt libs when Qt is not in a system path.
@@ -107,10 +107,10 @@ rm -f "$("$QMAKE" -query QT_INSTALL_PLUGINS)/multimedia/libgstreamermediaplugin.
 # Icon comes from the source tree: cmake installs sizes up to 48px only.
 LDAI_OUTPUT="$ARTIFACT_NAME.AppImage" "$LINUXDEPLOY" \
     --appdir AppDir \
-    --executable AppDir/usr/bin/mpz \
-    --desktop-file AppDir/usr/share/applications/org.mpz_player.mpz.desktop \
-    --icon-file "$SRC_DIR/app/resources/icons/256x256/mpz.png" \
-    --icon-filename org.mpz_player.mpz \
+    --executable AppDir/usr/bin/musik \
+    --desktop-file AppDir/usr/share/applications/org.musik_player.musik.desktop \
+    --icon-file "$SRC_DIR/app/resources/icons/256x256/musik.png" \
+    --icon-filename org.musik_player.musik \
     --plugin qt \
     --output appimage
 

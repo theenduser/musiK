@@ -113,5 +113,5 @@ void TestDevicesMenu::selectingDefaultPersistsAnEmptyId() {
   QVERIFY(local->outputDeviceId().isEmpty());
 }
 
-MPZ_GUI_TEST_MAIN(TestDevicesMenu)
+MUSIK_GUI_TEST_MAIN(TestDevicesMenu)
 #include "tst_devicesmenu.moc"

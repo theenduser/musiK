@@ -7,14 +7,14 @@
 
 SRC_DIR=$(cd `dirname $0` && cd .. && pwd)
 VERSION=$(grep -oP '(?<=").+(?=\\\\\\\")' $SRC_DIR/version.pri)
-TMP_DIR=$(mktemp -d -t mpz-build-win64-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
+TMP_DIR=$(mktemp -d -t musik-build-win64-$(date +%Y-%m-%d-%H-%M-%S)-XXXXX)
 cd $TMP_DIR
 
 ##
 QTMINGW_DIR=/mnt/storage/dev/qt/qt515-win64-mingw-static
 MINGW_SYSROOT=/usr/x86_64-w64-mingw32/sys-root
 MAKE=mingw64-make
-ARTIFACT_NAME=mpz-$VERSION-win64-static.exe
+ARTIFACT_NAME=musik-$VERSION-win64-static.exe
 ##
 
 
@@ -25,4 +25,4 @@ echo -e "build dir:\t$TMP_DIR"
 
 $QTMINGW_DIR/bin/qmake CONFIG+=release CONFIG+=static QMAKE_LFLAGS+=-static DEFINES+=DISABLE_HTTPS $SRC_DIR && \
 $MAKE -j8 && \
-mv app/mpz.exe ~/Desktop/$ARTIFACT_NAME
+mv app/musik.exe ~/Desktop/$ARTIFACT_NAME

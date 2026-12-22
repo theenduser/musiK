@@ -19,8 +19,8 @@ namespace CoverArt {
       Q_OBJECT
     public:
       enum class Ua {
-        Default, // mpz/<version>
-        Contact  // mpz/<version> ( <homepage> ) — MusicBrainz rejects anything less
+        Default, // musik/<version>
+        Contact  // musik/<version> ( <homepage> ) — MusicBrainz rejects anything less
       };
 
       explicit Provider(QObject *parent = nullptr);

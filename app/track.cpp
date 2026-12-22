@@ -16,14 +16,14 @@
 #include <trueaudioproperties.h>
 #include <wavpackproperties.h>
 #include <wavproperties.h>
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
   #include <dsdiffproperties.h>
   #include <dsfproperties.h>
 #endif
-#if MPZ_TAGLIB_SINCE(2, 1)
+#if MUSIK_TAGLIB_SINCE(2, 1)
   #include <shortenproperties.h>
 #endif
-#if MPZ_TAGLIB_SINCE(2, 2)
+#if MUSIK_TAGLIB_SINCE(2, 2)
   #include <matroskaproperties.h>
 #endif
 
@@ -59,7 +59,7 @@ namespace {
     if (auto *x = dynamic_cast<TagLib::ASF::Properties *>(p)) {
       return quint16(x->bitsPerSample());
     }
-#if MPZ_TAGLIB_SINCE(2, 0)
+#if MUSIK_TAGLIB_SINCE(2, 0)
     if (auto *x = dynamic_cast<TagLib::DSF::Properties *>(p)) {
       return quint16(x->bitsPerSample());
     }
@@ -67,12 +67,12 @@ namespace {
       return quint16(x->bitsPerSample());
     }
 #endif
-#if MPZ_TAGLIB_SINCE(2, 1)
+#if MUSIK_TAGLIB_SINCE(2, 1)
     if (auto *x = dynamic_cast<TagLib::Shorten::Properties *>(p)) {
       return quint16(x->bitsPerSample());
     }
 #endif
-#if MPZ_TAGLIB_SINCE(2, 2)
+#if MUSIK_TAGLIB_SINCE(2, 2)
     if (auto *x = dynamic_cast<TagLib::Matroska::Properties *>(p)) {
       return quint16(x->bitsPerSample());
     }

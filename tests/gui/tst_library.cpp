@@ -338,5 +338,5 @@ void TestLibrary::renameKeyRenamesTheSelection() {
   QTRY_VERIFY(childNamed("renamed").isValid());
 }
 
-MPZ_GUI_TEST_MAIN(TestLibrary)
+MUSIK_GUI_TEST_MAIN(TestLibrary)
 #include "tst_library.moc"

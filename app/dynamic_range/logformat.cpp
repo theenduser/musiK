@@ -113,7 +113,7 @@ namespace DynamicRange {
     }
 
     QStringList lines;
-    lines << QString("mpz %1 / Dynamic Range Meter %2").arg(meta.app_version, METER_VERSION);
+    lines << QString("musiK %1 / Dynamic Range Meter %2").arg(meta.app_version, METER_VERSION);
     lines << QString("log date: %1").arg(meta.when.toString("yyyy-MM-dd HH:mm:ss"));
     lines << separator('-');
 

@@ -11,7 +11,7 @@
 // Carries live Track objects, so it only works for drags that stay inside the process.
 class TracksMimeData : public QMimeData {
 public:
-  static inline const QString format = QStringLiteral("application/x-mpz-tracks");
+  static inline const QString format = QStringLiteral("application/x-musik-tracks");
 
   TracksMimeData(const QVector<Track> &tracks, const QString &suggested_name, quint64 source_playlist_uid = 0) :
     tracks_list(tracks), name(suggested_name), source_uid(source_playlist_uid) {

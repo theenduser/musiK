@@ -70,7 +70,7 @@ namespace ReplayGain {
   Store::Store(const QString &dir) {
     QDir().mkpath(dir);
     filepath = QString("%1/replaygain.sqlite").arg(dir);
-    // a db written by a newer mpz is left exactly as it is; only an unreadable one is moved aside and replaced
+    // a db written by a newer musik is left exactly as it is; only an unreadable one is moved aside and replaced
     if (openAt(filepath) == OpenResult::Failed) {
       quarantine();
       openAt(filepath);

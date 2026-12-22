@@ -61,7 +61,7 @@ void TestDrLogFormat::goldenLog() {
           << mkEntry("Other Artist", "Album", "02-Second", 221000, mk(6.4, -0.25, -11.42));
 
   const QString expected = QStringList({
-    "mpz 2.1.2 / Dynamic Range Meter 1.0",
+    "musik 2.1.2 / Dynamic Range Meter 1.0",
     "log date: 2026-08-01 14:14:13",
     QString(80, '-'),
     "Analyzed: Artist / Album (1)",

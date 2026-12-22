@@ -17,7 +17,7 @@ namespace Lyrics {
                     QStringLiteral("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"));
     } else {
       req.setHeader(QNetworkRequest::UserAgentHeader,
-                    QString("mpz/%1").arg(qApp->applicationVersion()));
+                    QString("musik/%1").arg(qApp->applicationVersion()));
     }
     return req;
   }

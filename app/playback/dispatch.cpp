@@ -42,6 +42,7 @@ namespace Playback {
   }
 
   void Dispatch::playTrack(const Track &t) {
+    resume_uid = 0;
     pending_next.clear();
     about_to_finish_uid = 0; // a (re)started track gets its own aboutToFinish from the engine
     random_trail.add(t.uid());
@@ -173,6 +174,13 @@ namespace Playback {
   void Dispatch::on_trackFinished() {
     consecutive_skips = 0;
     if (stop_after_current) {
+      bool ok = false;
+      bool should_stop = false;
+      const Track next = computeNextTrack(ok, should_stop);
+      if (ok && !should_stop) {
+        resume_uid = next.uid();
+        resume_selected_uid = player_state.selectedTrack();
+      }
       emit stop();
       return;
     }
@@ -346,6 +354,16 @@ namespace Playback {
       }
       on_startFromPlaylistRequested(current);
       return;
+    }
+    if (resume_uid != 0 && resume_selected_uid == selected_track_uid) {
+      auto resume_playlist = playlists->playlistByTrackUid(resume_uid);
+      if (resume_playlist != nullptr) {
+        const Track resume_track = resume_playlist->trackBy(resume_uid);
+        if (resume_track.uid() != 0) {
+          playTrack(resume_track);
+          return;
+        }
+      }
     }
     Track t = selected_playlist->trackBy(selected_track_uid);
     playTrack(t);

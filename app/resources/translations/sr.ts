@@ -5,13 +5,13 @@
     <name>AboutDialog</name>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="14"/>
-        <source>About mpz</source>
-        <translation>О mpz</translation>
+        <source>About musik</source>
+        <translation>О musik</translation>
     </message>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="55"/>
-        <source>mpz</source>
-        <translation>mpz</translation>
+        <source>musik</source>
+        <translation>musik</translation>
     </message>
     <message>
         <location filename="../../about_ui/aboutdialog.ui" line="82"/>
@@ -765,8 +765,8 @@
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.ui" line="20"/>
-        <source>Found a bug? Need a feature? Tell developer what you think about mpz</source>
-        <translation>Пронашли сте грешку? Треба вам функција? Реците програмеру шта мислите о mpz</translation>
+        <source>Found a bug? Need a feature? Tell developer what you think about musik</source>
+        <translation>Пронашли сте грешку? Треба вам функција? Реците програмеру шта мислите о musik</translation>
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.ui" line="30"/>
@@ -800,8 +800,8 @@
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.cpp" line="36"/>
-        <source>mpz closed unexpectedly last time. Send this report to help fix it?</source>
-        <translation>mpz се прошли пут неочекивано затворио. Пошаљите овај извештај да помогнете да се проблем реши?</translation>
+        <source>musik closed unexpectedly last time. Send this report to help fix it?</source>
+        <translation>musik се прошли пут неочекивано затворио. Пошаљите овај извештај да помогнете да се проблем реши?</translation>
     </message>
     <message>
         <location filename="../../feedback_ui/feedbackform.cpp" line="72"/>
@@ -871,13 +871,13 @@
     <name>MacMenuBar</name>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="30"/>
-        <source>mpz</source>
-        <translation>mpz</translation>
+        <source>musik</source>
+        <translation>musik</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="32"/>
-        <source>About mpz</source>
-        <translation>О mpz</translation>
+        <source>About musik</source>
+        <translation>О musik</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="36"/>
@@ -886,8 +886,8 @@
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="41"/>
-        <source>Quit mpz</source>
-        <translation>Изађи из mpz</translation>
+        <source>Quit musik</source>
+        <translation>Изађи из musik</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="46"/>
@@ -1017,13 +1017,13 @@
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="199"/>
-        <source>mpz Website</source>
-        <translation>mpz веб-сајт</translation>
+        <source>musik Website</source>
+        <translation>musik веб-сајт</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="204"/>
-        <source>mpz GitHub</source>
-        <translation>mpz GitHub</translation>
+        <source>musik GitHub</source>
+        <translation>musik GitHub</translation>
     </message>
     <message>
         <location filename="../../macos/macmenubar.cpp" line="209"/>
@@ -1072,8 +1072,8 @@
     </message>
     <message>
         <location filename="../../mainmenu.cpp" line="28"/>
-        <source>About mpz</source>
-        <translation>О mpz</translation>
+        <source>About musik</source>
+        <translation>О musik</translation>
     </message>
     <message>
         <location filename="../../mainmenu.cpp" line="29"/>
@@ -1982,8 +1982,8 @@
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="605"/>
-        <source>Wayland does not let applications grab global keys. Assign the media keys in your desktop environment&apos;s keyboard settings instead - they reach mpz over MPRIS.</source>
-        <translation>Wayland не дозвољава апликацијама да преузму глобалне тастере. Уместо тога доделите мултимедијалне тастере у подешавањима тастатуре вашег радног окружења - они стижу до mpz преко MPRIS-а.</translation>
+        <source>Wayland does not let applications grab global keys. Assign the media keys in your desktop environment&apos;s keyboard settings instead - they reach musik over MPRIS.</source>
+        <translation>Wayland не дозвољава апликацијама да преузму глобалне тастере. Уместо тога доделите мултимедијалне тастере у подешавањима тастатуре вашег радног окружења - они стижу до musik преко MPRIS-а.</translation>
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="202"/>
@@ -2301,8 +2301,8 @@
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="142"/>
-        <source>Stop MPD playback when closing mpz</source>
-        <translation>Заустави MPD репродукцију при затварању mpz-а</translation>
+        <source>Stop MPD playback when closing musik</source>
+        <translation>Заустави MPD репродукцију при затварању musik-а</translation>
     </message>
     <message>
         <location filename="../../settings_ui/settingsdialog.cpp" line="657"/>
@@ -3024,8 +3024,8 @@
     </message>
     <message>
         <location filename="../../trayicon.cpp" line="20"/>
-        <source>Show mpz</source>
-        <translation>Прикажи mpz</translation>
+        <source>Show musik</source>
+        <translation>Прикажи musik</translation>
     </message>
     <message>
         <location filename="../../trayicon.cpp" line="22"/>

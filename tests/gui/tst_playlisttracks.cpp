@@ -32,7 +32,7 @@ namespace {
       stream << static_cast<qint32>(r);
     }
     auto *mime = new QMimeData;
-    mime->setData(QStringLiteral("application/x-mpz-playlist-tracks"), bytes);
+    mime->setData(QStringLiteral("application/x-musik-playlist-tracks"), bytes);
     return mime;
   }
 }
@@ -249,5 +249,5 @@ void TestPlaylistTracks::copyNameJoinsTheSelectedTitles() {
   QVERIFY(lines.last().contains("three"));
 }
 
-MPZ_GUI_TEST_MAIN(TestPlaylistTracks)
+MUSIK_GUI_TEST_MAIN(TestPlaylistTracks)
 #include "tst_playlisttracks.moc"
