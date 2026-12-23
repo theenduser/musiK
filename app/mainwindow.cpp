@@ -77,7 +77,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   QIcon app_icon;
   for (const QString &size : {"16x16", "22x22", "24x24", "32x32", "48x48", "64x64", "256x256"})
     app_icon.addFile(":/app/resources/icons/" + size + "/musik.png");
-  setWindowIcon(app_icon);
+  setWindowIcon(QIcon::fromTheme(QString::fromLatin1(ICON_NAME), app_icon));
 
   tasks = new BackgroundTasks(this);
   ui->toolButtonTasks->setTasks(tasks);

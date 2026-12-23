@@ -50,7 +50,7 @@ set(PACKAGE_VERSION "" CACHE STRING "An additional version info passed from pack
 set(MPRIS_SERVICE_SUFFIX "org.musik_player.musik" CACHE STRING "Suffix appended to org.mpris.MediaPlayer2. for the MPRIS bus name")
 # snap needs overrides here too: snapd prefixes the desktop id and requires snap.<snap-name>.* icons
 set(DESKTOP_FILE_ID "org.musik_player.musik" CACHE STRING "Desktop entry id, without the .desktop suffix")
-set(ICON_NAME "org.musik_player.musik" CACHE STRING "Themed icon name")
+set(ICON_NAME "rhythmbox" CACHE STRING "Themed icon name")
 
 set(PROJECT_SOURCES
   app/icons.cpp
@@ -737,19 +737,6 @@ if(NOT APPLE AND NOT WIN32)
   install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
 
-  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.svg
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps
-    RENAME ${ICON_NAME}.svg)
-  file(GLOB ICON_FILES "${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/*x*/musik.png")
-  foreach(icon IN LISTS ICON_FILES)
-    get_filename_component(size_dir "${icon}" DIRECTORY)
-    get_filename_component(size_dir "${size_dir}" NAME)
-    string(REGEX MATCH "^[0-9]+" icon_size "${size_dir}")
-    if(icon_size LESS_EQUAL 48)
-      install(FILES "${icon}" DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size_dir}/apps
-        RENAME ${ICON_NAME}.png)
-    endif()
-  endforeach()
 endif()
 
 
