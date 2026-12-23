@@ -172,7 +172,7 @@ set(PROJECT_SOURCES
   app/slidingbanner.cpp
 )
 
-option(ENABLE_MPD_SUPPORT "Enable MPD support via libmpdclient" ON)
+option(ENABLE_MPD_SUPPORT "Enable MPD support via libmpdclient" OFF)
 if (ENABLE_MPD_SUPPORT)
   list(APPEND PROJECT_SOURCES app/directory_ui/directorymodel/mpd.cpp)
   list(APPEND PROJECT_SOURCES app/directory_ui/directorymodel/mpd/treeitem.cpp)

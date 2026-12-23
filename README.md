@@ -8,6 +8,11 @@ musiK is a personal fork of [mpz](https://github.com/olegantonyan/mpz) by Oleg A
 
 - After "Stop after current track" ends playback, pressing play continues with the next track in the playlist instead of restarting the selected one.
 - Renamed to musiK. The binary and the config folder (`~/.config/musik`) are called `musik`.
+- The "Playback follows cursor" button is gone and the feature is switched off.
+- The volume and output-device controls are removed (interface code and keyboard shortcuts); use the system volume instead.
+- "Stop after current track" sits next to Stop, and the transport buttons are larger.
+- MPD support is switched off at build time (`ENABLE_MPD_SUPPORT=OFF`); its source files remain in the repository but are not compiled.
+- Common icons come from the system icon theme.
 
 Everything else is inherited from mpz. See the [mpz project](https://github.com/olegantonyan/mpz) for its feature list and documentation.
 

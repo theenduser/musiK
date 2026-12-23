@@ -11,7 +11,7 @@ namespace Config {
   }
 
   bool Global::playbackFollowCursor() const {
-    return storage.get("playback_follows_cursor").get<bool>();
+    return false; // feature disabled in musiK: the button is gone, so a stale config value must not apply
   }
 
   void Global::savePlaybackFollowCursor(bool arg) {

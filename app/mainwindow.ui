@@ -44,6 +44,9 @@
        </widget>
       </item>
       <item>
+       <widget class="QToolButton" name="stopAfterCurrentButton"/>
+      </item>
+      <item>
        <widget class="QToolButton" name="pauseButton">
         <property name="toolTip">
          <string>Pause</string>
@@ -94,26 +97,6 @@
         </property>
         <property name="toolButtonStyle">
          <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButtonVolume">
-        <property name="toolTip">
-         <string>Volume</string>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButtonOutputDevice">
-        <property name="text">
-         <string>Output</string>
         </property>
        </widget>
       </item>
@@ -211,9 +194,6 @@
           </item>
           <item>
            <widget class="QToolButton" name="followCursorButton"/>
-          </item>
-          <item>
-           <widget class="QToolButton" name="stopAfterCurrentButton"/>
           </item>
           <item>
            <widget class="QLabel" name="label">

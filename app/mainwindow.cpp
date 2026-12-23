@@ -95,6 +95,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->pauseButton->setIcon(Icons::get(Icons::Icon::Pause));
   ui->nextButton->setIcon(Icons::get(Icons::Icon::Next));
   ui->prevButton->setIcon(Icons::get(Icons::Icon::Prev));
+  for (QToolButton *b : { ui->stopButton, ui->playButton, ui->pauseButton, ui->nextButton, ui->prevButton }) {
+    b->setIconSize(QSize(32, 32));
+  }
   Playback::Controls pc;
   pc.next = ui->nextButton;
   pc.prev = ui->prevButton;
@@ -108,11 +111,8 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   if (gapless_mb <= 0) {
     gapless_mb = 100;
   }
-  player = new Playback::Controller(pc, streamBuffer(), local_conf.outputDeviceId(), gapless_mb, modus_operandi, this);
+  player = new Playback::Controller(pc, streamBuffer(), QByteArray(), gapless_mb, modus_operandi, this);
   player->setWaveformEnabled(!global_conf.waveformDisabled());
-  if (local_conf.volume() > 0) {
-    player->setVolume(local_conf.volume());
-  }
 
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
@@ -147,7 +147,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupPerPlaylistOrderCombobox();
   setupFollowCursorButton();
   setupStopAfterCurrentButton();
-  setupVolumeControl();
   setupMainMenu();
   setupShortcuts();
   setupSortMenu();
@@ -169,7 +168,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupWindowTitle();
   setupPlaybackLog();
   setupSleepLock();
-  setupOutputDevice();
 #ifdef ENABLE_GAPLESS
   setupEqualizer();
   setupReplayGain();
@@ -465,6 +463,7 @@ QAction *MainWindow::createToggleAction(const QString &text, Icons::Icon icon, Q
 
 void MainWindow::setupFollowCursorButton() {
   follow_cursor_action = createToggleAction(tr("Playback follows cursor"), Icons::Icon::FollowCursor, ui->followCursorButton);
+  ui->followCursorButton->hide();
   follow_cursor_action->setChecked(global_conf.playbackFollowCursor());
   connect(follow_cursor_action, &QAction::toggled, this, [=](bool on) {
     global_conf.savePlaybackFollowCursor(on);
@@ -474,6 +473,7 @@ void MainWindow::setupFollowCursorButton() {
 
 void MainWindow::setupStopAfterCurrentButton() {
   stop_after_current_action = createToggleAction(tr("Stop after current track"), Icons::Icon::StopAfterCurrent, ui->stopAfterCurrentButton);
+  ui->stopAfterCurrentButton->setIconSize(QSize(32, 32));
   connect(stop_after_current_action, &QAction::toggled, dispatch, &Playback::Dispatch::setStopAfterCurrent);
   connect(dispatch, &Playback::Dispatch::stopAfterCurrentChanged, this, [=](bool on) {
     stop_after_current_action->setChecked(on);
@@ -483,19 +483,6 @@ void MainWindow::setupStopAfterCurrentButton() {
     }
 #endif
   });
-}
-
-void MainWindow::setupVolumeControl() {
-  volume = new VolumeControl(ui->toolButtonVolume, player->volume(), this);
-
-  connect(volume, &VolumeControl::changed, this, [=](int value) {
-    player->setVolume(value);
-    volume->setValue(value);
-    if (value > 0) {
-      local_conf.saveVolume(value);
-    }
-  });
-  connect(player, &Playback::Controller::volumeChanged, volume, &VolumeControl::setValue);
 }
 
 void MainWindow::setupControlsToolBar() {
@@ -588,7 +575,7 @@ void MainWindow::setupMainMenu() {
 
   main_menu = new MainMenu(ui->menuButton, global_conf, local_conf, modus_operandi);
   main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), lock_toolbar_action });
-  main_menu->setPlaybackActions({ follow_cursor_action, stop_after_current_action });
+  main_menu->setPlaybackActions({ stop_after_current_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -823,10 +810,6 @@ void MainWindow::setupShortcuts() {
 
   connect(shortcuts, &Shortcuts::openSortMenu, ui->sortButton, &QToolButton::click);
 
-#ifdef ENABLE_DEVICES_MENU
-  connect(shortcuts, &Shortcuts::openOutputMenu, ui->toolButtonOutputDevice, &QToolButton::click);
-#endif
-
   connect(shortcuts, &Shortcuts::jumpToPLayingTrack, status_label, &StatusBarLabel::doubleclicked);
 
   connect(shortcuts, &Shortcuts::playPause, this, [=]() {
@@ -835,12 +818,6 @@ void MainWindow::setupShortcuts() {
     } else {
       player->controls().play->click();
     }
-  });
-  connect(shortcuts, &Shortcuts::volumeUp, this, [=]() {
-    player->setVolume(qMin(100, player->volume() + 5));
-  });
-  connect(shortcuts, &Shortcuts::volumeDown, this, [=]() {
-    player->setVolume(qMax(0, player->volume() - 5));
   });
   connect(shortcuts, &Shortcuts::openSettings, this, &MainWindow::openSettings);
 }
@@ -900,21 +877,6 @@ void MainWindow::setupSleepLock() {
   connect(player, &Playback::Controller::stopped, this, [=]() {
     sleep_lock->activate(false);
   });
-}
-
-void MainWindow::setupOutputDevice() {
-#ifdef ENABLE_DEVICES_MENU
-  output_device_button = new AudioDeviceUi::OutputDeviceButton(ui->toolButtonOutputDevice, local_conf);
-
-  connect(output_device_button, &AudioDeviceUi::OutputDeviceButton::outputDeviceChanged, player, &Playback::Controller::setOutputDevice);
-  connect(player, &Playback::Controller::outputDeviceChanged, output_device_button, &AudioDeviceUi::OutputDeviceButton::refresh);
-  connect(&modus_operandi, &ModusOperandi::changed, this, [=](auto mode) {
-    ui->toolButtonOutputDevice->setEnabled(mode == ModusOperandi::MODUS_LOCALFS);
-  });
-  ui->toolButtonOutputDevice->setEnabled(modus_operandi.get() == ModusOperandi::MODUS_LOCALFS);
-#else
-  ui->toolButtonOutputDevice->setVisible(false);
-#endif
 }
 
 #ifdef ENABLE_GAPLESS

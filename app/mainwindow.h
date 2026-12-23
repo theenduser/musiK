@@ -107,7 +107,6 @@ private:
   Config::Global &global_conf;
   BackgroundTasks *tasks = nullptr;
   TrayIcon *trayicon = nullptr;
-  VolumeControl *volume = nullptr;
   MainMenu *main_menu = nullptr;
   StatusBarLabel *status_label = nullptr;
   QLabel *status_label_right = nullptr;
@@ -143,9 +142,6 @@ private:
 #endif
   PlaybackLogUi::Controller *playback_log = nullptr;
   SortUi::SortMenu *sort_menu = nullptr;
-#ifdef ENABLE_DEVICES_MENU
-  AudioDeviceUi::OutputDeviceButton *output_device_button = nullptr;
-#endif
 #ifdef ENABLE_GAPLESS
   EqualizerUi::EqualizerDialog *eq_dialog = nullptr;
   QPointer<ReplayGainUi::ReplayGainDialog> rg_dialog;
@@ -177,7 +173,6 @@ private:
   QAction *createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button);
   void setupFollowCursorButton();
   void setupStopAfterCurrentButton();
-  void setupVolumeControl();
   void setupControlsToolBar();
   void setupDockWidgets();
   void openTrackInfo(const Track &track);
@@ -212,7 +207,6 @@ private:
   void setupPlaybackLog();
   void setupSortMenu();
   void setupSleepLock();
-  void setupOutputDevice();
 #ifdef ENABLE_GAPLESS
   void setupEqualizer();
   void openEqualizerDialog();

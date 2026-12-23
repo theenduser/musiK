@@ -51,6 +51,38 @@ namespace {
     return QString();
   }
 
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+  // freedesktop icon names: lets KDE's own icon theme (Breeze) draw the common icons
+  QString themeName(Icons::Icon icon) {
+    switch (icon) {
+      case Icons::Icon::Play:         return QStringLiteral("media-playback-start");
+      case Icons::Icon::Pause:        return QStringLiteral("media-playback-pause");
+      case Icons::Icon::Stop:         return QStringLiteral("media-playback-stop");
+      case Icons::Icon::Next:         return QStringLiteral("media-skip-forward");
+      case Icons::Icon::Prev:         return QStringLiteral("media-skip-backward");
+      case Icons::Icon::VolumeMuted:  return QStringLiteral("audio-volume-muted");
+      case Icons::Icon::VolumeLow:    return QStringLiteral("audio-volume-low");
+      case Icons::Icon::VolumeMedium: return QStringLiteral("audio-volume-medium");
+      case Icons::Icon::VolumeHigh:   return QStringLiteral("audio-volume-high");
+      case Icons::Icon::Headphones:   return QStringLiteral("audio-headphones");
+      case Icons::Icon::Settings:     return QStringLiteral("configure");
+      case Icons::Icon::Menu:         return QStringLiteral("application-menu");
+      case Icons::Icon::Sort:         return QStringLiteral("view-sort");
+      case Icons::Icon::Trash:        return QStringLiteral("edit-delete");
+      case Icons::Icon::Folder:       return QStringLiteral("folder");
+      case Icons::Icon::Reload:       return QStringLiteral("view-refresh");
+      case Icons::Icon::Save:         return QStringLiteral("document-save");
+      case Icons::Icon::Info:         return QStringLiteral("dialog-information");
+      case Icons::Icon::Help:         return QStringLiteral("help-contents");
+      case Icons::Icon::Cancel:       return QStringLiteral("dialog-cancel");
+      case Icons::Icon::Copy:         return QStringLiteral("edit-copy");
+      case Icons::Icon::Edit:         return QStringLiteral("document-edit");
+      case Icons::Icon::OpenFile:     return QStringLiteral("document-open");
+      default:                        return QString();
+    }
+  }
+#endif
+
   QColor colorForMode(QIcon::Mode mode) {
     const QPalette pal = qApp->palette();
     switch (mode) {
@@ -152,6 +184,14 @@ namespace Icons {
     if (it != icons.constEnd()) {
       return it.value();
     }
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    const QString theme_name = themeName(icon);
+    if (!theme_name.isEmpty() && QIcon::hasThemeIcon(theme_name)) {
+      const QIcon themed = QIcon::fromTheme(theme_name);
+      icons.insert(key, themed);
+      return themed;
+    }
+#endif
     QIcon qicon(new TintedSvgIconEngine(resourcePath(icon)));
     icons.insert(key, qicon);
     return qicon;

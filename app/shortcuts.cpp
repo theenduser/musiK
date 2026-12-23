@@ -35,8 +35,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::Stop, "stop", QString(), QKeySequence(), false};
     t << Spec{Action::Next, "next", tr("Next"), QKeySequence(Qt::CTRL | Qt::Key_Right), false};
     t << Spec{Action::Prev, "prev", tr("Previous"), QKeySequence(Qt::CTRL | Qt::Key_Left), false};
-    t << Spec{Action::VolumeUp, "volume_up", tr("Volume up"), QKeySequence(Qt::CTRL | Qt::Key_Up), false};
-    t << Spec{Action::VolumeDown, "volume_down", tr("Volume down"), QKeySequence(Qt::CTRL | Qt::Key_Down), false};
     t << Spec{Action::Settings, "settings", tr("Settings"), QKeySequence(QKeySequence::Preferences), false};
     t << Spec{Action::FocusLibrary, "focus_library", tr("Focus on library"), QKeySequence(Qt::CTRL | Qt::Key_1), true};
     t << Spec{Action::FocusPlaylists, "focus_playlists", tr("Focus on playlists"), QKeySequence(Qt::CTRL | Qt::Key_2), true};
@@ -49,7 +47,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::OpenPlaybackLog, "open_playback_log", tr("Open playback log"), QKeySequence(Qt::CTRL | Qt::Key_L), true};
     t << Spec{Action::OpenSortMenu, "open_sort_menu", tr("Open sort menu"), QKeySequence(Qt::CTRL | Qt::Key_S), true};
 #ifdef ENABLE_DEVICES_MENU
-    t << Spec{Action::OpenOutputMenu, "open_output_menu", tr("Open output device menu"), QKeySequence(Qt::CTRL | Qt::Key_D), true};
 #endif
     t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::CTRL | Qt::Key_J), false};
     t << Spec{Action::Quit, "quit", tr("Quit"), QKeySequence(QKeySequence::Quit), false};
@@ -60,8 +57,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::Stop, "stop", tr("Stop"), QKeySequence(Qt::ALT | Qt::Key_Q), true};
     t << Spec{Action::Next, "next", tr("Next"), QKeySequence(Qt::ALT | Qt::Key_T), true};
     t << Spec{Action::Prev, "prev", tr("Previous"), QKeySequence(Qt::ALT | Qt::Key_R), true};
-    t << Spec{Action::VolumeUp, "volume_up", tr("Volume up"), QKeySequence(Qt::CTRL | Qt::Key_Up), true};
-    t << Spec{Action::VolumeDown, "volume_down", tr("Volume down"), QKeySequence(Qt::CTRL | Qt::Key_Down), true};
     t << Spec{Action::Settings, "settings", tr("Settings"), QKeySequence(Qt::CTRL | Qt::Key_Comma), true};
     t << Spec{Action::FocusLibrary, "focus_library", tr("Focus on library"), QKeySequence(Qt::CTRL | Qt::Key_1), true};
     t << Spec{Action::FocusPlaylists, "focus_playlists", tr("Focus on playlists"), QKeySequence(Qt::CTRL | Qt::Key_2), true};
@@ -73,7 +68,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::OpenPlaybackLog, "open_playback_log", tr("Open playback log"), QKeySequence(Qt::CTRL | Qt::Key_L), true};
     t << Spec{Action::OpenSortMenu, "open_sort_menu", tr("Open sort menu"), QKeySequence(Qt::CTRL | Qt::Key_S), true};
 #ifdef ENABLE_DEVICES_MENU
-    t << Spec{Action::OpenOutputMenu, "open_output_menu", tr("Open output device menu"), QKeySequence(Qt::CTRL | Qt::Key_D), true};
 #endif
     t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::ALT | Qt::Key_J), true};
     t << Spec{Action::Quit, "quit", tr("Quit"), QKeySequence(Qt::CTRL | Qt::Key_Q), true};
