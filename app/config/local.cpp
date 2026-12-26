@@ -357,6 +357,22 @@ namespace Config {
     storage.set("color_scheme", Config::Value(arg));
   }
 
+  QString Local::resumeTrackPath() const {
+    return storage.get("resume_track_path").get<QString>();
+  }
+
+  void Local::saveResumeTrackPath(const QString &arg) {
+    storage.set("resume_track_path", Config::Value(arg));
+  }
+
+  int Local::resumeTrackSeconds() const {
+    return storage.get("resume_track_seconds").get<int>();
+  }
+
+  void Local::saveResumeTrackSeconds(int arg) {
+    storage.set("resume_track_seconds", Config::Value(arg));
+  }
+
   Value Local::serializeTrack(const Track &t) const {
     QMap<QString, Config::Value> r;
     r["path"] = t.path();

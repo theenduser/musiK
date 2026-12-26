@@ -84,6 +84,12 @@ namespace Config {
     QString colorScheme() const;
     void saveColorScheme(const QString &arg);
 
+    QString resumeTrackPath() const;
+    void saveResumeTrackPath(const QString &arg);
+
+    int resumeTrackSeconds() const;
+    void saveResumeTrackSeconds(int arg);
+
   private:
     Config::Storage storage;
 

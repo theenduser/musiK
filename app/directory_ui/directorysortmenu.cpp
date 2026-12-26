@@ -31,6 +31,8 @@ namespace DirectoryUi {
     int x = button->width() - menu_width;
     int y = button->height();
     QPoint pos(button->mapToGlobal(QPoint(x, y)));
+    button->setDown(true); // keep the button looking pressed while its menu is open
     menu.exec(pos);
+    button->setDown(false);
   }
 }

@@ -54,7 +54,6 @@ set(ICON_NAME "rhythmbox" CACHE STRING "Themed icon name")
 
 set(PROJECT_SOURCES
   app/icons.cpp
-  app/resources/icons/ui/bootstrap.qrc
   app/about_ui/aboutdialog.cpp
   app/about_ui/area51dialog.cpp
   app/backgroundtasks.cpp

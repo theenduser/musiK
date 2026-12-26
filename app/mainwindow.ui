@@ -37,30 +37,6 @@
         <number>0</number>
        </property>
       <item>
-       <widget class="QToolButton" name="stopButton">
-        <property name="toolTip">
-         <string>Stop</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="stopAfterCurrentButton"/>
-      </item>
-      <item>
-       <widget class="QToolButton" name="pauseButton">
-        <property name="toolTip">
-         <string>Pause</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="playButton">
-        <property name="toolTip">
-         <string>Play</string>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QToolButton" name="prevButton">
         <property name="toolTip">
          <string>Previous track</string>
@@ -88,17 +64,28 @@
        </widget>
       </item>
       <item>
-       <widget class="BackgroundTasksButton" name="toolButtonTasks"/>
-      </item>
-      <item>
-       <widget class="QToolButton" name="sortButton">
-        <property name="text">
-         <string>Sort</string>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+       <widget class="QToolButton" name="stopButton">
+        <property name="toolTip">
+         <string>Stop</string>
         </property>
        </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="pauseButton">
+        <property name="toolTip">
+         <string>Pause</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="playButton">
+        <property name="toolTip">
+         <string>Play</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="BackgroundTasksButton" name="toolButtonTasks"/>
       </item>
       <item>
        <widget class="QToolButton" name="menuButton">
@@ -117,6 +104,13 @@
       </property>
       <widget class="QWidget" name="layoutWidget">
        <layout class="QVBoxLayout" name="verticalLayout">
+        <item>
+         <widget class="QLineEdit" name="treeViewSearch">
+          <property name="placeholderText">
+           <string>Filter library</string>
+          </property>
+         </widget>
+        </item>
         <item>
          <widget class="QTreeView" name="treeView"/>
         </item>
@@ -148,13 +142,6 @@
           </item>
          </layout>
         </item>
-        <item>
-         <widget class="QLineEdit" name="treeViewSearch">
-          <property name="placeholderText">
-           <string>Filter library</string>
-          </property>
-         </widget>
-        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="layoutWidget_1">
@@ -164,6 +151,9 @@
         </item>
         <item>
          <widget class="QLineEdit" name="listViewSearch">
+          <property name="visible">
+           <bool>false</bool>
+          </property>
           <property name="placeholderText">
            <string>Filter playlists</string>
           </property>
@@ -173,6 +163,13 @@
       </widget>
       <widget class="QWidget" name="layoutWidget_2">
        <layout class="QVBoxLayout" name="verticalLayout_3">
+        <item>
+         <widget class="QLineEdit" name="tableViewSearch">
+          <property name="placeholderText">
+           <string>Filter tracks</string>
+          </property>
+         </widget>
+        </item>
         <item>
          <widget class="QTableView" name="tableView">
           <property name="mouseTracking">
@@ -186,11 +183,17 @@
         <item>
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
-           <widget class="QLineEdit" name="tableViewSearch">
-            <property name="placeholderText">
-             <string>Filter tracks</string>
+           <spacer name="orderSpacer">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
             </property>
-           </widget>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
           </item>
           <item>
            <widget class="QToolButton" name="followCursorButton"/>
@@ -203,32 +206,10 @@
            </widget>
           </item>
           <item>
-           <widget class="QLabel" name="label_2">
-            <property name="text">
-             <string>global</string>
-            </property>
-           </widget>
+           <widget class="QToolButton" name="orderNoLoopButton"/>
           </item>
           <item>
-           <widget class="QComboBox" name="orderComboBox">
-            <property name="toolTip">
-             <string>Default playback order</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QLabel" name="label_3">
-            <property name="text">
-             <string>playlist</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QComboBox" name="perPlaylistOrdercomboBox">
-            <property name="toolTip">
-             <string>Override playback for current playlist</string>
-            </property>
-           </widget>
+           <widget class="QToolButton" name="orderRandomButton"/>
           </item>
          </layout>
         </item>

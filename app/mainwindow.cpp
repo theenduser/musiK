@@ -39,12 +39,6 @@
 namespace {
   constexpr int kWindowTitleTrackLimit = 96;
 
-  // widen popup so long items aren't elided when the combobox is squeezed narrow
-  void fitComboBoxPopupToContents(QComboBox *combo) {
-    int width = combo->view()->sizeHintForColumn(0);
-    width += combo->style()->pixelMetric(QStyle::PM_ScrollBarExtent);
-    combo->view()->setMinimumWidth(width);
-  }
 }
 
 #if defined(ENABLE_UPDATE_CHECK)
@@ -74,6 +68,10 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 #endif
   ui->setupUi(this);
   ui->verticalLayout->insertWidget(1, banner);
+  // flat, KDE-style buttons that only show a frame on hover/press (transport buttons keep their look)
+  for (QToolButton *b : { ui->menuButton, ui->toolButtonLibraries, ui->toolButtonLibrarySort }) {
+    b->setAutoRaise(true);
+  }
   QIcon app_icon;
   for (const QString &size : {"16x16", "22x22", "24x24", "32x32", "48x48", "64x64", "256x256"})
     app_icon.addFile(":/app/resources/icons/" + size + "/musik.png");
@@ -143,13 +141,15 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 #endif
   setupStatusBar();
   setupTrayIcon();
-  setupOrderCombobox();
-  setupPerPlaylistOrderCombobox();
+  setupOrderButtons();
+  alignPanes();
+  setupFilters();
+  setupPlayPauseButton();
+  setupResume();
   setupFollowCursorButton();
   setupStopAfterCurrentButton();
   setupMainMenu();
   setupShortcuts();
-  setupSortMenu();
 #ifdef Q_OS_MACOS
   setupMacMenuBar();
   setupMacMediaControls();
@@ -277,6 +277,14 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     return;
   }
 #endif
+  // remember what was playing (or paused) so the next start can pick it up again
+  if (!player->isStopped() && !progress_path.isEmpty()) {
+    local_conf.saveResumeTrackPath(progress_path);
+    local_conf.saveResumeTrackSeconds(progress_seconds);
+  } else {
+    local_conf.saveResumeTrackPath(QString());
+    local_conf.saveResumeTrackSeconds(0);
+  }
   if (modus_operandi.get() != ModusOperandi::MODUS_MPD || global_conf.mpdStopPlayerOnClose()) {
     player->stop();
   }
@@ -316,29 +324,41 @@ void MainWindow::onAppActivated() {
 }
 #endif
 
-void MainWindow::setupOrderCombobox() {
-  ui->orderComboBox->addItem(tr("sequential"));
-  ui->orderComboBox->addItem(tr("random"));
-  ui->orderComboBox->addItem(tr("sequential (no loop)"));
-  ui->orderComboBox->addItem(tr("repeat one"));
-
-  QHash<QString, int> combobox_item_position;
-  combobox_item_position.insert("sequential", 0);
-  combobox_item_position.insert("random", 1);
-  combobox_item_position.insert("sequential (no loop)", 2);
-  combobox_item_position.insert("repeat one", 3);
-
-  ui->orderComboBox->setCurrentIndex(combobox_item_position.value(global_conf.playbackOrder(), 0));
-  fitComboBoxPopupToContents(ui->orderComboBox);
-
-  connect(ui->orderComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int idx) {
-    QString order_name = combobox_item_position.key(idx, "sequential");
+void MainWindow::setupOrderButtons() {
+  // Two toggle buttons: neither pressed = play the playlist in order and loop (the default),
+  // "random" = shuffle, "no loop" = play through once and stop. Pressing a pressed button again goes back to the default.
+  ui->orderRandomButton->setIcon(Icons::get(Icons::Icon::OrderRandom));
+  ui->orderRandomButton->setToolTip(tr("Shuffle"));
+  ui->orderNoLoopButton->setIcon(Icons::get(Icons::Icon::OrderNoLoop));
+  ui->orderNoLoopButton->setToolTip(tr("Normal"));
+  order_group = new QButtonGroup(this);
+  order_group->setExclusive(false);
+  order_group->addButton(ui->orderRandomButton, static_cast<int>(Playlist::Playlist::Random));
+  order_group->addButton(ui->orderNoLoopButton, static_cast<int>(Playlist::Playlist::SequentialNoLoop));
+  for (QAbstractButton *b : order_group->buttons()) {
+    b->setCheckable(true);
+  }
+  for (QToolButton *b : { ui->orderRandomButton, ui->orderNoLoopButton }) {
+    b->setIconSize(QSize(24, 24));
+    b->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  }
+  connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> playlist) {
+    showPlaylistOrder(playlist);
+  });
+  connect(order_group, &QButtonGroup::idClicked, this, [=](int id) {
+    auto current_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
+    if (current_playlist == nullptr) {
+      return;
+    }
+    const bool now_on = order_group->button(id)->isChecked();
+    const auto order = now_on ? static_cast<Playlist::Playlist::PlaylistRandom>(id) : Playlist::Playlist::Sequential;
     const bool was_repeat_one = dispatch->repeatOne();
-    global_conf.savePlaybackOrder(order_name);
-    global_conf.sync();
+    current_playlist->setRandom(order);
+    playlists->on_playlistChanged(current_playlist);
+    showPlaylistOrder(current_playlist);
 #if defined(MPRIS_ENABLE)
     if (mpris) {
-      mpris->on_shuffleChanged(order_name == "random");
+      mpris->on_shuffleChanged(order == Playlist::Playlist::Random);
     }
 #endif
 #ifdef ENABLE_MPD_SUPPORT
@@ -355,42 +375,125 @@ void MainWindow::setupOrderCombobox() {
 #endif
 }
 
-void MainWindow::setupPerPlaylistOrderCombobox() {
-  ui->perPlaylistOrdercomboBox->addItem(tr("(use global)"));
-  ui->perPlaylistOrdercomboBox->addItem(tr("random"));
-  ui->perPlaylistOrdercomboBox->addItem(tr("sequential"));
-  ui->perPlaylistOrdercomboBox->addItem(tr("sequential (no loop)"));
-  ui->perPlaylistOrdercomboBox->addItem(tr("repeat one"));
-  fitComboBoxPopupToContents(ui->perPlaylistOrdercomboBox);
-  connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> playlist) {
-    if (playlist != nullptr) {
-      if (playlist->random() == Playlist::Playlist::Random) {
-        ui->perPlaylistOrdercomboBox->setCurrentIndex(1);
-      } else if (playlist->random() == Playlist::Playlist::Sequential) {
-        ui->perPlaylistOrdercomboBox->setCurrentIndex(2);
-      } else if (playlist->random() == Playlist::Playlist::SequentialNoLoop) {
-        ui->perPlaylistOrdercomboBox->setCurrentIndex(3);
-      } else if (playlist->random() == Playlist::Playlist::RepeatOne) {
-        ui->perPlaylistOrdercomboBox->setCurrentIndex(4);
-      } else if (playlist->random() == Playlist::Playlist::None) {
-        ui->perPlaylistOrdercomboBox->setCurrentIndex(0);
+void MainWindow::alignPanes() {
+  // all bottom-row widgets get the height of the tallest one, so the library and track panes end on the same line
+  const int row_height = qMax(qMax(ui->orderNoLoopButton->sizeHint().height(), ui->comboBoxLibraries->sizeHint().height()),
+                              qMax(ui->toolButtonLibraries->sizeHint().height(), ui->toolButtonLibrarySort->sizeHint().height()));
+  for (QWidget *w : { static_cast<QWidget *>(ui->toolButtonLibraries), static_cast<QWidget *>(ui->comboBoxLibraries),
+                      static_cast<QWidget *>(ui->toolButtonLibrarySort), static_cast<QWidget *>(ui->orderNoLoopButton),
+                      static_cast<QWidget *>(ui->orderRandomButton) }) {
+    w->setMinimumHeight(row_height);
+  }
+  // the playlists pane has no bottom row: add an empty bar of the same height as the other bottom rows,
+  // so its list ends on the same line as the other two
+  auto *filler = new QWidget(ui->listView->parentWidget());
+  filler->setFixedHeight(row_height);
+  ui->verticalLayout_2->addWidget(filler);
+}
+
+void MainWindow::setupFilters() {
+  // the filter boxes stay hidden until asked for (Alt+1 library, Alt+3 tracks);
+  // they hide again once they are empty and you leave them
+  const QList<QLineEdit *> edits = { ui->treeViewSearch, ui->tableViewSearch };
+  for (QLineEdit *edit : edits) {
+    edit->setClearButtonEnabled(true);
+    edit->hide();
+  }
+  connect(qApp, &QApplication::focusChanged, this, [=](QWidget *old, QWidget *) {
+    for (QLineEdit *edit : edits) {
+      if (old == edit && edit->text().isEmpty()) {
+        edit->hide();
       }
     }
   });
-  connect(ui->perPlaylistOrdercomboBox, QOverload<int>::of(&QComboBox::activated), this, [=](int idx) {
-    auto current_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
-    if (current_playlist != nullptr) {
-      const bool was_repeat_one = dispatch->repeatOne();
-      current_playlist->setRandom(static_cast<Playlist::Playlist::PlaylistRandom>(idx));
-      playlists->on_playlistChanged(current_playlist);
-#ifdef ENABLE_MPD_SUPPORT
-      if (mpd_order != nullptr) {
-        mpd_order->onOrderChanged();
-      }
-#endif
-      applyRepeatOneChange(was_repeat_one);
-    }
+}
+
+void MainWindow::showFilter(QLineEdit *edit) {
+  edit->show();
+  edit->setFocus(Qt::ShortcutFocusReason);
+  edit->selectAll();
+}
+
+void MainWindow::setupPlayPauseButton() {
+  // one button for Play and Pause: Pause takes Play's place while a track is playing
+  ui->pauseButton->hide();
+  connect(player, &Playback::Controller::started, this, [=]() {
+    ui->playButton->hide();
+    ui->pauseButton->show();
   });
+  const auto show_play = [=]() {
+    ui->pauseButton->hide();
+    ui->playButton->show();
+  };
+  connect(player, &Playback::Controller::paused, this, show_play);
+  connect(player, &Playback::Controller::stopped, this, show_play);
+}
+
+void MainWindow::setupResume() {
+  // keep track of the playing position so it can be saved when the window closes
+  connect(player, &Playback::Controller::progress, this, [=](const Track &track, int seconds) {
+    progress_path = track.path();
+    progress_seconds = seconds;
+  });
+
+  resume_path = local_conf.resumeTrackPath();
+  resume_seconds = local_conf.resumeTrackSeconds();
+  if (resume_path.isEmpty()) {
+    return;
+  }
+
+  // once the playlists are loaded, select the remembered track so Play starts it
+  auto conn = std::make_shared<QMetaObject::Connection>();
+  *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+    disconnect(*conn);
+    if (pl != nullptr) {
+      for (const Track &t : pl->tracks()) {
+        if (t.path() == resume_path) {
+          resume_armed = true;
+          QTimer::singleShot(0, this, [=]() {
+            playlist->on_scrollTo(t);
+          });
+          return;
+        }
+      }
+    }
+    resume_path.clear();
+  });
+
+  // when the remembered track is started, jump to the remembered position
+  connect(player, &Playback::Controller::started, this, [=](const Track &track) {
+    if (!resume_armed) {
+      return;
+    }
+    resume_armed = false;
+    if (track.path() == resume_path && resume_seconds > 0) {
+      const int seconds = resume_seconds;
+      QTimer::singleShot(300, this, [=]() {
+        player->seek(seconds);
+      });
+    }
+    resume_path.clear();
+  });
+}
+
+void MainWindow::showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist) {
+  if (playlist == nullptr || order_group == nullptr) {
+    return;
+  }
+  auto order = playlist->random();
+  if (order == Playlist::Playlist::None) {
+    // no explicit order on this playlist: show the saved default order
+    const QString name = global_conf.playbackOrder();
+    if (name == "random") {
+      order = Playlist::Playlist::Random;
+    } else if (name == "sequential (no loop)") {
+      order = Playlist::Playlist::SequentialNoLoop;
+    } else {
+      order = Playlist::Playlist::Sequential;
+    }
+  }
+  ui->orderRandomButton->setChecked(order == Playlist::Playlist::Random);
+  ui->orderNoLoopButton->setChecked(order == Playlist::Playlist::SequentialNoLoop);
 }
 
 void MainWindow::applyRepeatOneChange(bool was_repeat_one) {
@@ -415,9 +518,9 @@ void MainWindow::setupMpris() {
   mpris = new Mpris(player, global_conf, this);
   connect(mpris, &Mpris::quit, this, &MainWindow::requestQuit);
   connect(mpris, &Mpris::shuffleChanged, this, [=](bool val) {
-    ui->orderComboBox->setCurrentIndex(val ? 1 : 0);
     global_conf.savePlaybackOrder(val ? "random" : "sequential");
     global_conf.sync();
+    showPlaylistOrder(playlists->playlistByTrackUid(dispatch->state().selectedTrack()));
   });
 }
 #endif
@@ -472,9 +575,25 @@ void MainWindow::setupFollowCursorButton() {
 }
 
 void MainWindow::setupStopAfterCurrentButton() {
-  stop_after_current_action = createToggleAction(tr("Stop after current track"), Icons::Icon::StopAfterCurrent, ui->stopAfterCurrentButton);
-  ui->stopAfterCurrentButton->setIconSize(QSize(32, 32));
+  stop_after_current_action = new QAction(tr("Stop after current track"), this);
+  stop_after_current_action->setCheckable(true);
   connect(stop_after_current_action, &QAction::toggled, dispatch, &Playback::Dispatch::setStopAfterCurrent);
+  // right-click on Stop offers "stop after current track"; Stop looks pressed while it is on
+  ui->stopButton->setToolTip(tr("Stop") + QStringLiteral("\n") + tr("Right-click: stop after current track"));
+  ui->stopButton->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(ui->stopButton, &QWidget::customContextMenuRequested, this, [=](const QPoint &pos) {
+    QMenu menu;
+    menu.addAction(stop_after_current_action);
+    menu.exec(ui->stopButton->mapToGlobal(pos));
+  });
+  // while "stop after current track" is on, Stop looks pressed (like the order buttons); a left click must not latch it
+  ui->stopButton->setCheckable(true);
+  connect(ui->stopButton, &QToolButton::toggled, this, [=]() {
+    if (ui->stopButton->isChecked() != stop_after_current_action->isChecked()) {
+      ui->stopButton->setChecked(stop_after_current_action->isChecked());
+    }
+  });
+  connect(stop_after_current_action, &QAction::toggled, ui->stopButton, &QToolButton::setChecked);
   connect(dispatch, &Playback::Dispatch::stopAfterCurrentChanged, this, [=](bool on) {
     stop_after_current_action->setChecked(on);
 #ifdef ENABLE_MPD_SUPPORT
@@ -787,13 +906,22 @@ void MainWindow::setupShortcuts() {
     ui->tableView->setFocus(Qt::ShortcutFocusReason);
   });
   connect(shortcuts, &Shortcuts::focusFilterLibrary, this, [=]() {
-    ui->treeViewSearch->setFocus(Qt::ShortcutFocusReason);
-  });
-  connect(shortcuts, &Shortcuts::focusFilterPlaylists, this, [=]() {
-    ui->listViewSearch->setFocus(Qt::ShortcutFocusReason);
+    showFilter(ui->treeViewSearch);
   });
   connect(shortcuts, &Shortcuts::focusFilterPlaylist, this, [=]() {
-    ui->tableViewSearch->setFocus(Qt::ShortcutFocusReason);
+    showFilter(ui->tableViewSearch);
+  });
+  // Ctrl+F: open the filter of the pane that has the focus (the playlists pane has none)
+  connect(shortcuts, &Shortcuts::filterActivePane, this, [=]() {
+    QWidget *focused = QApplication::focusWidget();
+    if (focused != nullptr && ui->listView->isAncestorOf(focused)) {
+      return;
+    }
+    if (focused != nullptr && (focused == ui->treeView || ui->treeView->isAncestorOf(focused) || focused == ui->comboBoxLibraries)) {
+      showFilter(ui->treeViewSearch);
+    } else {
+      showFilter(ui->tableViewSearch);
+    }
   });
 
   connect(shortcuts, &Shortcuts::play, this, [&]() {
@@ -807,8 +935,6 @@ void MainWindow::setupShortcuts() {
   connect(shortcuts, &Shortcuts::next, player->controls().next, &QToolButton::click);
 
   connect(shortcuts, &Shortcuts::openMainMenu, main_menu, &MainMenu::on_open);
-
-  connect(shortcuts, &Shortcuts::openSortMenu, ui->sortButton, &QToolButton::click);
 
   connect(shortcuts, &Shortcuts::jumpToPLayingTrack, status_label, &StatusBarLabel::doubleclicked);
 
@@ -849,14 +975,6 @@ void MainWindow::setupPlaybackLog() {
   connect(shortcuts, &Shortcuts::openPlabackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
   connect(status_label, &StatusBarLabel::showPlaybackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
   connect(player, &Playback::Controller::monotonicPlaybackTimerIncrement, playback_log, &PlaybackLogUi::Controller::on_monotonicPlaybackTimeIncrement);
-}
-
-void MainWindow::setupSortMenu() {
-  sort_menu = new SortUi::SortMenu(ui->sortButton, global_conf);
-
-  ui->sortButton->setIcon(Icons::get(Icons::Icon::Sort));
-
-  connect(sort_menu, &SortUi::SortMenu::triggered, playlist, &PlaylistUi::Controller::sortBy);
 }
 
 void MainWindow::setupSleepLock() {

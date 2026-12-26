@@ -11,7 +11,8 @@ namespace Icons {
     VolumeMuted, VolumeLow, VolumeMedium, VolumeHigh, Headphones, Settings, Menu, Sort,
     Trash, Folder, FolderReveal, Reload, Save, Info, Details, Help, Cancel,
     Copy, Edit, OpenFile, NewPlaylist, AddToPlaylist, MoveToPlaylist, Spinner,
-    Radio, DynamicRange, FollowCursor, StopAfterCurrent
+    Radio, DynamicRange, FollowCursor,
+    OrderRandom, OrderNoLoop
   };
 
   QIcon get(Icon icon);

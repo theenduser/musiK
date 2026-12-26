@@ -34,6 +34,8 @@
 #include <QDockWidget>
 #include <QMainWindow>
 #include <QMenu>
+#include <QButtonGroup>
+#include <QLineEdit>
 #include <QPointer>
 #include <QTimer>
 #include <QToolBar>
@@ -152,6 +154,12 @@ private:
   QAction *lock_toolbar_action = nullptr;
   QAction *follow_cursor_action = nullptr;
   QAction *stop_after_current_action = nullptr;
+  QButtonGroup *order_group = nullptr;
+  QString progress_path;
+  int progress_seconds = 0;
+  QString resume_path;
+  int resume_seconds = 0;
+  bool resume_armed = false;
   QDockWidget *cover_dock = nullptr;
   QDockWidget *lyrics_dock = nullptr;
   CoverArt::Widget *cover_widget = nullptr;
@@ -167,8 +175,13 @@ private:
 
   int streamBuffer();
   void setupUiSettings();
-  void setupOrderCombobox();
-  void setupPerPlaylistOrderCombobox();
+  void setupOrderButtons();
+  void setupResume();
+  void alignPanes();
+  void setupFilters();
+  void setupPlayPauseButton();
+  void showFilter(QLineEdit *edit);
+  void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);
   void applyRepeatOneChange(bool was_repeat_one);
   QAction *createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button);
   void setupFollowCursorButton();
@@ -205,7 +218,6 @@ private:
 #endif
   void setupWindowTitle();
   void setupPlaybackLog();
-  void setupSortMenu();
   void setupSleepLock();
 #ifdef ENABLE_GAPLESS
   void setupEqualizer();

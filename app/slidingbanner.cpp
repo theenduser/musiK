@@ -6,6 +6,7 @@
 
 SlidingBanner::SlidingBanner(QWidget *parent) : QWidget{parent} {
   setFixedHeight(0);
+  hide(); // a hidden banner takes no space in the layout, not even the gap between items
 
   label = new QLabel(this);
   label->setAlignment(Qt::AlignCenter);
@@ -19,6 +20,12 @@ SlidingBanner::SlidingBanner(QWidget *parent) : QWidget{parent} {
   animation = new QPropertyAnimation(this, "maximumHeight");
   animation->setDuration(250);
   animation->setEasingCurve(QEasingCurve::OutCubic);
+
+  connect(animation, &QPropertyAnimation::finished, this, [=]() {
+    if (maximumHeight() == 0) {
+      hide();
+    }
+  });
 
   timer.setSingleShot(true);
   connect(&timer, &QTimer::timeout, this, &SlidingBanner::collapse);
@@ -47,6 +54,7 @@ void SlidingBanner::showMessage(const QString &text, BannerType type, int timeou
 }
 
 void SlidingBanner::expand() {
+  show();
   animation->stop();
   animation->setStartValue(height());
   animation->setEndValue(targetHeight());

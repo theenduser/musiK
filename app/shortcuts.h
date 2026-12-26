@@ -28,6 +28,7 @@ public:
     FocusFilterLibrary,
     FocusFilterPlaylists,
     FocusFilterPlaylist,
+    FilterActivePane,
     Play,
     Pause,
     Stop,
@@ -73,6 +74,7 @@ signals:
   void focusFilterLibrary();
   void focusFilterPlaylists();
   void focusFilterPlaylist();
+  void filterActivePane();
   void play();
   void pause();
   void stop();

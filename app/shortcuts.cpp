@@ -41,11 +41,10 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::FocusPlaylist, "focus_playlist", tr("Focus on playlist"), QKeySequence(Qt::CTRL | Qt::Key_3), true};
     // Cmd+Option+digit, not Cmd+Shift+digit: the latter clashes with macOS system screenshot shortcuts (⌘⇧3/⌘⇧4/⌘⇧5).
     t << Spec{Action::FocusFilterLibrary, "focus_filter_library", tr("Focus on library filter"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_1), true};
-    t << Spec{Action::FocusFilterPlaylists, "focus_filter_playlists", tr("Focus on playlists filter"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_2), true};
     t << Spec{Action::FocusFilterPlaylist, "focus_filter_playlist", tr("Focus on playlist filter"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_3), true};
+    t << Spec{Action::FilterActivePane, "filter_active_pane", tr("Filter active pane"), QKeySequence(QKeySequence::Find), true};
     t << Spec{Action::OpenMainMenu, "open_main_menu", tr("Open main menu"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), true};
     t << Spec{Action::OpenPlaybackLog, "open_playback_log", tr("Open playback log"), QKeySequence(Qt::CTRL | Qt::Key_L), true};
-    t << Spec{Action::OpenSortMenu, "open_sort_menu", tr("Open sort menu"), QKeySequence(Qt::CTRL | Qt::Key_S), true};
 #ifdef ENABLE_DEVICES_MENU
 #endif
     t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::CTRL | Qt::Key_J), false};
@@ -62,11 +61,10 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
     t << Spec{Action::FocusPlaylists, "focus_playlists", tr("Focus on playlists"), QKeySequence(Qt::CTRL | Qt::Key_2), true};
     t << Spec{Action::FocusPlaylist, "focus_playlist", tr("Focus on playlist"), QKeySequence(Qt::CTRL | Qt::Key_3), true};
     t << Spec{Action::FocusFilterLibrary, "focus_filter_library", tr("Focus on library filter"), QKeySequence(Qt::ALT | Qt::Key_1), true};
-    t << Spec{Action::FocusFilterPlaylists, "focus_filter_playlists", tr("Focus on playlists filter"), QKeySequence(Qt::ALT | Qt::Key_2), true};
     t << Spec{Action::FocusFilterPlaylist, "focus_filter_playlist", tr("Focus on playlist filter"), QKeySequence(Qt::ALT | Qt::Key_3), true};
+    t << Spec{Action::FilterActivePane, "filter_active_pane", tr("Filter active pane"), QKeySequence(QKeySequence::Find), true};
     t << Spec{Action::OpenMainMenu, "open_main_menu", tr("Open main menu"), QKeySequence(Qt::ALT | Qt::Key_M), true};
     t << Spec{Action::OpenPlaybackLog, "open_playback_log", tr("Open playback log"), QKeySequence(Qt::CTRL | Qt::Key_L), true};
-    t << Spec{Action::OpenSortMenu, "open_sort_menu", tr("Open sort menu"), QKeySequence(Qt::CTRL | Qt::Key_S), true};
 #ifdef ENABLE_DEVICES_MENU
 #endif
     t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::ALT | Qt::Key_J), true};
@@ -219,6 +217,7 @@ void Shortcuts::emitFor(Action action) {
     case Action::FocusFilterLibrary: emit focusFilterLibrary(); break;
     case Action::FocusFilterPlaylists: emit focusFilterPlaylists(); break;
     case Action::FocusFilterPlaylist: emit focusFilterPlaylist(); break;
+    case Action::FilterActivePane: emit filterActivePane(); break;
     case Action::Play: emit play(); break;
     case Action::Pause: emit pause(); break;
     case Action::Stop: emit stop(); break;
