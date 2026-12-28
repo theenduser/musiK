@@ -20,7 +20,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
-#include <QTimer>
 #include <QMessageBox>
 #include <QStyledItemDelegate>
 
@@ -49,22 +48,6 @@ namespace DirectoryUi {
     view->setItemDelegate(new RadioDelegate(this));
 
     connect(model, &DirectoryUi::DirectoryModel::Proxy::directoryLoaded, this, [=] {
-      // The folder's root is not ready yet (e.g. right after leaving Radio): try again shortly instead of showing "/".
-      if (!radioMode() && !model->rootIndex().isValid()) {
-        const int tries = property("rootTries").toInt();
-        if (tries < 30) {
-          setProperty("rootTries", tries + 1);
-          QTimer::singleShot(100, this, [=] {
-            const QStringList paths = folders();
-            const int idx = tabs->currentIndex();
-            if (idx >= 0 && idx < paths.size()) {
-              model->loadAsync(paths[idx]);
-            }
-          });
-        }
-        return;
-      }
-      setProperty("rootTries", 0);
       view->setModel(model);
       view->setRootIndex(model->rootIndex());
       view->setHeaderHidden(true);
