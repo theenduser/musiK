@@ -60,15 +60,12 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui(new Ui::MainWindow),
   local_conf(local_c),
   global_conf(global_c),
-  trayicon(nullptr),
-  banner(new SlidingBanner(this)),
-  modus_operandi(local_c, banner)
+  trayicon(nullptr)
   {
 #if defined(MPRIS_ENABLE)
   mpris = nullptr;
 #endif
   ui->setupUi(this);
-  ui->verticalLayout->insertWidget(1, banner);
   // flat, KDE-style buttons that only show a frame on hover/press (transport buttons keep their look)
   for (QToolButton *b : { ui->menuButton, ui->toolButtonLibraries, ui->toolButtonLibrarySort }) {
     b->setAutoRaise(true);
@@ -81,9 +78,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   tasks = new BackgroundTasks(this);
   ui->toolButtonTasks->setTasks(tasks);
 
-  library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, ui->comboBoxLibraries, ui->toolButtonLibraries, ui->toolButtonLibrarySort, local_conf, global_conf, modus_operandi, this);
-  playlists = new PlaylistsUi::Controller(ui->listView, ui->listViewSearch, local_conf, tasks, modus_operandi, this);
-  playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, modus_operandi, this);
+  library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, ui->comboBoxLibraries, ui->toolButtonLibraries, ui->toolButtonLibrarySort, local_conf, global_conf, this);
+  playlists = new PlaylistsUi::Controller(ui->listView, ui->listViewSearch, local_conf, tasks, this);
+  playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
   ui->toolButtonLibraries->setIcon(Icons::get(Icons::Icon::Settings));
@@ -110,7 +107,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   if (gapless_mb <= 0) {
     gapless_mb = 100;
   }
-  player = new Playback::Controller(pc, streamBuffer(), QByteArray(), gapless_mb, modus_operandi, this);
+  player = new Playback::Controller(pc, streamBuffer(), QByteArray(), gapless_mb, this);
   player->setWaveformEnabled(!global_conf.waveformDisabled());
 
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
@@ -158,8 +155,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupReplayGain();
   applyCrossfade();
 #endif
-
-  CoverArt::Covers::instance(modus_operandi);
 
   preloadPlaylist(args);
 
@@ -669,7 +664,7 @@ void MainWindow::setupMainMenu() {
   ui->menuButton->setIcon(Icons::get(Icons::Icon::Menu));
   ui->menuButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
-  main_menu = new MainMenu(ui->menuButton, global_conf, local_conf, modus_operandi);
+  main_menu = new MainMenu(ui->menuButton, global_conf, local_conf);
   main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), lock_toolbar_action });
   main_menu->setPlaybackActions({ stop_after_current_action });
   main_menu->setLibraryControls(ui->comboBoxLibraries, ui->toolButtonLibraries);
@@ -1032,7 +1027,6 @@ void MainWindow::setupReplayGain() {
   connect(shortcuts, &Shortcuts::openReplayGain, this, &MainWindow::openReplayGainDialog);
   connect(main_menu, &MainMenu::openReplayGain, shortcuts, &Shortcuts::openReplayGain);
 
-  connect(&modus_operandi, &ModusOperandi::changed, this, &MainWindow::updateReplayGainStatus);
   updateReplayGainStatus();
 }
 
@@ -1046,19 +1040,15 @@ void MainWindow::applyCrossfade() {
 }
 
 void MainWindow::updateReplayGainStatus() {
-  const bool available = modus_operandi.get() == ModusOperandi::MODUS_LOCALFS;
-  status_label_replaygain->setVisible(available && playing_track.isValid()); // nothing to show while stopped
-  if (available) {
+  status_label_replaygain->setVisible(playing_track.isValid()); // nothing to show while stopped
+  if (playing_track.isValid()) {
     status_label_replaygain->setText(replay_gain->statusText(playing_track));
   }
 }
 
 void MainWindow::openReplayGainDialog() {
-  QString reason;
-  const bool applies = modus_operandi.get() == ModusOperandi::MODUS_LOCALFS;
-
   if (!rg_dialog) {
-    rg_dialog = new ReplayGainUi::ReplayGainDialog(*replay_gain, global_conf, applies, reason);
+    rg_dialog = new ReplayGainUi::ReplayGainDialog(*replay_gain, global_conf);
     rg_dialog->setAttribute(Qt::WA_DeleteOnClose);
     rg_dialog->setModal(false);
     rg_dialog->setWindowIcon(windowIcon());
@@ -1087,10 +1077,6 @@ void MainWindow::applyEqForDevice(const QByteArray &device_id) {
 
 
 void MainWindow::preloadPlaylist(const QStringList &args) {
-  if (modus_operandi.get() != ModusOperandi::MODUS_LOCALFS) {
-    return;
-  }
-
   QList<QDir> preload_files;
   for (const auto &i : std::as_const(args)) {
     preload_files << QDir(i);

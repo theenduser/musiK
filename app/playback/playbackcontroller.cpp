@@ -6,15 +6,14 @@
 #include <QFileInfo>
 
 namespace Playback {
-Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray outdevid, int gapless_cache_mb, ModusOperandi &modus, QObject *parent) :
+Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray outdevid, int gapless_cache_mb, QObject *parent) :
   QObject(parent),
   _controls(c),
 #ifdef ENABLE_GAPLESS
-  _player(stream_buffer_size, outdevid, gapless_cache_mb),
+  _player(stream_buffer_size, outdevid, gapless_cache_mb)
 #else
-  _player(stream_buffer_size, outdevid),
+  _player(stream_buffer_size, outdevid)
 #endif
-  modus_operndi(modus)
 {
 #ifndef ENABLE_GAPLESS
     Q_UNUSED(gapless_cache_mb)
@@ -88,11 +87,7 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
   }
 
   MediaPlayer &Controller::player() {
-    switch (modus_operndi.get()) {
-    case ModusOperandi::MODUS_LOCALFS:
-    default:
-      return _player;
-    }
+    return _player;
   }
 
   Controls Controller::controls() const {

@@ -7,7 +7,7 @@
 #include <QMenu>
 #include <QAction>
 
-MainMenu::MainMenu(QToolButton *btn, Config::Global &global_c, Config::Local &local_c, ModusOperandi &modus) : QObject(btn), button(btn), global_conf(global_c), local_conf(local_c), modus_operandi(modus) {
+MainMenu::MainMenu(QToolButton *btn, Config::Global &global_c, Config::Local &local_c) : QObject(btn), button(btn), global_conf(global_c), local_conf(local_c) {
   connect(button, &QToolButton::clicked, this, &MainMenu::on_open);
 }
 

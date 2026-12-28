@@ -902,7 +902,7 @@ namespace Playback::Gapless {
         plan.frames = qint64(Crossfade::mixRampOverlapSeconds(head.seconds, tail.seconds) * rate);
         plan.sum = true;
       } else if (head.kind != LoudnessTrace::Quiet::Unavailable && tail.kind != LoudnessTrace::Quiet::Unavailable) {
-        plan.frames = 0; // a song never crosses the level: gapless, as in MPD
+        plan.frames = 0; // a song never crosses the level: gapless
       }
       qCDebug(musikGapless) << "mixramp head" << head.kind << head.seconds << "tail" << tail.kind << tail.seconds;
     }

@@ -37,10 +37,6 @@ namespace Config {
     return QString("%1/musik").arg(cfg_path);
   }
 
-  QVersionNumber Storage::appVersion() const {
-    return QVersionNumber::fromString(get("__app_version__").get<QString>());
-  }
-
   Value Storage::get(const QString &key, bool *ok) const {
     QMutexLocker lock(&mutex);
     if (!data.contains(key)) {
@@ -109,9 +105,6 @@ namespace Config {
   }
 
   bool Storage::save() {
-    if (appVersion().isNull() || appVersion() != QVersionNumber::fromString(QString(VERSION))) {
-      set("__app_version__", QString(VERSION));
-    }
     QMutexLocker lock(&mutex);
     if (!changed) {
       return true;

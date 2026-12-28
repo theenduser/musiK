@@ -1,7 +1,6 @@
 #ifndef DIRECTORYDATAMODELPROXY_H
 #define DIRECTORYDATAMODELPROXY_H
 
-#include "modusoperandi.h"
 #include "localfs.h"
 #include "radio.h"
 #include "config/global.h"
@@ -21,7 +20,7 @@ namespace DirectoryUi {
       Q_OBJECT
 
     public:
-      explicit Proxy(ModusOperandi &modus, Config::Global &global_cfg, QObject *parent = nullptr);
+      explicit Proxy(Config::Global &global_cfg, QObject *parent = nullptr);
 
       void loadAsync(const QString &path);
 
@@ -41,18 +40,15 @@ namespace DirectoryUi {
       QMimeData *mimeData(const QModelIndexList &indexes) const override;
       Qt::DropActions supportedDragActions() const override;
 
-      // Radio is a view state of the library tree, orthogonal to the app mode: the underlying ModusOperandi stays LOCALFS while radio is shown.
+      // Radio is a view state of the library tree: the tree shows the radio stations instead of the local files.
       void setRadioActive(bool active);
       bool isRadioActive() const { return radio_active; }
-
-      ModusOperandi &modus_operandi;
 
     signals:
       void directoryLoaded(const QString &path);
 
     public slots:
       void sortBy(const QString &direction);
-      void switchTo(ModusOperandi::ActiveMode new_mode);
 
     protected:
       bool filterAcceptsRow(int source_row, const QModelIndex &source_parent) const override;

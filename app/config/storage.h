@@ -11,7 +11,6 @@
 #include <QMap>
 #include <QVariant>
 #include <QByteArray>
-#include <QVersionNumber>
 #include <QMutex>
 
 namespace Config {
@@ -39,7 +38,6 @@ namespace Config {
     bool save();
     bool reload();
 
-    QVersionNumber appVersion() const;
 
   private:
     QString filepath;

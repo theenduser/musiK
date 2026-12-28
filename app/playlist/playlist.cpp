@@ -6,7 +6,7 @@
 #include <QDirIterator>
 #include <QtConcurrent>
 #include <QFileInfo>
-  #include <QMutableListIterator>
+#include <QMutableListIterator>
 #include <QMutexLocker>
 
 namespace Playlist {

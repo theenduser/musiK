@@ -294,8 +294,7 @@ namespace Playback {
       }
     }
     if (current_playlist->tracks().isEmpty()) {
-      // on initial app open current playlist may not be loaded yet
-      // but mpd is playing
+      // on initial app open the current playlist may not be loaded yet
       // wait a bit for playlist load
       for (int i = 0; i < 15; i++) {
         QEventLoop loop;

@@ -4,7 +4,6 @@
 #include "controls.h"
 #include "track.h"
 #include "playback/mediaplayer.h"
-#include "modusoperandi.h"
 #include "radio/icecaststatus.h"
 #ifdef ENABLE_GAPLESS
   #include "playback/gapless/gaplessmediaplayer.h"
@@ -27,7 +26,7 @@ namespace Playback {
       Paused
     };
 
-    explicit Controller(const Playback::Controls &c, quint32 stream_buffer_size, QByteArray outdevid, int gapless_cache_mb, ModusOperandi &modus, QObject *parent = nullptr);
+    explicit Controller(const Playback::Controls &c, quint32 stream_buffer_size, QByteArray outdevid, int gapless_cache_mb, QObject *parent = nullptr);
 
     Playback::Controls controls() const;
     int volume();
@@ -96,7 +95,6 @@ namespace Playback {
 #else
     MediaPlayer _player;
 #endif
-    ModusOperandi &modus_operndi;
     Track _current_track;
 #ifdef ENABLE_GAPLESS
     Waveform::Analyzer waveform;

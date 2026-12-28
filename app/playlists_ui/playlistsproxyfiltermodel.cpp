@@ -1,25 +1,15 @@
 #include "playlistsproxyfiltermodel.h"
 
 namespace PlaylistsUi {
-  ProxyFilterModel::ProxyFilterModel(Config::Local &conf, ModusOperandi &modus, QObject *parent) : QSortFilterProxyModel(parent), modus_operandi(modus) {
+  ProxyFilterModel::ProxyFilterModel(Config::Local &conf, QObject *parent) : QSortFilterProxyModel(parent) {
     setFilterCaseSensitivity(Qt::CaseInsensitive);
 
     localfs = new PlaylistsUi::Model(conf, this);
     connect(localfs, &Model::asyncLoadFinished, this, &ProxyFilterModel::asyncLoadFinished);
     connect(localfs, &Model::createPlaylistAsyncFinished, this, &ProxyFilterModel::createPlaylistAsyncFinished);
     connect(localfs, &Model::asyncTracksLoadFinished, this, &ProxyFilterModel::asyncTracksLoadFinished);
-    connect(&modus_operandi, &ModusOperandi::changed, this, &ProxyFilterModel::switchTo);
-    switchTo(modus_operandi.get());
-  }
-
-  void ProxyFilterModel::switchTo(ModusOperandi::ActiveMode new_mode) {
-    switch (new_mode) {
-    case ModusOperandi::MODUS_LOCALFS:
-    default:
-      setSourceModel(localfs);
-      localfs->loadAsync();
-      break;
-    } 
+    setSourceModel(localfs);
+    localfs->loadAsync();
   }
 
   int ProxyFilterModel::rowCount(const QModelIndex &parent) const {
@@ -46,11 +36,7 @@ namespace PlaylistsUi {
   }
 
   Model *ProxyFilterModel::activeModel() const {
-    switch (modus_operandi.get()) {
-    case ModusOperandi::MODUS_LOCALFS:
-    default:
-      return qobject_cast<Model *>(sourceModel());
-    }
+    return localfs;
   }
 
   void ProxyFilterModel::onRename(const QString &old_name, const QString &new_name) {

@@ -6,13 +6,12 @@
 
 namespace DirectoryUi {
   namespace DirectoryModel {
-    Proxy::Proxy(ModusOperandi &modus, Config::Global &global_cfg, QObject *parent) : QSortFilterProxyModel(parent), modus_operandi(modus), global_conf(global_cfg) {
+    Proxy::Proxy(Config::Global &global_cfg, QObject *parent) : QSortFilterProxyModel(parent), global_conf(global_cfg) {
       localfs = new Localfs(this);
       radio = new Radio(global_cfg, this);
       connect(radio, &Radio::directoryLoaded, this, &DirectoryModel::Proxy::directoryLoaded);
       connect(localfs, &Localfs::directoryLoaded, this, &DirectoryModel::Proxy::directoryLoaded);
-      connect(&modus_operandi, &ModusOperandi::changed, this, &Proxy::switchTo);
-      switchTo(modus_operandi.get());
+      setSourceModel(localfs);
     }
 
     void Proxy::setRadioActive(bool active) {
@@ -20,20 +19,7 @@ namespace DirectoryUi {
       if (active) {
         setSourceModel(radio);
       } else {
-        switchTo(modus_operandi.get());
-      }
-    }
-
-    void Proxy::switchTo(ModusOperandi::ActiveMode new_mode) {
-      // While radio is shown, a modus change must not swap the source model.
-      if (radio_active) {
-        return;
-      }
-      switch (new_mode) {
-      case ModusOperandi::MODUS_LOCALFS:
-      default:
         setSourceModel(localfs);
-        break;
       }
     }
 
@@ -43,44 +29,21 @@ namespace DirectoryUi {
         return;
       }
       library_root = path;
-      switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_LOCALFS:
-      default:
-        localfs->loadAsync(path);
-        break;
-      }
+      localfs->loadAsync(path);
     }
 
     QModelIndex Proxy::rootIndex() const {
-      QModelIndex result;
-
       if (radio_active) {
         return mapFromSource(radio->rootIndex());
       }
-      switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_LOCALFS:
-      default:
-        result = mapFromSource(localfs->rootIndex());
-        break;
-      }
-
-      return result;
+      return mapFromSource(localfs->rootIndex());
     }
 
     QString Proxy::filePath(const QModelIndex &index) const {
-      QString result;
-
       if (radio_active) {
         return radio->filePath(mapToSource(index));
       }
-      switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_LOCALFS:
-      default:
-        result = localfs->filePath(mapToSource(index));
-        break;
-      }
-
-      return result;
+      return localfs->filePath(mapToSource(index));
     }
 
     void Proxy::filter(const QString &term) {
@@ -88,36 +51,32 @@ namespace DirectoryUi {
         radio->filter(term);
         return;
       }
-      switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_LOCALFS:
-      default:
-        if (global_conf.libraryFilterScope() == "top_level_only") {
-          // Top-level-only mode: proxy does the filtering. Clear any legacy name filter that may have been set in all-levels mode before the user switched.
+      if (global_conf.libraryFilterScope() == "top_level_only") {
+        // Top-level-only mode: proxy does the filtering. Clear any legacy name filter that may have been set in all-levels mode before the user switched.
+        localfs->setNameFilters(QStringList());
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+        beginFilterChange();
+        filter_term = term;
+        endFilterChange(QSortFilterProxyModel::Direction::Rows);
+#else
+        filter_term = term;
+        invalidateFilter();
+#endif
+      } else {
+        // All-levels mode (default; also covers empty/unknown stored value): QFileSystemModel filters at every level via
+        // setNameFilters. Make sure the proxy-level filter is cleared so it doesn't double up if the user just switched.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+        beginFilterChange();
+        filter_term.clear();
+        endFilterChange(QSortFilterProxyModel::Direction::Rows);
+#else
+        filter_term.clear();
+        invalidateFilter();
+#endif
+        if (term.isEmpty()) {
           localfs->setNameFilters(QStringList());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
-          beginFilterChange();
-          filter_term = term;
-          endFilterChange(QSortFilterProxyModel::Direction::Rows);
-#else
-          filter_term = term;
-          invalidateFilter();
-#endif
         } else {
-          // All-levels mode (default; also covers empty/unknown stored value): QFileSystemModel filters at every level via
-          // setNameFilters. Make sure the proxy-level filter is cleared so it doesn't double up if the user just switched.
-#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
-          beginFilterChange();
-          filter_term.clear();
-          endFilterChange(QSortFilterProxyModel::Direction::Rows);
-#else
-          filter_term.clear();
-          invalidateFilter();
-#endif
-          if (term.isEmpty()) {
-            localfs->setNameFilters(QStringList());
-          } else {
-            localfs->setNameFilters(QStringList() << QString("*%1*").arg(term));
-          }
+          localfs->setNameFilters(QStringList() << QString("*%1*").arg(term));
         }
       }
     }
@@ -126,7 +85,6 @@ namespace DirectoryUi {
       if (filter_term.isEmpty()) {
         return true;
       }
-      // Only LocalFS rows pass through this filter; MPD manages its own visibility in Mpd::filter().
       if (sourceModel() != localfs) {
         return true;
       }
@@ -165,7 +123,7 @@ namespace DirectoryUi {
     }
 
     bool Proxy::fileOperationsAvailable() const {
-      return !radio_active && modus_operandi.get() == ModusOperandi::MODUS_LOCALFS;
+      return !radio_active;
     }
 
     bool Proxy::renameFile(const QString &path, const QString &name) {

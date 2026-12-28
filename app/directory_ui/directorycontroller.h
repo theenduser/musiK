@@ -6,7 +6,6 @@
 #include "config/global.h"
 #include "directorycontextmenu.h"
 #include "directorysortmenu.h"
-#include "modusoperandi.h"
 #include "track.h"
 
 #include <QObject>
@@ -24,7 +23,7 @@ namespace DirectoryUi {
     Q_OBJECT
 
   public:
-    explicit Controller(QTreeView *view, QLineEdit *search, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *libsort, Config::Local &local_cfg, Config::Global &global_cfg, ModusOperandi &modus, QObject *parent = nullptr);
+    explicit Controller(QTreeView *view, QLineEdit *search, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent = nullptr);
     // Returns true when a playlist creation was actually requested.
     bool createPlaylistFromSelection();
 
@@ -51,7 +50,6 @@ namespace DirectoryUi {
     DirectoryUi::SortMenu *sort_menu;
     QComboBox *libswitch;
     QToolButton *libsort;
-    ModusOperandi &modus_operandi;
 
     void settingsDialog(QComboBox *libswitch);
     void populateLibrarySwitch();

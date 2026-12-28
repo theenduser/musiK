@@ -3,7 +3,6 @@
 
 #include "config/global.h"
 #include "config/local.h"
-#include "modusoperandi.h"
 
 #include <QAction>
 #include <QComboBox>
@@ -15,7 +14,7 @@
 class MainMenu : public QObject {
   Q_OBJECT
 public:
-  explicit MainMenu(QToolButton *btn, Config::Global &global_c, Config::Local &local_c, ModusOperandi &modus);
+  explicit MainMenu(QToolButton *btn, Config::Global &global_c, Config::Local &local_c);
 
   void setPlaybackActions(const QList<QAction *> &actions);
   void setViewActions(const QList<QAction *> &actions);
@@ -40,7 +39,6 @@ private:
 
   Config::Global &global_conf;
   Config::Local &local_conf;
-  ModusOperandi &modus_operandi;
 };
 
 #endif // MAINMENU_H

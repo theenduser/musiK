@@ -53,18 +53,11 @@ namespace ReplayGainUi {
   }
 
   ReplayGainDialog::ReplayGainDialog(ReplayGain::Manager &r, Config::Global &global_c,
-                                     bool gain_applies, const QString &unavailable_reason,
                                      QWidget *parent) :
     QDialog(parent), rg(r), global_conf(global_c) {
     setWindowTitle(tr("ReplayGain"));
 
     auto *root = new QVBoxLayout(this);
-
-    note_ = new QLabel(unavailable_reason);
-    note_->setWordWrap(true);
-    note_->setStyleSheet("color: #d35400;");
-    note_->setVisible(!gain_applies && !unavailable_reason.isEmpty());
-    root->addWidget(note_);
 
     auto *tabs = new QTabWidget;
     tabs->addTab(buildPlaybackTab(), tr("Playback"));

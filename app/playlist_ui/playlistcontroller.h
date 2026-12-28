@@ -25,7 +25,7 @@ namespace PlaylistUi {
   class Controller : public QObject {
     Q_OBJECT
   public:
-    explicit Controller(QTableView *v, QLineEdit *search, BackgroundTasks *_tasks, Config::Local &local_cfg, Config::Global &global_cfg, ModusOperandi &modus, QObject *parent = nullptr);
+    explicit Controller(QTableView *v, QLineEdit *search, BackgroundTasks *_tasks, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent = nullptr);
 
     QVector<Track> currentTracks() const;
     QVector<Track> selectedTracks() const;
@@ -68,7 +68,6 @@ namespace PlaylistUi {
     BackgroundTasks *tasks;
     Config::Local &local_conf;
     Config::Global &global_conf;
-    ModusOperandi &modus_operandi;
     bool restore_scroll_once;
     bool persist_pending = false;
     QHash<quint64,int> scroll_positions;

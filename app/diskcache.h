@@ -8,7 +8,7 @@
 namespace DiskCache {
   // A hashed file cache under QStandardPaths::CacheLocation, shared by the online lyrics and album cover caches so the two can't drift apart.
   //
-  // Unlike the scratch dirs in CoverArt::Embedded/Mpd this is never wiped on exit — it is
+  // Unlike the scratch dirs in CoverArt::Embedded this is never wiped on exit — it is
   // the point of the thing — so it is capped instead, and cleared only when the user asks.
   class Store {
   public:

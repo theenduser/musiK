@@ -9,7 +9,6 @@
 #include <QBuffer>
 
 namespace CoverArt {
-  static Covers *self = nullptr;
 
   static FolderCover::Match bestImageIn(const QString &dir) {
     static const QStringList nmask{"*.jpg", "*.jpeg", "*.png", "*.webp",
@@ -55,23 +54,9 @@ namespace CoverArt {
     return result;
   }
 
-  Covers &Covers::instance(ModusOperandi &modus) {
-    if (self == nullptr) {
-      self = new Covers(modus);
-    }
-    return *self;
-  }
-
   Covers &Covers::instance() {
-    if (!self) {
-      qFatal("Covers::instance() used before initialization");
-    }
-    return *self;
-  }
-
-  Covers::Covers(ModusOperandi &modus) :
-    modus_operandi(modus)
-  {
+    static Covers self;
+    return self;
   }
 
   QString Covers::get(const QString &filepath, const QString &artist, const QString &album) {
@@ -85,17 +70,15 @@ namespace CoverArt {
     }
 
     QString found;
-    if (modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
-      const auto own = bestImageIn(key);
-      if (!own.file.isEmpty() && own.score >= 0) {
-        found = own.file;
-        cache.insert(key, found);
-      } else {
-        // Embedded art is per file, so neither it nor the fallbacks below it may go into the dir-keyed `cache`.
-        found = embedded_covers.get(filepath);
-        if (found.isEmpty()) {
-          found = own.file.isEmpty() ? bestArtworkSubfolderImage(key).file : own.file;
-        }
+    const auto own = bestImageIn(key);
+    if (!own.file.isEmpty() && own.score >= 0) {
+      found = own.file;
+      cache.insert(key, found);
+    } else {
+      // Embedded art is per file, so neither it nor the fallbacks below it may go into the dir-keyed `cache`.
+      found = embedded_covers.get(filepath);
+      if (found.isEmpty()) {
+        found = own.file.isEmpty() ? bestArtworkSubfolderImage(key).file : own.file;
       }
     }
 

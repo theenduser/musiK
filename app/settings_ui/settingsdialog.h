@@ -51,7 +51,6 @@ private:
   QCheckBox *check_row_height = nullptr;
   QCheckBox *check_show_headers = nullptr;
   QSpinBox *spin_row_height = nullptr;
-  QComboBox *combo_language = nullptr;
   QComboBox *combo_color_scheme = nullptr;
 
   QComboBox *combo_library_filter_scope = nullptr;
@@ -87,7 +86,6 @@ private:
                              const QString &confirm_text,
                              std::function<QString()> dir, std::function<int()> clear);
 
-  void populateLanguages();
   void populateColumns();
   void populateLyrics();
   void populateCovers();

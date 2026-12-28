@@ -27,14 +27,13 @@ namespace PlaylistsUi {
     return tr("%n item(s)", "", dirs.size());
   }
 
-  Controller::Controller(QListView *v, QLineEdit *s, Config::Local &conf, BackgroundTasks *_tasks, ModusOperandi &modus, QObject *parent) :
+  Controller::Controller(QListView *v, QLineEdit *s, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent) :
     QObject(parent),
     view(v),
     search(s),
-    tasks(_tasks),
-    modus_operandi(modus) {
+    tasks(_tasks) {
 
-    proxy = new ProxyFilterModel(conf, modus, this);
+    proxy = new ProxyFilterModel(conf, this);
     load_task = tasks->begin(tr("Loading playlists"));
     connect(proxy, &ProxyFilterModel::asyncLoadFinished, this, [this]() {
       tasks->end(load_task);
@@ -140,9 +139,6 @@ namespace PlaylistsUi {
   bool Controller::handleDnd(QEvent *event) {
     const auto type = event->type();
     if (type != QEvent::DragEnter && type != QEvent::DragMove && type != QEvent::Drop) {
-      return false;
-    }
-    if (modus_operandi.get() != ModusOperandi::MODUS_LOCALFS) {
       return false;
     }
     auto *drop_event = static_cast<QDropEvent *>(event);

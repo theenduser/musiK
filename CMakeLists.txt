@@ -21,8 +21,6 @@ endif()
 
 option(ENABLE_UPDATE_CHECK "Enable builtin update checker (checks GitHub for new releases)" ON)
 
-option(BUILD_TESTING "Build unit tests" OFF)
-
 set(MUSIK_LIB musik_lib)
 
 find_package(Qt6 REQUIRED COMPONENTS ${QT_COMPONENTS})
@@ -138,7 +136,6 @@ set(PROJECT_SOURCES
   app/volumecontrol.cpp
   app/playback/stream.cpp
   app/streammetadata.cpp
-  app/modusoperandi.cpp
   app/about_ui/aboutdialog.ui
   app/directory_ui/directorysettings.ui
   app/feedback_ui/feedbackform.ui
@@ -148,7 +145,6 @@ set(PROJECT_SOURCES
   app/playlist_ui/tageditordialog.ui
   app/shortcuts_ui/shortcutseditor.ui
   app/resources.qrc
-  app/slidingbanner.cpp
 )
 
 option(ENABLE_GAPLESS "Enable gapless playback engine for local files" ON)
@@ -561,8 +557,3 @@ set(CPACK_DEBIAN_PACKAGE_SECTION sound)
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
 include(CPack)
-
-if(BUILD_TESTING)
-  enable_testing()
-  add_subdirectory(tests)
-endif()

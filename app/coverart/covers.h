@@ -4,7 +4,6 @@
 #include "coverart/embedded.h"
 #include "coverart/foldercover.h"
 #include "coverart/online/cache.h"
-#include "modusoperandi.h"
 
 #include <QObject>
 #include <QString>
@@ -13,7 +12,6 @@
 namespace CoverArt {
   class Covers {
   public:
-    static Covers &instance(ModusOperandi &modus);
     static Covers &instance();
 
     // Built-in sources first, then any previously downloaded cover. Misses are deliberately not cached: that is
@@ -21,13 +19,12 @@ namespace CoverArt {
     QString get(const QString& filepath, const QString &artist, const QString &album);
 
   private:
-    explicit Covers(ModusOperandi &modus);
+    Covers() = default;
 
     QString keyByFilepath(const QString& filepath) const;
 
     QHash <QString, QString> cache;
     CoverArt::Embedded embedded_covers;
-    ModusOperandi &modus_operandi;
   };
 }
 

@@ -43,19 +43,6 @@
 namespace {
   constexpr int BUFFER_BYTES_PER_KIB = 1024;
 
-  struct LanguageEntry {
-    const char *code;
-    const char *label;
-  };
-  // Translations shipped under app/resources/translations/. Empty code = follow system locale.
-  const LanguageEntry kLanguages[] = {
-    {"",   "System default"},
-    {"en", "English"},
-    {"ja", "Japanese"},
-    {"ru", "Russian"},
-    {"sr", "Serbian"},
-  };
-
   const QStringList kColumnFields = {
     "artist", "album_artist", "album", "title", "year", "length",
     "track_number", "disc_number",
@@ -104,7 +91,6 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
   root->addLayout(folder_buttons);
   root->addWidget(button_box);
 
-  populateLanguages();
   populateColumns();
   populateLyrics();
   populateCovers();
@@ -305,15 +291,6 @@ QWidget *SettingsDialog::buildGeneralTab() {
   scheme_row->addStretch();
   iv->addLayout(scheme_row);
 
-  combo_language = new QComboBox;
-  auto *lang_row = new QHBoxLayout;
-  lang_row->addWidget(new QLabel(tr("Language:")));
-  lang_row->addWidget(combo_language);
-  auto *lang_hint = new QLabel(tr("(requires restart)"));
-  lang_hint->setStyleSheet("color: gray;");
-  lang_row->addWidget(lang_hint);
-  lang_row->addStretch();
-  iv->addLayout(lang_row);
 
   vbox->addWidget(gb_iface);
 
@@ -654,22 +631,6 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   return page;
 }
 
-void SettingsDialog::populateLanguages() {
-  const QString current = global_conf.language();
-  for (const auto &e : kLanguages) {
-    combo_language->addItem(QString::fromUtf8(e.label), QString::fromUtf8(e.code));
-  }
-  for (int i = 0; i < combo_language->count(); ++i) {
-    if (combo_language->itemData(i).toString() == current) {
-      combo_language->setCurrentIndex(i);
-      return;
-    }
-  }
-  // Unknown stored value: prepend it so the user sees what's on disk.
-  combo_language->addItem(current, current);
-  combo_language->setCurrentIndex(combo_language->count() - 1);
-}
-
 void SettingsDialog::populateColumns() {
   auto cfg = global_conf.columnsConfig();
   // ColumnsConfig::field/width/etc. use 1-based indexing.
@@ -842,7 +803,6 @@ void SettingsDialog::apply() {
 #endif
   global_conf.savePlaylistRowHeight(
       check_row_height->isChecked() ? spin_row_height->value() : 0);
-  global_conf.saveLanguage(combo_language->currentData().toString());
   const QString color_scheme = combo_color_scheme->currentData().toString();
   const bool color_scheme_changed = color_scheme != local_conf.colorScheme();
   local_conf.saveColorScheme(color_scheme);

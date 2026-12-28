@@ -24,7 +24,7 @@ namespace {
   };
 }
 
-DirectorySettings::DirectorySettings(const QStringList &paths, ModusOperandi &modus, Config::Global &global_cfg, Config::Local &local_cfg, QWidget *parent) : QDialog(parent), ui(new Ui::DirectorySettings), modus_operandi(modus), global_conf(global_cfg), local_conf(local_cfg) {
+DirectorySettings::DirectorySettings(const QStringList &paths, Config::Global &global_cfg, Config::Local &local_cfg, QWidget *parent) : QDialog(parent), ui(new Ui::DirectorySettings), global_conf(global_cfg), local_conf(local_cfg) {
   ui->setupUi(this);
 
   ui->sandboxNotice->setVisible(SysInfo::sandboxed() && !local_conf.sandboxNoticeDismissed());

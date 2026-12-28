@@ -22,14 +22,14 @@ namespace PlaylistUi {
     return tr("%n item(s)", "", dirs.size());
   }
 
-  Controller::Controller(QTableView *v, QLineEdit *s, BackgroundTasks *t, Config::Local &local_cfg, Config::Global &global_cfg,  ModusOperandi &modus, QObject *parent) : QObject(parent), search(s), tasks(t), local_conf(local_cfg), global_conf(global_cfg), modus_operandi(modus) {
+  Controller::Controller(QTableView *v, QLineEdit *s, BackgroundTasks *t, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent) : QObject(parent), search(s), tasks(t), local_conf(local_cfg), global_conf(global_cfg) {
     restore_scroll_once = true;
     view = v;
     scroll_positions.clear();
 
     loadColumnsConfig();
 
-    proxy = new ProxyFilterModel(view->style(), columns_config, modus, this);
+    proxy = new ProxyFilterModel(view->style(), columns_config, this);
     view->setModel(proxy);
     view->setItemDelegate(new StreamRowDelegate(this));
     view->horizontalHeader()->setVisible(global_conf.showPlaylistHeaders());
@@ -277,9 +277,6 @@ namespace PlaylistUi {
   bool Controller::handleDnd(QEvent *event) {
     const auto type = event->type();
     if (type != QEvent::DragEnter && type != QEvent::DragMove && type != QEvent::Drop) {
-      return false;
-    }
-    if (modus_operandi.get() != ModusOperandi::MODUS_LOCALFS) {
       return false;
     }
     auto *drop_event = static_cast<QDropEvent *>(event);

@@ -2,7 +2,6 @@
 #include "directorysettings.h"
 #include "directorysortmenu.h"
 #include "icons.h"
-#include "modusoperandi.h"
 #include "radiodelegate.h"
 #include "radiolibrary.h"
 #include "radiostationsdialog.h"
@@ -27,15 +26,14 @@
 #include <algorithm>
 
 namespace DirectoryUi {
-  Controller::Controller(QTreeView *v, QLineEdit *s, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *_libsort, Config::Local &local_cfg, Config::Global &global_cfg, ModusOperandi &modus, QObject *parent) :
+  Controller::Controller(QTreeView *v, QLineEdit *s, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *_libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent) :
     QObject(parent),
     view(v),
     search(s),
     local_conf(local_cfg),
     global_conf(global_cfg),
     libswitch(_libswitch),
-    libsort(_libsort),
-    modus_operandi(modus)
+    libsort(_libsort)
     {
     Q_ASSERT(search);
     Q_ASSERT(view);
@@ -46,7 +44,7 @@ namespace DirectoryUi {
 
     restore_scroll_once = true;
 
-    model = new DirectoryModel::Proxy(modus_operandi, global_conf, this);
+    model = new DirectoryModel::Proxy(global_conf, this);
     view->setItemDelegate(new RadioDelegate(this));
 
     connect(model, &DirectoryUi::DirectoryModel::Proxy::directoryLoaded, this, [=] {
@@ -77,12 +75,16 @@ namespace DirectoryUi {
     connect(libswitch, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int idx) {
       const QString item_path = libswitch->itemData(idx).toString();
       if (isRadioLibraryPath(item_path)) {
-        modus_operandi.onLibraryPathChange(item_path);
         local_conf.saveCurrentLibraryPath(idx);
         selectLibrary(item_path);
         return;
       }
-      auto path = modus_operandi.onLibraryPathChange(idx);
+      const QStringList paths = local_conf.libraryPaths();
+      QString path;
+      if (0 <= idx && idx < paths.size() && !paths[idx].isEmpty()) {
+        path = paths[idx];
+        local_conf.saveCurrentLibraryPath(idx);
+      }
       selectLibrary(path.isEmpty() ? item_path : path);
     });
 
@@ -213,7 +215,7 @@ namespace DirectoryUi {
   }
 
   void Controller::settingsDialog(QComboBox *libswitch) {
-    DirectorySettings dlg(local_conf.libraryPaths(), modus_operandi, global_conf, local_conf);
+    DirectorySettings dlg(local_conf.libraryPaths(), global_conf, local_conf);
     auto old_paths = local_conf.libraryPaths();
     if(dlg.exec() == QDialog::Accepted) {
       if (old_paths != dlg.libraryPaths()) {

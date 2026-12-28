@@ -21,8 +21,7 @@ namespace ReplayGainUi {
   class ReplayGainDialog : public QDialog {
     Q_OBJECT
   public:
-    ReplayGainDialog(ReplayGain::Manager &rg, Config::Global &global_c, bool gain_applies,
-                     const QString &unavailable_reason, QWidget *parent = nullptr);
+    ReplayGainDialog(ReplayGain::Manager &rg, Config::Global &global_c, QWidget *parent = nullptr);
 
     void setPlaylistTracks(const QVector<Track> &tracks);
     void setSelectedTracks(const QVector<Track> &tracks);
@@ -53,7 +52,6 @@ namespace ReplayGainUi {
     QVector<Track> selected_tracks;
     QStringList library_paths;
 
-    QLabel *note_ = nullptr;
     QComboBox *mode_combo_ = nullptr;
     QDoubleSpinBox *preamp_spin_ = nullptr;
     QSpinBox *dynamics_spin_ = nullptr;

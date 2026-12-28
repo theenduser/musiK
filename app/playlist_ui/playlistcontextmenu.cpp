@@ -79,29 +79,27 @@ namespace PlaylistUi {
 
     menu.addAction(&info);
     menu.addAction(&copy_name);
-    if (proxy->modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
-      menu.addAction(&show_in_filemanager);
-      bool any_editable = false;
-      bool any_local = false;
-      for (const auto &i : view->selectionModel()->selectedRows()) {
-        const auto t = proxy->activeModel()->itemAt(proxy->mapToSource(i));
-        if (t.isStream()) {
-          continue;
-        }
-        any_local = true;
-        if (!t.isCue()) {
-          any_editable = true;
-        }
+    menu.addAction(&show_in_filemanager);
+    bool any_editable = false;
+    bool any_local = false;
+    for (const auto &i : view->selectionModel()->selectedRows()) {
+      const auto t = proxy->activeModel()->itemAt(proxy->mapToSource(i));
+      if (t.isStream()) {
+        continue;
       }
-      if (any_editable) {
-        menu.addAction(&edit_tags);
+      any_local = true;
+      if (!t.isCue()) {
+        any_editable = true;
       }
-#ifdef ENABLE_DR_METER
-      if (any_local) {
-        menu.addAction(&dynamic_range);
-      }
-#endif
     }
+    if (any_editable) {
+      menu.addAction(&edit_tags);
+    }
+#ifdef ENABLE_DR_METER
+    if (any_local) {
+      menu.addAction(&dynamic_range);
+    }
+#endif
     menu.addSeparator();
     menu.addAction(&remove);
     menu.exec(view->viewport()->mapToGlobal(pos));

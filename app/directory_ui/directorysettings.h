@@ -1,7 +1,6 @@
 #ifndef DIRECTORYSETTINGS_H
 #define DIRECTORYSETTINGS_H
 
-#include "modusoperandi.h"
 #include "config/global.h"
 #include "config/local.h"
 
@@ -17,7 +16,7 @@ class DirectorySettings : public QDialog {
   Q_OBJECT
 
 public:
-  explicit DirectorySettings(const QStringList &paths, ModusOperandi &modus, Config::Global &global_cfg, Config::Local &local_cfg, QWidget *parent = nullptr);
+  explicit DirectorySettings(const QStringList &paths, Config::Global &global_cfg, Config::Local &local_cfg, QWidget *parent = nullptr);
   ~DirectorySettings();
 
   QStringList libraryPaths() const;
@@ -39,7 +38,6 @@ private:
 
   Ui::DirectorySettings *ui;
   QStringListModel model;
-  ModusOperandi &modus_operandi;
   Config::Global &global_conf;
   Config::Local &local_conf;
   bool stations_edited = false;

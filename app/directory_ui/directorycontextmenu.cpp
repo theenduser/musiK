@@ -173,9 +173,7 @@ namespace DirectoryUi {
 
     menu.addAction(&create_playlist);
     menu.addAction(&append_to_playlist);
-    if (model->modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
-      menu.addAction(&open_in_filemanager);
-    }
+    menu.addAction(&open_in_filemanager);
     if (model->fileOperationsAvailable() && !selected_paths.isEmpty()) {
       menu.addSeparator();
       if (selected_paths.size() == 1) {

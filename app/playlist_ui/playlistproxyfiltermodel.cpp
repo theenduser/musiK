@@ -4,24 +4,14 @@
 #include <QDebug>
 
 namespace PlaylistUi {
-  ProxyFilterModel::ProxyFilterModel(QStyle *stl, const ColumnsConfig &col_cfg, ModusOperandi &modus, QObject *parent) : QSortFilterProxyModel(parent), modus_operandi(modus) {
+  ProxyFilterModel::ProxyFilterModel(QStyle *stl, const ColumnsConfig &col_cfg, QObject *parent) : QSortFilterProxyModel(parent) {
     setFilterCaseSensitivity(Qt::CaseInsensitive);
 
     localfs = new Model(stl, col_cfg, this);
     connect(localfs, &Model::appendToPlaylistAsyncFinished, this, &ProxyFilterModel::appendToPlaylistAsyncFinished);
     connect(localfs, &QAbstractItemModel::rowsMoved, this, &ProxyFilterModel::tracksReordered);
 
-    connect(&modus_operandi, &ModusOperandi::changed, this, &ProxyFilterModel::switchTo);
-    switchTo(modus_operandi.get());
-  }
-
-  void ProxyFilterModel::switchTo(ModusOperandi::ActiveMode new_mode) {
-    switch (new_mode) {
-    case ModusOperandi::MODUS_LOCALFS:
-    default:
-      setSourceModel(localfs);
-      break;
-    }
+    setSourceModel(localfs);
   }
 
   Model *ProxyFilterModel::activeModel() const {

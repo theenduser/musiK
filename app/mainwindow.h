@@ -24,8 +24,6 @@
 #ifdef ENABLE_GAPLESS
   #include "replaygain/manager.h"
 #endif
-#include "modusoperandi.h"
-#include "slidingbanner.h"
 #include "coverart/coverartwidget.h"
 #include "lyrics/lyricswidget.h"
 
@@ -117,7 +115,6 @@ private:
   QPointer<ReplayGainUi::ReplayGainDialog> rg_dialog;
 #endif
   SleepLock *sleep_lock = nullptr;
-  SlidingBanner *banner = nullptr;
   QToolBar *controls_toolbar = nullptr;
   QAction *lock_toolbar_action = nullptr;
   QAction *stop_after_current_action = nullptr;
@@ -131,7 +128,6 @@ private:
   QDockWidget *lyrics_dock = nullptr;
   CoverArt::Widget *cover_widget = nullptr;
   Lyrics::Widget *lyrics_widget = nullptr;
-  ModusOperandi modus_operandi;
   bool quitting = false;
   bool autoplay_created_playlist = false;
   QMetaObject::Connection preload_conn;

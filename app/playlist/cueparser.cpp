@@ -8,9 +8,9 @@
 #include <QHash>
 #include <QtGlobal>
 
-  #include <QRegularExpression>
-  #include <QStringConverter>
-  #include <QStringDecoder>
+#include <QRegularExpression>
+#include <QStringConverter>
+#include <QStringDecoder>
 
 namespace Playlist {
   namespace {
