@@ -1,0 +1,9 @@
+Format: 1.0
+Source: musik
+Version: 2.1.10-0
+Binary: musik
+Maintainer: Oleg Antonyan  <oleg.b.antonyan@gmail.com>
+Architecture: any
+Homepage: https://github.com/olegantonyan/mpz
+Standards-Version: 3.9.4
+Build-Depends: debhelper (>= 10), build-essential, cmake, qt6-tools-dev, qt6-base-dev, qt6-multimedia-dev, libqt6svg6-dev, libgl-dev

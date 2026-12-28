@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Installer>
+    <Name>musik music player</Name>
+    <Version>SED_ME</Version>
+    <Title>musik music player installer</Title>
+    <Publisher>Oleg Antonyan</Publisher>
+    <StartMenuDir>musik music player</StartMenuDir>
+    <!-- Correct only while installerbase is 64-bit; a 32-bit one resolves this to Program Files (x86). -->
+    <TargetDir>@ApplicationsDir@/musik-player</TargetDir>
+    <ControlScript>controlscript.qs</ControlScript>
+</Installer>
