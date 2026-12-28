@@ -1,5 +1,4 @@
 #include "directorycontroller.h"
-#include "directorysettings.h"
 #include "directorysortmenu.h"
 #include "icons.h"
 #include "radiodelegate.h"
@@ -20,19 +19,21 @@
 #include <QtGlobal>
 #include <QFile>
 #include <QFileInfo>
+#include <QStandardPaths>
+#include <QTimer>
 #include <QMessageBox>
 #include <QStyledItemDelegate>
 
 #include <algorithm>
 
 namespace DirectoryUi {
-  Controller::Controller(QTreeView *v, QLineEdit *s, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *_libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent) :
+  Controller::Controller(QTreeView *v, QLineEdit *s, QTabBar *_tabs, QToolButton *_libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent) :
     QObject(parent),
     view(v),
     search(s),
     local_conf(local_cfg),
     global_conf(global_cfg),
-    libswitch(_libswitch),
+    tabs(_tabs),
     libsort(_libsort)
     {
     Q_ASSERT(search);
@@ -48,6 +49,22 @@ namespace DirectoryUi {
     view->setItemDelegate(new RadioDelegate(this));
 
     connect(model, &DirectoryUi::DirectoryModel::Proxy::directoryLoaded, this, [=] {
+      // The folder's root is not ready yet (e.g. right after leaving Radio): try again shortly instead of showing "/".
+      if (!radioMode() && !model->rootIndex().isValid()) {
+        const int tries = property("rootTries").toInt();
+        if (tries < 30) {
+          setProperty("rootTries", tries + 1);
+          QTimer::singleShot(100, this, [=] {
+            const QStringList paths = folders();
+            const int idx = tabs->currentIndex();
+            if (idx >= 0 && idx < paths.size()) {
+              model->loadAsync(paths[idx]);
+            }
+          });
+        }
+        return;
+      }
+      setProperty("rootTries", 0);
       view->setModel(model);
       view->setRootIndex(model->rootIndex());
       view->setHeaderHidden(true);
@@ -64,28 +81,13 @@ namespace DirectoryUi {
       local_conf.sync();
     }
 
-    if (local_conf.libraryPaths().empty()) {
-      libswitch->addItem(QDir::homePath(), QDir::homePath());
-    }
-    populateLibrarySwitch();
-    int current_index = qBound(0, local_conf.currentLibraryPath(), libswitch->count() - 1);
-    libswitch->setCurrentIndex(current_index);
-    selectLibrary(libswitch->itemData(current_index).toString());
+    refreshTabs();
 
-    connect(libswitch, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int idx) {
-      const QString item_path = libswitch->itemData(idx).toString();
-      if (isRadioLibraryPath(item_path)) {
+    connect(tabs, &QTabBar::currentChanged, this, [=](int idx) {
+      if (idx >= 0) {
         local_conf.saveCurrentLibraryPath(idx);
-        selectLibrary(item_path);
-        return;
+        reloadLibrary();
       }
-      const QStringList paths = local_conf.libraryPaths();
-      QString path;
-      if (0 <= idx && idx < paths.size() && !paths[idx].isEmpty()) {
-        path = paths[idx];
-        local_conf.saveCurrentLibraryPath(idx);
-      }
-      selectLibrary(path.isEmpty() ? item_path : path);
     });
 
     connect(search, &QLineEdit::textChanged, this, &DirectoryUi::Controller::on_search);
@@ -105,10 +107,6 @@ namespace DirectoryUi {
 
     connect(view->verticalScrollBar(), &QScrollBar::valueChanged, this, [=](int val) {
       local_conf.saveLibraryViewScrollPosition(val);
-    });
-
-    connect(libcfg, &QToolButton::clicked, this, [=]() {
-      settingsDialog(_libswitch);
     });
 
     connect(view, &QTreeView::doubleClicked, this, &Controller::on_doubleclick);
@@ -136,6 +134,33 @@ namespace DirectoryUi {
 
   bool Controller::radioMode() const {
     return model->isRadioActive();
+  }
+
+  QStringList Controller::folders() const {
+    QStringList result = local_conf.libraryPaths();
+    return result.isEmpty() ? QStringList(QStandardPaths::writableLocation(QStandardPaths::MusicLocation)) : result;
+  }
+
+  void Controller::refreshTabs() {
+    const QStringList paths = folders();
+    const bool was_blocked = tabs->blockSignals(true);
+    while (tabs->count() > 0) {
+      tabs->removeTab(0);
+    }
+    for (const QString &path : paths) {
+      const int tab = tabs->addTab(QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName());
+      tabs->setTabToolTip(tab, path);
+    }
+    tabs->addTab(Icons::get(Icons::Icon::Radio), tr("Radio"));
+    tabs->setCurrentIndex(qBound(0, local_conf.currentLibraryPath(), tabs->count() - 1));
+    tabs->blockSignals(was_blocked);
+    reloadLibrary();
+  }
+
+  void Controller::reloadLibrary() {
+    const QStringList paths = folders();
+    const int idx = tabs->currentIndex();
+    selectLibrary(idx >= 0 && idx < paths.size() ? paths[idx] : radioLibraryPath());
   }
 
   void Controller::selectLibrary(const QString &path) {
@@ -214,34 +239,6 @@ namespace DirectoryUi {
     return QObject::eventFilter(obj, event);
   }
 
-  void Controller::settingsDialog(QComboBox *libswitch) {
-    DirectorySettings dlg(local_conf.libraryPaths(), global_conf, local_conf);
-    auto old_paths = local_conf.libraryPaths();
-    if(dlg.exec() == QDialog::Accepted) {
-      if (old_paths != dlg.libraryPaths()) {
-        local_conf.saveLibraryPaths(dlg.libraryPaths());
-        local_conf.sync();
-        libswitch->clear();
-        populateLibrarySwitch();
-        const int real = local_conf.libraryPaths().size();
-        libswitch->setCurrentIndex(real > 0 ? real - 1 : libswitch->count() - 1);
-      }
-      if (dlg.radioStationsEdited() && radioMode()) {
-        model->loadAsync(radioLibraryPath());
-      }
-    }
-  }
-
-  void Controller::populateLibrarySwitch() {
-    for (const auto &i : local_conf.libraryPaths()) {
-      if (isRadioLibraryPath(i)) {
-        continue;
-      }
-      libswitch->addItem(libraryPathLabel(i), i);
-    }
-    libswitch->addItem(Icons::get(Icons::Icon::Radio), libraryPathLabel(radioLibraryPath()), radioLibraryPath());
-  }
-
   void Controller::editStations() {
     RadioStationsDialog dlg(global_conf.radioStations(), view);
     if (dlg.exec() == QDialog::Accepted) {
@@ -280,10 +277,8 @@ namespace DirectoryUi {
   }
 
   void Controller::on_createNewPlaylist(const QList<QDir> &filepaths) {
-    QString libraryDir = "";
-    if (local_conf.libraryPaths().size() > 0 && libswitch->currentIndex() < local_conf.libraryPaths().size()) {
-      libraryDir = local_conf.libraryPaths()[libswitch->currentIndex()];
-    }
-    emit createNewPlaylist(filepaths, libraryDir);
+    const QStringList paths = local_conf.libraryPaths();
+    const int idx = tabs->currentIndex();
+    emit createNewPlaylist(filepaths, idx >= 0 && idx < paths.size() ? paths[idx] : QString());
   }
 }

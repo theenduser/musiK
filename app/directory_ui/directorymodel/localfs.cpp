@@ -11,7 +11,7 @@ namespace DirectoryUi {
     }
 
     void Localfs::loadAsync(const QString &path) {
-      if (rootPath() != path) {
+      if (QDir::cleanPath(rootPath()) != QDir::cleanPath(path)) {
         setRootPath(path);
       } else {
         emit directoryLoaded(path); // emit anyway to let view refresh

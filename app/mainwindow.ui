@@ -117,23 +117,6 @@
         <item>
          <layout class="QHBoxLayout" name="horizontalLayout_3">
           <item>
-           <widget class="QToolButton" name="toolButtonLibraries">
-            <property name="toolTip">
-             <string>Configure library folders</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QComboBox" name="comboBoxLibraries">
-            <property name="toolTip">
-             <string>Select library folder</string>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QToolButton" name="toolButtonLibrarySort">
             <property name="text">
              <string/>

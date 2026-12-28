@@ -5,7 +5,6 @@
 #include "config/local.h"
 
 #include <QAction>
-#include <QComboBox>
 #include <QObject>
 #include <QToolButton>
 #include <QList>
@@ -18,7 +17,6 @@ public:
 
   void setPlaybackActions(const QList<QAction *> &actions);
   void setViewActions(const QList<QAction *> &actions);
-  void setLibraryControls(QComboBox *combo, QToolButton *settings_button);
 
 signals:
   void exit();
@@ -34,8 +32,6 @@ private:
   QToolButton *button;
   QList<QAction *> playback_actions;
   QList<QAction *> view_actions;
-  QComboBox *library_combo = nullptr;
-  QToolButton *library_settings = nullptr;
 
   Config::Global &global_conf;
   Config::Local &local_conf;

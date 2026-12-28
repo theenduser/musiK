@@ -2,7 +2,6 @@
 #include "coverart/online/cache.h"
 #include "coverart/online/coverartarchiveclient.h"
 #include "coverart/online/deezerclient.h"
-#include "coverart/online/itunesclient.h"
 
 #include <QDebug>
 
@@ -16,15 +15,12 @@ namespace CoverArt {
 
     QStringList ProviderChain::knownProviders() {
       // Cover Art Archive is last: two round-trips and a 1 req/sec limit make it the slowest, so it only runs when the fast ones come up empty.
-      return {"deezer", "itunes", "coverartarchive"};
+      return {"deezer", "coverartarchive"};
     }
 
     QString ProviderChain::displayName(const QString &name) {
       if (name == "deezer") {
         return QStringLiteral("Deezer");
-      }
-      if (name == "itunes") {
-        return QStringLiteral("Apple Music");
       }
       if (name == "coverartarchive") {
         return QStringLiteral("Cover Art Archive");
@@ -121,9 +117,6 @@ namespace CoverArt {
     Provider *ProviderChain::makeProvider(const QString &name) {
       if (name == "deezer") {
         return new DeezerClient(this);
-      }
-      if (name == "itunes") {
-        return new ItunesClient(this);
       }
       if (name == "coverartarchive") {
         return new CoverArtArchiveClient(this);

@@ -3,7 +3,6 @@
 #include "feedback_ui/feedbackform.h"
 
 #include <QDebug>
-#include <QActionGroup>
 #include <QMenu>
 #include <QAction>
 
@@ -17,11 +16,6 @@ void MainMenu::setPlaybackActions(const QList<QAction *> &actions) {
 
 void MainMenu::setViewActions(const QList<QAction *> &actions) {
   view_actions = actions;
-}
-
-void MainMenu::setLibraryControls(QComboBox *combo, QToolButton *settings_button) {
-  library_combo = combo;
-  library_settings = settings_button;
 }
 
 void MainMenu::on_open() {
@@ -54,22 +48,6 @@ void MainMenu::on_open() {
   menu.addAction(&equalizer);
   menu.addAction(&replaygain);
 #endif
-  if (library_combo != nullptr && library_combo->count() > 0) {
-    menu.addSeparator();
-    QMenu *libraries = menu.addMenu(tr("Library"));
-    auto *group = new QActionGroup(libraries);
-    for (int i = 0; i < library_combo->count(); ++i) {
-      QAction *library = libraries->addAction(library_combo->itemText(i));
-      library->setCheckable(true);
-      library->setChecked(i == library_combo->currentIndex());
-      group->addAction(library);
-      connect(library, &QAction::triggered, library_combo, [=]() {
-        library_combo->setCurrentIndex(i);
-      });
-    }
-    QAction *library_settings_action = menu.addAction(tr("Library settings…"));
-    connect(library_settings_action, &QAction::triggered, library_settings, &QToolButton::click);
-  }
   if (!playback_actions.isEmpty()) {
     menu.addSeparator();
     for (auto *action : std::as_const(playback_actions)) {

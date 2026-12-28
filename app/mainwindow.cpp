@@ -11,6 +11,7 @@
 #include "textelide.h"
 
 #include <QDebug>
+#include <QTabBar>
 #include <QApplication>
 #include <QStyle>
 #include <QEvent>
@@ -67,7 +68,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 #endif
   ui->setupUi(this);
   // flat, KDE-style buttons that only show a frame on hover/press (transport buttons keep their look)
-  for (QToolButton *b : { ui->menuButton, ui->toolButtonLibraries, ui->toolButtonLibrarySort }) {
+  for (QToolButton *b : { ui->menuButton, ui->toolButtonLibrarySort }) {
     b->setAutoRaise(true);
   }
   QIcon app_icon;
@@ -78,13 +79,16 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   tasks = new BackgroundTasks(this);
   ui->toolButtonTasks->setTasks(tasks);
 
-  library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, ui->comboBoxLibraries, ui->toolButtonLibraries, ui->toolButtonLibrarySort, local_conf, global_conf, this);
+  auto *library_tabs = new QTabBar(this);
+  library_tabs->setDocumentMode(true);
+  library_tabs->setExpanding(true);
+  library_tabs->setElideMode(Qt::ElideRight);
+  ui->verticalLayout->insertWidget(0, library_tabs);
+  library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   playlists = new PlaylistsUi::Controller(ui->listView, ui->listViewSearch, local_conf, tasks, this);
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
-  ui->toolButtonLibraries->setIcon(Icons::get(Icons::Icon::Settings));
-  ui->toolButtonLibraries->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
   ui->stopButton->setIcon(Icons::get(Icons::Icon::Stop));
   ui->playButton->setIcon(Icons::get(Icons::Icon::Play));
@@ -316,11 +320,6 @@ void MainWindow::setupOrderButtons() {
 }
 
 void MainWindow::setupBottomBar() {
-  // the library dropdown and its settings live in the main menu now; the widgets stay (hidden)
-  // because the library tree is driven through them
-  ui->comboBoxLibraries->hide();
-  ui->toolButtonLibraries->hide();
-
   const QList<QToolButton *> buttons = { ui->toolButtonLibrarySort, ui->orderNoLoopButton, ui->orderRandomButton };
   for (QToolButton *button : buttons) {
     button->setIconSize(QSize(16, 16));
@@ -667,7 +666,6 @@ void MainWindow::setupMainMenu() {
   main_menu = new MainMenu(ui->menuButton, global_conf, local_conf);
   main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), lock_toolbar_action });
   main_menu->setPlaybackActions({ stop_after_current_action });
-  main_menu->setLibraryControls(ui->comboBoxLibraries, ui->toolButtonLibraries);
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -676,6 +674,7 @@ void MainWindow::openSettings() {
   SettingsDialog dlg(global_conf, local_conf, shortcuts, this);
   connect(&dlg, &SettingsDialog::trayIconToggled, this, &MainWindow::setupTrayIcon);
   connect(&dlg, &SettingsDialog::waveformToggled, player, &Playback::Controller::setWaveformEnabled);
+  connect(&dlg, &SettingsDialog::libraryFoldersChanged, library, &DirectoryUi::Controller::refreshTabs);
   connect(&dlg, &SettingsDialog::colorSchemeChanged, static_cast<MusikApplication *>(qApp), &MusikApplication::applyColorScheme);
 #ifdef ENABLE_GAPLESS
   connect(&dlg, &SettingsDialog::crossfadeChanged, this, &MainWindow::applyCrossfade);
@@ -873,7 +872,7 @@ void MainWindow::setupShortcuts() {
     if (focused != nullptr && ui->listView->isAncestorOf(focused)) {
       return;
     }
-    if (focused != nullptr && (focused == ui->treeView || ui->treeView->isAncestorOf(focused) || focused == ui->comboBoxLibraries)) {
+    if (focused != nullptr && (focused == ui->treeView || ui->treeView->isAncestorOf(focused))) {
       showFilter(ui->treeViewSearch);
     } else {
       showFilter(ui->tableViewSearch);

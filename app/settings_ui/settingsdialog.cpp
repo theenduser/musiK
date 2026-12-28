@@ -19,6 +19,7 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDesktopServices>
+#include <QFileDialog>
 #include <QDialogButtonBox>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -297,6 +298,33 @@ QWidget *SettingsDialog::buildGeneralTab() {
   // Library
   auto *gb_library = new QGroupBox(tr("Library"));
   auto *lv = new QVBoxLayout(gb_library);
+
+  list_folders = new QListWidget;
+  list_folders->setDragDropMode(QAbstractItemView::InternalMove);
+  list_folders->setMaximumHeight(110);
+  for (const QString &path : local_conf.libraryPaths()) {
+    list_folders->addItem(path);
+  }
+  auto *add_folder = new QPushButton(tr("Add folder…"));
+  connect(add_folder, &QPushButton::clicked, this, [this]() {
+    const QString dir = QFileDialog::getExistingDirectory(this, tr("Select music folder"));
+    if (!dir.isEmpty()) {
+      list_folders->addItem(dir);
+    }
+  });
+  auto *remove_folder = new QPushButton(tr("Remove"));
+  connect(remove_folder, &QPushButton::clicked, this, [this]() {
+    qDeleteAll(list_folders->selectedItems());
+  });
+  auto *folder_buttons = new QVBoxLayout;
+  folder_buttons->addWidget(add_folder);
+  folder_buttons->addWidget(remove_folder);
+  folder_buttons->addStretch();
+  auto *folders_row = new QHBoxLayout;
+  folders_row->addWidget(list_folders, 1);
+  folders_row->addLayout(folder_buttons);
+  lv->addWidget(new QLabel(tr("Music folders (each one gets a tab, drag to reorder):")));
+  lv->addLayout(folders_row);
 
   combo_library_filter_scope = new QComboBox;
   combo_library_filter_scope->addItem(tr("All levels (default)"), "all_levels");
@@ -849,8 +877,21 @@ void SettingsDialog::apply() {
 
   shortcuts_editor->apply();
 
+  QStringList folders;
+  for (int i = 0; i < list_folders->count(); ++i) {
+    folders << list_folders->item(i)->text();
+  }
+  const bool folders_changed = folders != local_conf.libraryPaths();
+  if (folders_changed) {
+    local_conf.saveLibraryPaths(folders);
+  }
+
   global_conf.sync();
   local_conf.sync();
+
+  if (folders_changed) {
+    emit libraryFoldersChanged();
+  }
 
   const bool tray_now = check_tray_icon->isChecked();
   if (tray_now != tray_was_enabled) {

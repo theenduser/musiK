@@ -12,6 +12,7 @@
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QLayout>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
 #include <QSpinBox>
@@ -29,6 +30,7 @@ signals:
   void waveformToggled(bool enabled);
   void colorSchemeChanged(const QString &scheme);
   void crossfadeChanged();
+  void libraryFoldersChanged();
 
 private:
   Config::Global &global_conf;
@@ -44,6 +46,7 @@ private:
 #endif
   QSpinBox *spin_buffer_kib = nullptr;
 
+  QListWidget *list_folders = nullptr;
   QCheckBox *check_tray_icon = nullptr;
   QCheckBox *check_waveform = nullptr;
   QCheckBox *check_minimize_to_tray = nullptr;

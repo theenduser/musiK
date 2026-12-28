@@ -11,8 +11,6 @@ namespace DirectoryUi {
   inline bool isRadioLibraryPath(const QString &path) {
     return path.startsWith(QStringLiteral("radio://"));
   }
-
-  QString libraryPathLabel(const QString &path);
 }
 
 #endif // DIRECTORYUI_RADIOLIBRARY_H

@@ -53,7 +53,6 @@ set(PROJECT_SOURCES
   app/coverart/online/coverartarchiveclient.cpp
   app/coverart/online/deezerclient.cpp
   app/coverart/online/downloader.cpp
-  app/coverart/online/itunesclient.cpp
   app/coverart/online/provider.cpp
   app/coverart/online/providerchain.cpp
   app/lyrics/lyricswidget.cpp
@@ -67,7 +66,6 @@ set(PROJECT_SOURCES
   app/lyrics/qqmusicclient.cpp
   app/lyrics/textmatch.cpp
   app/directory_ui/directorycontroller.cpp
-  app/directory_ui/directorysettings.cpp
   app/feedback_ui/feedbackform.cpp
   app/feedback_ui/feedbacksender.cpp
   app/crash_report/crashreport.cpp
@@ -102,7 +100,6 @@ set(PROJECT_SOURCES
   app/directory_ui/directorymodel/radio/item.cpp
   app/directory_ui/directorymodel/radio.cpp
   app/directory_ui/radiodelegate.cpp
-  app/directory_ui/radiolibrary.cpp
   app/directory_ui/radiostationdialog.cpp
   app/directory_ui/radiostationsdialog.cpp
   app/playlist_ui/columnsconfig.cpp
@@ -137,7 +134,6 @@ set(PROJECT_SOURCES
   app/playback/stream.cpp
   app/streammetadata.cpp
   app/about_ui/aboutdialog.ui
-  app/directory_ui/directorysettings.ui
   app/feedback_ui/feedbackform.ui
   app/mainwindow.ui
   app/playback_log_ui/playbacklogdialog.ui

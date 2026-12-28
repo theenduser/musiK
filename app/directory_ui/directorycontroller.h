@@ -15,7 +15,7 @@
 #include <QDir>
 #include <QEvent>
 #include <QLineEdit>
-#include <QComboBox>
+#include <QTabBar>
 #include <QToolButton>
 
 namespace DirectoryUi {
@@ -23,9 +23,11 @@ namespace DirectoryUi {
     Q_OBJECT
 
   public:
-    explicit Controller(QTreeView *view, QLineEdit *search, QComboBox *_libswitch, QToolButton *libcfg, QToolButton *libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent = nullptr);
+    explicit Controller(QTreeView *view, QLineEdit *search, QTabBar *_tabs, QToolButton *libsort, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent = nullptr);
     // Returns true when a playlist creation was actually requested.
     bool createPlaylistFromSelection();
+    // Builds one tab per music folder plus the Radio tab, and loads the selected one. Called again after the folders changed in Settings.
+    void refreshTabs();
 
   signals:
     void createNewPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);
@@ -48,12 +50,13 @@ namespace DirectoryUi {
     bool restore_scroll_once;
     DirectoryContextMenu *context_menu;
     DirectoryUi::SortMenu *sort_menu;
-    QComboBox *libswitch;
+    QTabBar *tabs;
     QToolButton *libsort;
 
-    void settingsDialog(QComboBox *libswitch);
-    void populateLibrarySwitch();
     void selectLibrary(const QString &path);
+    // The music folders, or just ~/Music when none is set.
+    QStringList folders() const;
+    void reloadLibrary();
     void editStations();
     bool radioMode() const;
     // Returns true when the index was handled as a radio station/group.
