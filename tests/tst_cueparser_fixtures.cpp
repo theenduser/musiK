@@ -292,15 +292,9 @@ void TestCueParserFixtures::cp1252BthvnCd010_decodedAsCp1251() {
   QCOMPARE(tracks.first().year(),   quint16{2019});
   QCOMPARE(tracks.first().title(),
            QStringLiteral("Symphony no. 9 in d, op. 125: I. Allegro ma non troppo, un poco maestoso"));
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   // Qt6: CP1251 fallback. 0x93/0x94/0x96 share punctuation slots with CP1252 and decode correctly to U+201C/U+201D/U+2013; 0xF6 mangles ö → ц (U+0446).
   QCOMPARE(tracks.last().title(),
            QString::fromUtf8(u8"Symphony no. 9 in d, op. 125: V. Presto - “O Freunde, nicht diese Tцne!” – Allegro assai - Allegro assai: “Freude, schцner Gцtterfunken” - Allegro assai vivace. Alla marcia - Andante maestoso - Allegro energico, sempre ben marcato - Allegro ma non tanto - Prestissimo"));
-#else
-  // Qt5: lenient UTF-8 fallback. All 8 high bytes (0x93×3, 0x94×3, 0x96, 0xF6×3) emit U+FFFD replacement characters.
-  QCOMPARE(tracks.last().title(),
-           QString::fromUtf8(u8"Symphony no. 9 in d, op. 125: V. Presto - �O Freunde, nicht diese T�ne!� � Allegro assai - Allegro assai: �Freude, sch�ner G�tterfunken� - Allegro assai vivace. Alla marcia - Andante maestoso - Allegro energico, sempre ben marcato - Allegro ma non tanto - Prestissimo"));
-#endif
   QCOMPARE(tracks.last().begin(),   quint32{3125760});  // 52:05:57
 }
 
@@ -318,15 +312,9 @@ void TestCueParserFixtures::cp1252BthvnCd005_decodedAsCp1251() {
   QCOMPARE(tracks.first().title(),
            QStringLiteral("Symphonie No. 9 d-Moll, Op. 125: I. Allegro ma non troppo, un poco maestoso"));
   // Track 5 has ASCII straight quotes (unchanged) and one 0xF6 byte (ö in CP1252).
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   // Qt6 CP1251 fallback: ö → ц (U+0446).
   QCOMPARE(tracks.last().title(),
            QString::fromUtf8(u8"Symphonie No. 9 d-Moll, Op. 125: V. Presto - 'O Freunde, nicht diese Tцne!' - Allegro assai - Allegro assai vivace. Alla marcia - Andante maestoso - Allegro energico, sempre ben marcato"));
-#else
-  // Qt5 lenient UTF-8: ö → U+FFFD.
-  QCOMPARE(tracks.last().title(),
-           QString::fromUtf8(u8"Symphonie No. 9 d-Moll, Op. 125: V. Presto - 'O Freunde, nicht diese T�ne!' - Allegro assai - Allegro assai vivace. Alla marcia - Andante maestoso - Allegro energico, sempre ben marcato"));
-#endif
   QCOMPARE(tracks.last().begin(),   quint32{2938840});  // 48:58:63
 }
 
@@ -339,7 +327,6 @@ void TestCueParserFixtures::cp1251Wagner() {
   QVERIFY(!cue.isEmpty());
 
   const auto tracks = CueParser(cue).tracks_list();
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   QCOMPARE(tracks.size(), 6);
   QCOMPARE(tracks.first().album(),  QString::fromUtf8(u8"Великие композиторы"));
   QCOMPARE(tracks.first().artist(), QString::fromUtf8(u8"Вагнер Рихард"));
@@ -349,9 +336,6 @@ void TestCueParserFixtures::cp1251Wagner() {
   // Last track INDEX 01 53:44:68 → 241868 frames → 3224906ms.
   QCOMPARE(tracks.last().begin(),   quint32{3224906});
   QVERIFY(tracks.first().path().endsWith(QString::fromUtf8(u8"Вагнер Рихард - Великие композиторы.wav")));
-#else
-  QCOMPARE(tracks.size(), 0);
-#endif
 }
 
 void TestCueParserFixtures::cp1251JungleBook() {
@@ -380,15 +364,9 @@ void TestCueParserFixtures::cp1251JungleBook() {
   QCOMPARE(tracks.at(1).artist(),   QStringLiteral("Plexus"));
   QCOMPARE(tracks.at(1).begin(),    quint32{0});
   QVERIFY(tracks.at(1).path().endsWith(QStringLiteral("02 - Plexus - Protein.wav")));
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   QCOMPARE(tracks.size(), 8);
   QCOMPARE(tracks.first().album(),  QString::fromUtf8(u8"Книга джунглей. Том 1"));
   QCOMPARE(tracks.at(7).artist(),   QStringLiteral("The Crude Project"));
-#else
-  // Qt5: FILE 03 unresolved → track 4 dropped. tracks.last() is track 8.
-  QCOMPARE(tracks.size(), 7);
-  QCOMPARE(tracks.last().artist(),  QStringLiteral("The Crude Project"));
-#endif
 }
 
 // ---------- multi-FILE cues ----------
@@ -633,13 +611,8 @@ void TestCueParserFixtures::backslashDjTiestoTraffic() {
 
   const auto tracks = CueParser(cue).tracks_list();
   QCOMPARE(tracks.size(), 3);
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   // Qt6 CP1251 fallback: "ë" (byte 0xEB) decodes to "л" (U+043B).
   QCOMPARE(tracks.first().artist(), QString::fromUtf8(u8"DJ Tiлsto"));
-#else
-  // Qt5 lenient UTF-8: byte 0xEB is invalid → U+FFFD.
-  QCOMPARE(tracks.first().artist(), QString::fromUtf8(u8"DJ Ti�sto"));
-#endif
   QCOMPARE(tracks.first().album(),  QStringLiteral("Traffic"));
   QCOMPARE(tracks.first().year(),   quint16{2003});
   QCOMPARE(tracks.first().title(),  QStringLiteral("Traffic (Radio Edit)"));

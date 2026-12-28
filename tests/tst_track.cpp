@@ -27,8 +27,6 @@ private slots:
   void streamTitleUsesStatusFallbackOverStationName();
   void streamTitleFallsBackToSanitizedUrl();
 
-  void setMpdMakesIsMpdTrue();
-  void setMpdEmptyClearsMpd();
   void setCueToggles();
   void setDurationOverrides();
   void setPlaylistNameRoundTrips();
@@ -75,7 +73,6 @@ void TestTrack::defaultTrackIsZeroed() {
   QVERIFY(t.disc_number().isEmpty());
   QVERIFY(t.album_artist().isEmpty());
   QVERIFY(!t.isCue());
-  QVERIFY(!t.isMpd());
   QVERIFY(!t.isStream());
 }
 
@@ -176,23 +173,6 @@ void TestTrack::streamCtorIsStream() {
 void TestTrack::streamCtorHasUid() {
   Track t(QUrl(QStringLiteral("http://example.com/stream")), {});
   QVERIFY(t.uid() != 0);
-}
-
-void TestTrack::setMpdMakesIsMpdTrue() {
-  Track t;
-  QVERIFY(!t.isMpd());
-  t.setMpd(QUrl(QStringLiteral("mpd://localhost:6600")));
-  QVERIFY(t.isMpd());
-  QCOMPARE(t.mpd_server_url(),
-           QUrl(QStringLiteral("mpd://localhost:6600")));
-}
-
-void TestTrack::setMpdEmptyClearsMpd() {
-  Track t;
-  t.setMpd(QUrl(QStringLiteral("mpd://host")));
-  QVERIFY(t.isMpd());
-  t.setMpd(QUrl());
-  QVERIFY(!t.isMpd());
 }
 
 void TestTrack::setCueToggles() {

@@ -26,14 +26,8 @@ option(BUILD_TESTING "Build unit tests" OFF)
 
 set(MUSIK_LIB musik_lib)
 
-option(USE_QT5 "Use Qt5, the default is Qt6" OFF)
-if (USE_QT5)
-  find_package(Qt5 REQUIRED COMPONENTS ${QT_COMPONENTS})
-  set(QT_VERSION_MAJOR ${Qt5Core_VERSION_MAJOR})
-else()
-  find_package(Qt6 REQUIRED COMPONENTS ${QT_COMPONENTS})
-  set(QT_VERSION_MAJOR ${Qt6Core_VERSION_MAJOR})
-endif()
+find_package(Qt6 REQUIRED COMPONENTS ${QT_COMPONENTS})
+set(QT_VERSION_MAJOR ${Qt6Core_VERSION_MAJOR})
 
 set(PACKAGE_VERSION "" CACHE STRING "An additional version info passed from packaging step")
 # keep the default: flatpak requires the MPRIS name to match the app id. snap needs an override, it forbids dots
@@ -158,11 +152,7 @@ set(PROJECT_SOURCES
   app/slidingbanner.cpp
 )
 
-option(ENABLE_GAPLESS "Enable gapless playback engine for local files (Qt6 only)" ON)
-if (ENABLE_GAPLESS AND QT_VERSION_MAJOR LESS 6)
-  message(STATUS "gapless engine needs Qt6, disabling")
-  set(ENABLE_GAPLESS OFF)
-endif()
+option(ENABLE_GAPLESS "Enable gapless playback engine for local files" ON)
 
 if (ENABLE_GAPLESS)
   list(APPEND PROJECT_SOURCES
@@ -199,31 +189,21 @@ endif()
 
 if (ENABLE_DBUS)
   list(APPEND PROJECT_SOURCES app/dbus/mpris.cpp)
-  if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-    qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
-    qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.Player.xml dbus/mpris.h Mpris)
-  else()
-    qt5_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
-    qt5_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.Player.xml dbus/mpris.h Mpris)
-  endif()
+  qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
+  qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.Player.xml dbus/mpris.h Mpris)
 endif()
 
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-  message(STATUS "using Qt6")
-  list(APPEND PROJECT_SOURCES
-    app/audio_device_ui/devicesmenu.cpp
-    app/audio_device_ui/outputdevicebutton.cpp
-    app/audio_device_ui/outputdevicename.cpp
-    app/decode/nativeformat.cpp
-    app/dynamic_range/dr.cpp
-    app/dynamic_range/logformat.cpp
-    app/dynamic_range/analyzer.cpp
-    app/dynamic_range/scanner.cpp
-    app/dynamic_range_ui/dynamicrangedialog.cpp
-    app/dynamic_range_ui/dynamicrangedialog.ui)
-else()
-  message(STATUS "using Qt5")
-endif()
+list(APPEND PROJECT_SOURCES
+  app/audio_device_ui/devicesmenu.cpp
+  app/audio_device_ui/outputdevicebutton.cpp
+  app/audio_device_ui/outputdevicename.cpp
+  app/decode/nativeformat.cpp
+  app/dynamic_range/dr.cpp
+  app/dynamic_range/logformat.cpp
+  app/dynamic_range/analyzer.cpp
+  app/dynamic_range/scanner.cpp
+  app/dynamic_range_ui/dynamicrangedialog.cpp
+  app/dynamic_range_ui/dynamicrangedialog.ui)
 
 # Everything but main() lives here so GUI tests can link the whole app.
 # OBJECT and not STATIC: a static archive drops the AUTORCC resource initializers
@@ -236,12 +216,8 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
   target_compile_options(${MUSIK_LIB} PRIVATE -ffunction-sections -fdata-sections)
 endif()
 
-if(QT_VERSION_MAJOR GREATER_EQUAL 6)
-  qt_add_executable(${CMAKE_PROJECT_NAME} MANUAL_FINALIZATION app/main.cpp ${MUSIK_EXE_SOURCES})
-  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_DEVICES_MENU ENABLE_DR_METER)
-else()
-  add_executable(${CMAKE_PROJECT_NAME} app/main.cpp ${MUSIK_EXE_SOURCES})
-endif()
+qt_add_executable(${CMAKE_PROJECT_NAME} MANUAL_FINALIZATION app/main.cpp ${MUSIK_EXE_SOURCES})
+target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_DEVICES_MENU ENABLE_DR_METER)
 target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${MUSIK_LIB})
 
 if (ENABLE_GAPLESS)
@@ -573,9 +549,19 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
 
 
 
-if(QT_VERSION_MAJOR EQUAL 6)
-  qt_finalize_executable(${CMAKE_PROJECT_NAME})
-endif()
+qt_finalize_executable(${CMAKE_PROJECT_NAME})
+
+# .deb package: build, then run `cpack` in the build directory
+set(CPACK_GENERATOR DEB)
+set(CPACK_PACKAGE_NAME musik)
+set(CPACK_PACKAGE_CONTACT "theenduser <theenduser@users.noreply.github.com>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Folder-based music player for big local collections")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/theenduser/musiK")
+set(CPACK_PACKAGING_INSTALL_PREFIX /usr)
+set(CPACK_DEBIAN_PACKAGE_SECTION sound)
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+include(CPack)
 
 if(BUILD_TESTING)
   enable_testing()

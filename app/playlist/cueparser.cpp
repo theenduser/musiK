@@ -8,14 +8,9 @@
 #include <QHash>
 #include <QtGlobal>
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   #include <QRegularExpression>
   #include <QStringConverter>
   #include <QStringDecoder>
-#else
-  #include <QRegExp>
-  #include <QTextCodec>
-#endif
 
 namespace Playlist {
   namespace {
@@ -80,7 +75,6 @@ namespace Playlist {
     }
 
     QString decode_bytes(const QByteArray& bytes) {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
       // Try BOM-based detection first.
       if (auto enc = QStringConverter::encodingForData(bytes)) {
         QStringDecoder dec(*enc);
@@ -100,10 +94,6 @@ namespace Playlist {
       // Cue files in the wild often use Windows-1251 (Russian) or Latin-1. CP1251 covers more cases in practice (and degrades gracefully to
       // Latin-1-like for Western text — the affected bytes are usually only in metadata strings, which we won't try to fix beyond best effort).
       return decode_cp1251(bytes);
-#else
-      QTextCodec* codec = QTextCodec::codecForUtfText(bytes, QTextCodec::codecForName("UTF-8"));
-      return codec ? codec->toUnicode(bytes) : QString::fromUtf8(bytes);
-#endif
     }
 
     QStringList read_lines(const QString& path) {
@@ -271,15 +261,9 @@ namespace Playlist {
     if (s.isEmpty()) {
       return 0;
     }
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     static const QRegularExpression re(QStringLiteral("\\d{4}"));
     auto m = re.match(s);
     return m.hasMatch() ? m.captured(0).toUShort() : 0;
-#else
-    QRegExp re("\\d{4}");
-    int idx = re.indexIn(s);
-    return idx >= 0 ? re.cap(0).toUShort() : 0;
-#endif
   }
 
   QVector<Track> CueParser::tracks_list() const {

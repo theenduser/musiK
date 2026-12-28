@@ -238,14 +238,6 @@ namespace Config {
     return storage.set("mpris_blacklist", Config::Value(list));
   }
 
-  bool Config::Global::mpdStopPlayerOnClose() const {
-    return storage.get("mpd_stop_player_on_close").get<bool>();
-  }
-
-  void Global::saveMpdStopPlayerOnClose(bool arg) {
-    storage.set("mpd_stop_player_on_close", Config::Value(arg));
-  }
-
   QStringList Global::lyricsProviders() const {
     return providersUnder("lyrics");
   }

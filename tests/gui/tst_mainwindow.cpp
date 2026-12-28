@@ -20,9 +20,7 @@
 #include <QTableView>
 #include <QToolButton>
 #include <QTreeView>
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   #include <QMediaDevices>
-#endif
 
 namespace {
   void addPerPlaylistOrderRows() {
@@ -154,11 +152,9 @@ void TestMainWindow::stopAfterCurrentUnchecksWhenPlaybackStops() {
 }
 
 void TestMainWindow::stopAfterCurrentStopsAtTheTrackEnd() {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   if (QMediaDevices::defaultAudioOutput().isNull()) {
     QSKIP("Requires an audio output device");
   }
-#endif
 
   constexpr quint32 rate = 44100;
   const QString path = config.path() + "/stop-after-current.wav";
@@ -362,11 +358,9 @@ void TestMainWindow::trayIconStaysOffWhenDisabled() {
 }
 
 void TestMainWindow::repeatOneReplaysAnOddLengthFileAndStillAllowsNext() {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   if (QMediaDevices::defaultAudioOutput().isNull()) {
     QSKIP("Requires an audio output device");
   }
-#endif
 
   // At 44.1 kHz, 19846 frames do not round-trip through whole microseconds.
   constexpr quint32 rate = 44100;
@@ -399,11 +393,9 @@ void TestMainWindow::repeatOneReplaysAnOddLengthFileAndStillAllowsNext() {
 }
 
 void TestMainWindow::perPlaylistRepeatOneReplaysAndStillAllowsNext() {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
   if (QMediaDevices::defaultAudioOutput().isNull()) {
     QSKIP("Requires an audio output device");
   }
-#endif
 
   constexpr quint32 rate = 44100;
   const QString path = config.path() + "/per-playlist-repeat.wav";

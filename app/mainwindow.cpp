@@ -218,11 +218,7 @@ void MainWindow::setupUiSettings() {
   restoreGeometry(local_conf.windowGeomentry());
   // pre-size so restoreState() fits now; Qt drops its deferred state 150 ms after show
   if (isMaximized()) {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 14, 0))
     resize(screen()->availableGeometry().size());
-#else
-    resize(QGuiApplication::primaryScreen()->availableGeometry().size());
-#endif
   }
   restoreState(local_conf.windowState());
 
@@ -256,9 +252,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     local_conf.saveResumeTrackPath(QString());
     local_conf.saveResumeTrackSeconds(0);
   }
-  if (modus_operandi.get() != ModusOperandi::MODUS_MPD || global_conf.mpdStopPlayerOnClose()) {
-    player->stop();
-  }
+  player->stop();
 #ifdef ENABLE_GAPLESS
   replay_gain->cancelScan();
 #endif
@@ -1062,10 +1056,6 @@ void MainWindow::updateReplayGainStatus() {
 void MainWindow::openReplayGainDialog() {
   QString reason;
   const bool applies = modus_operandi.get() == ModusOperandi::MODUS_LOCALFS;
-  if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-    reason = tr("Gains are not applied in mpd mode — mpd has its own replay_gain setting. "
-                "Analysing and tagging still work.");
-  }
 
   if (!rg_dialog) {
     rg_dialog = new ReplayGainUi::ReplayGainDialog(*replay_gain, global_conf, applies, reason);

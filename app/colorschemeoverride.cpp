@@ -227,11 +227,7 @@ void ColorSchemeOverride::restore() {
   }
   if (palette_overridden) {
     qApp->setProperty(kKdeColorSchemeProperty, QVariant());
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     QApplication::setPalette(QPalette());
-#else
-    QApplication::setPalette(native_palette);
-#endif
     palette_overridden = false;
   }
 }

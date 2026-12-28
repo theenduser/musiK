@@ -22,7 +22,6 @@ private slots:
   void init();
   void emptyTabsAreRemovedNotHidden();
   void generalRowsDifferPerTrackKind();
-  void mpdPathHasItsPasswordMasked();
   void editTagsIsHiddenForCueMpdAndStreams();
   void lyricsPreferEmbeddedOverSidecar();
   void lyricsFallBackToTheSidecarFile();
@@ -112,24 +111,6 @@ void TestTrackInfo::generalRowsDifferPerTrackKind() {
   QVERIFY(cue_rows.contains("CUE start at"));
   QVERIFY(cue_rows.contains("Duration"));
   QVERIFY(!cue_rows.contains("Stream url"));
-}
-
-void TestTrackInfo::mpdPathHasItsPasswordMasked() {
-  Track track("music/song.mp3", 0, "artist", "album", "title", 1, 2000, 1000, 2, 320, 44100);
-  track.setMpd(QUrl("mpd://user:secret@host:6600"));
-
-  TrackInfoDialog dlg(track, *global);
-  auto *view = dlg.findChild<QTableView *>(QStringLiteral("tableView"));
-  QString path;
-  for (int i = 0; i < view->model()->rowCount(); i++) {
-    if (view->model()->index(i, 0).data().toString() == "File path") {
-      path = view->model()->index(i, 1).data().toString();
-    }
-  }
-
-  QVERIFY(!path.isEmpty());
-  QVERIFY2(!path.contains("secret"), qPrintable(path));
-  QVERIFY(path.contains("***"));
 }
 
 void TestTrackInfo::editTagsIsHiddenForCueMpdAndStreams() {

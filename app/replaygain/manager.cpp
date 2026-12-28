@@ -135,8 +135,7 @@ namespace ReplayGain {
   }
 
   QString Manager::appliedGainText(const Track &track) {
-    if (settings_.mode == Mode::Off || track.isMpd() ||
-        (!track.isStream() && track.path().isEmpty())) {
+    if (settings_.mode == Mode::Off || (!track.isStream() && track.path().isEmpty())) {
       return QString();
     }
 
@@ -210,9 +209,7 @@ namespace ReplayGain {
     walked_folders.clear();
     store_.beginBatch();
     for (const auto &root : roots) {
-      if (!root.startsWith(QLatin1String("mpd://"))) {
-        walk_folders << root;
-      }
+      walk_folders << root;
     }
     walk_force = force;
     walking = true;
@@ -290,7 +287,7 @@ namespace ReplayGain {
     QVector<ScanTarget> targets;
     targets.reserve(tracks.size());
     for (const auto &track : tracks) {
-      if (track.isStream() || track.isMpd() || track.path().isEmpty()) {
+      if (track.isStream() || track.path().isEmpty()) {
         continue;
       }
       const QFileInfo info(track.path());

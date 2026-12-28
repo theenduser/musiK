@@ -14,8 +14,7 @@ public:
   explicit ModusOperandi(Config::Local &local_cfg, SlidingBanner *banner, QObject *parent = nullptr);
 
   enum ActiveMode {
-    MODUS_LOCALFS,
-    MODUS_MPD
+    MODUS_LOCALFS
   };
   Q_ENUM(ActiveMode)
 
@@ -29,8 +28,6 @@ public slots:
 
 signals:
   void changed(ActiveMode new_mode);
-  void mpdReady(const QUrl &url);
-  void mpdLost(const QUrl &url);
 
 private:
   Config::Local &local_config;

@@ -88,9 +88,6 @@ namespace Config {
     QStringList mprisBlacklist() const;
     bool saveMprisBlacklist(const QStringList &arg);
 
-    bool mpdStopPlayerOnClose() const;
-    void saveMpdStopPlayerOnClose(bool arg);
-
     QStringList lyricsProviders() const;
     bool saveLyricsProviders(const QStringList &arg);
 

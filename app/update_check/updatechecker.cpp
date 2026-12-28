@@ -29,9 +29,7 @@ namespace {
 }
 
 UpdateChecker::UpdateChecker(QObject *parent) : QObject(parent) {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
   nam.setTransferTimeout(10000);
-#endif
 }
 
 void UpdateChecker::check() {

@@ -53,11 +53,7 @@ namespace Playback {
     clear();
     _stop_requested.store(false);
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     _future = QtConcurrent::run(&Stream::thread, this);
-#else
-    _future = QtConcurrent::run(this, &Stream::thread);
-#endif
 
     return _future.isStarted();
   }
@@ -281,11 +277,7 @@ namespace Playback {
 
     sock.setSocketOption(QAbstractSocket::KeepAliveOption, 1);
 
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
     auto conn_error = connect(&sock, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::errorOccurred), &sock, [&](QAbstractSocket::SocketError code) {
-#else
-    auto conn_error = connect(&sock, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error), &sock, [&](QAbstractSocket::SocketError code) {
-#endif
       qWarning() << "stream network error" << code << sock.errorString();
       emit error(sock.errorString());
     });

@@ -30,7 +30,6 @@ namespace DirectoryUi {
         return;
       }
       switch (new_mode) {
-      case ModusOperandi::MODUS_MPD:
       case ModusOperandi::MODUS_LOCALFS:
       default:
         setSourceModel(localfs);
@@ -45,8 +44,6 @@ namespace DirectoryUi {
       }
       library_root = path;
       switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_MPD:
-        break;
       case ModusOperandi::MODUS_LOCALFS:
       default:
         localfs->loadAsync(path);
@@ -61,8 +58,6 @@ namespace DirectoryUi {
         return mapFromSource(radio->rootIndex());
       }
       switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_MPD:
-        break;
       case ModusOperandi::MODUS_LOCALFS:
       default:
         result = mapFromSource(localfs->rootIndex());
@@ -79,8 +74,6 @@ namespace DirectoryUi {
         return radio->filePath(mapToSource(index));
       }
       switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_MPD:
-        break;
       case ModusOperandi::MODUS_LOCALFS:
       default:
         result = localfs->filePath(mapToSource(index));
@@ -96,8 +89,6 @@ namespace DirectoryUi {
         return;
       }
       switch (modus_operandi.get()) {
-      case ModusOperandi::MODUS_MPD:
-        break;
       case ModusOperandi::MODUS_LOCALFS:
       default:
         if (global_conf.libraryFilterScope() == "top_level_only") {
@@ -211,9 +202,6 @@ namespace DirectoryUi {
           return nullptr;
         }
         return new TracksMimeData(tracks, displayName(indexes.first()));
-      }
-      if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-        return nullptr;
       }
       auto *data = QSortFilterProxyModel::mimeData(indexes);
       if (data != nullptr && !library_root.isEmpty()) {

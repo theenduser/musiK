@@ -103,10 +103,8 @@ namespace Playback::Gapless {
     track_set = false;
   }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   void GaplessMediaPlayer::setOutputDevice(QByteArray deviceid) {
     MediaPlayer::setOutputDevice(deviceid);
     engine.setOutputDevice(deviceid);
   }
-#endif
 }

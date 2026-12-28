@@ -15,16 +15,10 @@
 #include <QWidget>
 #include <QWidgetAction>
 #include <QtGlobal>
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
 #include <QEnterEvent>
-#endif
 
 namespace PrivateBackgroundTasks {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   using EnterEventType = QEnterEvent;
-#else
-  using EnterEventType = QEvent;
-#endif
 
   class Row : public QFrame {
     Q_OBJECT

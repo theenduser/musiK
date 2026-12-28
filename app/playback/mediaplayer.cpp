@@ -9,14 +9,12 @@
 
 namespace Playback {
   MediaPlayer::MediaPlayer(quint32 stream_buffer_size, QByteArray outdevid, QObject *parent) : QObject(parent), stream(stream_buffer_size), output_device_id(outdevid), next_after_stop(true), next_after_stop_cue(true) {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     connect(&media_devices, &QMediaDevices::audioOutputsChanged, this, &MediaPlayer::onAudioDevicesChanged);
     devices_changed_debounce.setSingleShot(true);
     devices_changed_debounce.setInterval(200); // unplug/replug emits audioOutputsChanged in bursts; coalesce into one evaluation
     connect(&devices_changed_debounce, &QTimer::timeout, this, &MediaPlayer::evaluateAudioDevice);
     player.setAudioOutput(&audio_output);
     setOutputDevice(output_device_id);
-#endif
     connect(&player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
       if (!next_after_stop || has_progress || !current_source_url.isLocalFile()) {
         return;
@@ -46,11 +44,7 @@ namespace Playback {
         queueAdvance();
       }
     });
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     connect(&player, &QMediaPlayer::playbackStateChanged, this, [=](QMediaPlayer::PlaybackState state) {
-#else
-    connect(&player, &QMediaPlayer::stateChanged, [=](QMediaPlayer::State state) {
-#endif
       switch (state) {
         case QMediaPlayer::StoppedState:
           if (soft_advance_pending) {
@@ -83,11 +77,7 @@ namespace Playback {
           break;
       }
     });
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     connect(&player, &QMediaPlayer::errorOccurred, this, [=](QMediaPlayer::Error err) {
-#else
-    connect(&player, QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error), [=](QMediaPlayer::Error err) {
-#endif
       emit error(QString("QMediaPlayer error %1").arg(err));
     });
     connect(&stream, &Stream::fillChanged, this, &MediaPlayer::streamBufferfillChanged);
@@ -120,11 +110,7 @@ namespace Playback {
   }
 
   MediaPlayer::State MediaPlayer::state() {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     switch (player.playbackState()) {
-#else
-    switch (player.state()) {
-#endif
       case QMediaPlayer::StoppedState:
         return MediaPlayer::StoppedState;
       case QMediaPlayer::PlayingState:
@@ -137,20 +123,12 @@ namespace Playback {
 
   void MediaPlayer::releaseAudio() {
     player.stop();
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     player.setSource(QUrl());
-#else
-    player.setMedia(nullptr);
-#endif
     stream.stop();
   }
 
   int MediaPlayer::volume() {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     return audio_output.volume() * 100;
-#else
-    return player.volume();
-#endif
   }
 
   qint64 MediaPlayer::position() {
@@ -172,11 +150,9 @@ namespace Playback {
   }
 
   void MediaPlayer::unpause_workaround() {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     //if (state() == MediaPlayer::PausedState) {
       setPosition(position() -1); // in Qt6 unpausing after a long pause leads to no sound until you seek or stop/start or change output
     //}
-#endif
   }
 
   void MediaPlayer::emitStateChanged(State state) {
@@ -284,11 +260,7 @@ namespace Playback {
   }
 
   void MediaPlayer::setVolume(int vol) {
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     audio_output.setVolume(vol / 100.0);
-#else
-    player.setVolume(vol);
-#endif
   }
 
   void MediaPlayer::setTrack(const Track &track) {
@@ -336,11 +308,7 @@ namespace Playback {
 #endif
     } else {
       unpause_workaround_needed_on_playing_state_change = true;
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
       player.setSource(track.url());
-#else
-      player.setMedia(track.url());
-#endif
       current_source_url = track.url();
       if (track.isCue()) {
         offset_begin = track.begin();
@@ -414,11 +382,7 @@ namespace Playback {
 #ifdef QT6_STREAM_HACKS
     cancel_stream_wait();
 #endif
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     player.setSource(QUrl(nullptr));
-#else
-    player.setMedia(nullptr);
-#endif
     offset_begin = 0;
     offset_end = 0;
     soft_advance_pending = false;
@@ -427,7 +391,6 @@ namespace Playback {
     synthetic_playing_on_play = false;
   }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   void MediaPlayer::setOutputDevice(QByteArray deviceid) {
     output_device_id = deviceid;
     preferred_device_missing = false;
@@ -533,5 +496,4 @@ namespace Playback {
       player.play();
     });
   }
-#endif
 }

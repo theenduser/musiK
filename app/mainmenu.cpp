@@ -34,7 +34,6 @@ void MainMenu::on_open() {
   QAction about(tr("About musiK"));
   QAction quit(tr("Quit"));
   QAction feedback(tr("Got feedback?"));
-  QAction mpdupdate(tr("mpd update"));
 
   connect(&settings, &QAction::triggered, this, &MainMenu::openSettings);
   connect(&about, &QAction::triggered, [=]() {

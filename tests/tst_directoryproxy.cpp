@@ -105,9 +105,6 @@ void TestDirectoryProxy::radioIsOrthogonalToTheModus() {
   auto *radio = proxy->sourceModel();
   QVERIFY(radio != localfs);
 
-  modus->set(ModusOperandi::MODUS_MPD);
-  QCOMPARE(proxy->sourceModel(), radio);
-
   modus->set(ModusOperandi::MODUS_LOCALFS);
   QCOMPARE(proxy->sourceModel(), radio);
 
@@ -141,9 +138,6 @@ void TestDirectoryProxy::mimeData_stampsTheLibraryRoot() {
 
 void TestDirectoryProxy::mimeData_isNullWithoutIndexes() {
   QCOMPARE(proxy->mimeData({}), nullptr);
-
-  modus->set(ModusOperandi::MODUS_MPD);
-  QCOMPARE(proxy->mimeData({childNamed("rock")}), nullptr);
 }
 
 void TestDirectoryProxy::supportedDragActions_isCopy() {
@@ -193,11 +187,6 @@ void TestDirectoryProxy::fileOperations_onlyInTheLocalLibrary() {
   QVERIFY(!proxy->removeFile(dir));
   proxy->setRadioActive(false);
 
-  modus->set(ModusOperandi::MODUS_MPD);
-  QVERIFY(!proxy->fileOperationsAvailable());
-  QVERIFY(!proxy->renameFile(dir, "other"));
-  QVERIFY(!proxy->removeFile(dir));
-  modus->set(ModusOperandi::MODUS_LOCALFS);
 
   QVERIFY(QFileInfo(dir).isDir());
   QVERIFY(QDir(dir).removeRecursively());

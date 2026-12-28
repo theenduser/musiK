@@ -14,7 +14,6 @@ namespace PlaylistsUi {
 
   void ProxyFilterModel::switchTo(ModusOperandi::ActiveMode new_mode) {
     switch (new_mode) {
-    case ModusOperandi::MODUS_MPD:
     case ModusOperandi::MODUS_LOCALFS:
     default:
       setSourceModel(localfs);
@@ -25,15 +24,9 @@ namespace PlaylistsUi {
 
   int ProxyFilterModel::rowCount(const QModelIndex &parent) const {
     Q_UNUSED(parent)
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     if(!filterRegularExpression().pattern().isEmpty()) {
       return QSortFilterProxyModel::rowCount(parent);
     }
-#else
-    if(!filterRegExp().isEmpty()) {
-      return QSortFilterProxyModel::rowCount(parent);
-    }
-#endif
     if (activeModel()) {
       return activeModel()->rowCount();
     }
@@ -54,7 +47,6 @@ namespace PlaylistsUi {
 
   Model *ProxyFilterModel::activeModel() const {
     switch (modus_operandi.get()) {
-    case ModusOperandi::MODUS_MPD:
     case ModusOperandi::MODUS_LOCALFS:
     default:
       return qobject_cast<Model *>(sourceModel());

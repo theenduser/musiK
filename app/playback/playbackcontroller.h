@@ -115,7 +115,6 @@ namespace Playback {
     void on_controlsPlay();
     void on_positionChanged(quint64 pos);
     void on_stateChanged(MediaPlayer::State state);
-    void switchTo(ModusOperandi::ActiveMode new_mode);
 
   protected:
     bool eventFilter(QObject *obj, QEvent *event) override;

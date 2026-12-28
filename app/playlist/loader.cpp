@@ -143,11 +143,7 @@ namespace Playlist {
   }
 
   bool Loader::is_dir_empty() const {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 9, 0))
     return path.isEmpty();
-#else
-    return path.count() == 0;
-#endif
   }
 
   bool Loader::is_single_file() const {

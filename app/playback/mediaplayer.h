@@ -12,12 +12,10 @@
 #include <QTimer>
 
 #include <functional>
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   #include <QAudioOutput>
   #include <QMediaDevices>
   #include <QAudioDevice>
   #define QT6_STREAM_HACKS
-#endif
 
 namespace Playback {
 #ifdef ENABLE_GAPLESS
@@ -69,22 +67,17 @@ namespace Playback {
     virtual void setReplayGainResolver(ReplayGainResolver fn) { Q_UNUSED(fn) }
     virtual void refreshReplayGain() { }
 #endif
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     virtual void setOutputDevice(QByteArray deviceid);
-#endif
 
   private:
     Stream stream;
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     QAudioOutput audio_output;
-#endif
     QMediaPlayer player;
     QByteArray output_device_id;
     bool next_after_stop;
     quint64 track_generation = 0;
     bool has_progress = false;
     bool next_after_stop_cue;
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     QMediaDevices media_devices;
     bool preferred_device_missing = false; // configured device absent; running on follow-default fallback
     int device_change_epoch = 0; // cancels stale device-switch timer callbacks during event bursts
@@ -92,7 +85,6 @@ namespace Playback {
     QAudioDevice findPreferredDevice() const;
     void evaluateAudioDevice();
     void recoverPlayback();
-#endif
 #ifdef QT6_STREAM_HACKS
     bool suppress_emit_playing_state;
     void start_stream();
@@ -117,9 +109,7 @@ namespace Playback {
     void emitStateChanged(MediaPlayer::State state);
 
   private slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     void onAudioDevicesChanged();
-#endif
   };
 }
 

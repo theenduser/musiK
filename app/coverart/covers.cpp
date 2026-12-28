@@ -85,8 +85,7 @@ namespace CoverArt {
     }
 
     QString found;
-    if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-    } else if (modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
+    if (modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
       const auto own = bestImageIn(key);
       if (!own.file.isEmpty() && own.score >= 0) {
         found = own.file;

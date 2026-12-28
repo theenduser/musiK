@@ -4,9 +4,7 @@
 
 namespace Lyrics {
   Provider::Provider(QObject *parent) : QObject(parent) {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
     nam.setTransferTimeout(10000);
-#endif
   }
 
   QNetworkRequest Provider::makeRequest(const QUrl &url, bool browser_like_ua) const {

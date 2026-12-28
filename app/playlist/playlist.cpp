@@ -6,11 +6,7 @@
 #include <QDirIterator>
 #include <QtConcurrent>
 #include <QFileInfo>
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
   #include <QMutableListIterator>
-#else
-  #include <QMutableVectorIterator>
-#endif
 #include <QMutexLocker>
 
 namespace Playlist {
@@ -127,11 +123,7 @@ namespace Playlist {
 
   void Playlist::reload() {
     QMutexLocker lock(&mutex);
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     QMutableListIterator<Track> mit(tracks_list);
-#else
-    QMutableVectorIterator<Track> mit(tracks_list);
-#endif
     while (mit.hasNext()) {
       mit.next().reload();
     }
@@ -139,11 +131,7 @@ namespace Playlist {
 
   void Playlist::reloadTrack(quint64 uid) {
     QMutexLocker lock(&mutex);
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     QMutableListIterator<Track> mit(tracks_list);
-#else
-    QMutableVectorIterator<Track> mit(tracks_list);
-#endif
     while (mit.hasNext()) {
       auto &t = mit.next();
       if (t.uid() == uid) {

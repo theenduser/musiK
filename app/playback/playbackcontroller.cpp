@@ -55,7 +55,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
       applyStreamMeta();
     });
 
-    connect(&modus_operndi, &ModusOperandi::changed, this, &Controller::switchTo);
 
     connect(_controls.stop, &QToolButton::clicked, this, &Controller::stop);
     connect(_controls.pause, &QToolButton::clicked, this, &Controller::on_controlsPause);
@@ -90,7 +89,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
 
   MediaPlayer &Controller::player() {
     switch (modus_operndi.get()) {
-    case ModusOperandi::MODUS_MPD:
     case ModusOperandi::MODUS_LOCALFS:
     default:
       return _player;
@@ -270,18 +268,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     }
   }
 
-  void Controller::switchTo(ModusOperandi::ActiveMode new_mode) {
-    switch (new_mode) {
-    case ModusOperandi::MODUS_MPD:
-      _player.stop();
-      _player.clearTrack();
-      break;
-    case ModusOperandi::MODUS_LOCALFS:
-    default:
-      break;
-    }
-
-  }
 
   bool Controller::eventFilter(QObject *obj, QEvent *event) {
     if (event->type() == QEvent::MouseMove || event->type() == QEvent::MouseButtonPress) {

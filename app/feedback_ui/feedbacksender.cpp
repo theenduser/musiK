@@ -12,9 +12,7 @@ namespace {
 }
 
 FeedbackSender::FeedbackSender(QObject *parent) : QObject(parent) {
-#if (QT_VERSION >= QT_VERSION_CHECK(5, 15, 0))
   nam.setTransferTimeout(30000);
-#endif
 }
 
 void FeedbackSender::submit(const QString &text, const QString &author, const QString &sysinfo) {

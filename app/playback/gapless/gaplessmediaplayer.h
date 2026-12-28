@@ -35,9 +35,7 @@ namespace Playback::Gapless {
     void setTrack(const Track &track) override;
     void clearTrack() override;
     void prepareNextTrack(const Track &track) override;
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
     void setOutputDevice(QByteArray deviceid) override;
-#endif
 
   private:
     Engine engine;
