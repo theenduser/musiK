@@ -41,6 +41,7 @@ namespace GuiTest {
 
       Config::Global global;
       Config::Local local;
+      global.saveDisableAutoUpdateCheck(true);
       local.saveDisableQhotkey(true);
       if (!library_paths.isEmpty()) {
         local.saveLibraryPaths(library_paths);

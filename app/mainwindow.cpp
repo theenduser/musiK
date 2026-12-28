@@ -42,6 +42,9 @@ namespace {
 
 }
 
+#if defined(ENABLE_UPDATE_CHECK)
+  #include "update_check/updatechecker.h"
+#endif
 
 #if defined(ENABLE_CRASH_HANDLER)
   #include "crash_handler.h"
@@ -168,6 +171,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     activateWindow();
   });
 
+#if defined(ENABLE_UPDATE_CHECK)
+  setupUpdateChecker();
+#endif
 #if defined(ENABLE_CRASH_HANDLER)
   setupCrashReporter();
 #endif
@@ -771,6 +777,16 @@ void MainWindow::setupStatusBar() {
     }
   });
 
+#if defined(ENABLE_UPDATE_CHECK)
+  ui->statusbar->addWidget(new QWidget(this), 1);
+  status_label_update = new QLabel(this);
+  status_label_update->setTextFormat(Qt::RichText);
+  status_label_update->setTextInteractionFlags(Qt::TextBrowserInteraction);
+  status_label_update->setOpenExternalLinks(true);
+  status_label_update->hide();
+  ui->statusbar->addWidget(status_label_update, 0);
+  ui->statusbar->addWidget(new QWidget(this), 1);
+#endif
 
 #ifdef ENABLE_GAPLESS
   status_label_replaygain = new QLabel(this);
@@ -779,6 +795,19 @@ void MainWindow::setupStatusBar() {
 #endif
 }
 
+#if defined(ENABLE_UPDATE_CHECK)
+void MainWindow::setupUpdateChecker() {
+  if (global_conf.disableAutoUpdateCheck()) {
+    return;
+  }
+  update_checker = new UpdateChecker(this);
+  connect(update_checker, &UpdateChecker::updateAvailable, this, [this](const QString &version, const QString &url) {
+    status_label_update->setText(tr("Update available:") + QString(" <a href=\"%1\">v%2</a>").arg(url, version));
+    status_label_update->show();
+  });
+  QTimer::singleShot(0, this, [this]() { update_checker->check(); });
+}
+#endif
 
 #if defined(ENABLE_CRASH_HANDLER)
 void MainWindow::setupCrashReporter() {

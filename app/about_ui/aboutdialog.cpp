@@ -8,6 +8,9 @@
 #include <QEvent>
 #include <QMouseEvent>
 
+#if defined(ENABLE_UPDATE_CHECK)
+  #include "update_check/updatechecker.h"
+#endif
 
 #include <QApplication>
 #include <QFile>
@@ -29,7 +32,21 @@ AboutDialog::AboutDialog(Config::Global &global_c, Config::Local &local_c, QWidg
   ui->linksLabel->setOpenExternalLinks(true);
   ui->linksLabel->setText(QString("<a href=\"https://github.com/theenduser/musiK\">%1</a>").arg(tr("GitHub")));
 
+#if defined(ENABLE_UPDATE_CHECK)
+  if (!global_c.disableAutoUpdateCheck()) {
+    ui->updateLabel->setTextFormat(Qt::RichText);
+    ui->updateLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    ui->updateLabel->setOpenExternalLinks(true);
+    auto *checker = new UpdateChecker(this);
+    connect(checker, &UpdateChecker::updateAvailable, this, [this](const QString &version, const QString &url) {
+      ui->updateLabel->setText(tr("Update available:") + QString(" <a href=\"%1\">v%2</a>").arg(url, version));
+      ui->updateLabel->show();
+    });
+    checker->check();
+  }
+#else
   Q_UNUSED(global_c)
+#endif
 
   ui->copyrightLabel->setTextFormat(Qt::RichText);
   ui->copyrightLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);

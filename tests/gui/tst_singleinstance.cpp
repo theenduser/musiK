@@ -53,6 +53,7 @@ void TestSingleInstance::seed(bool single_instance) {
   Config::Global global;
   Config::Local local;
   global.saveSingleInstance(single_instance);
+  global.saveDisableAutoUpdateCheck(true);
   local.saveDisableQhotkey(true);
   QVERIFY(global.sync() && local.sync());
 }

@@ -19,6 +19,8 @@ else()
   message(STATUS "DBus support OFF")
 endif()
 
+option(ENABLE_UPDATE_CHECK "Enable builtin update checker (checks GitHub for new releases)" ON)
+
 option(BUILD_TESTING "Build unit tests" OFF)
 
 set(MUSIK_LIB musik_lib)
@@ -180,6 +182,10 @@ if (ENABLE_GAPLESS)
     app/waveform/analyzer.cpp)
 endif()
 
+if (ENABLE_UPDATE_CHECK)
+  list(APPEND PROJECT_SOURCES app/update_check/updatechecker.cpp)
+endif()
+
 if (ENABLE_DBUS)
   list(APPEND PROJECT_SOURCES app/dbus/mpris.cpp)
   qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
@@ -231,6 +237,9 @@ if (ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_ENABLE)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MUSIK_ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_SERVICE_SUFFIX="${MPRIS_SERVICE_SUFFIX}")
+endif()
+if (ENABLE_UPDATE_CHECK)
+  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_UPDATE_CHECK)
 endif()
 
 if(PACKAGE_VERSION)

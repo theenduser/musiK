@@ -19,4 +19,4 @@ musiK is a fork of mpz 2.1.10, developed independently since.
 ### Removed
 
 - MPD, macOS, Windows and Qt 5 support
-- Volume and output-device controls, "Playback follows cursor", the update checker
+- Volume and output-device controls, "Playback follows cursor"
