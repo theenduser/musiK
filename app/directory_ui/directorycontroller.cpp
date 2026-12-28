@@ -73,6 +73,21 @@ namespace DirectoryUi {
       }
     });
 
+    tabs->setContextMenuPolicy(Qt::CustomContextMenu);
+    connect(tabs, &QTabBar::customContextMenuRequested, this, [=](const QPoint &pos) {
+      const int tab = tabs->tabAt(pos);
+      if (tab < 0) {
+        return;
+      }
+      QMenu menu;
+      if (tab == tabs->count() - 1) {
+        menu.addAction(Icons::get(Icons::Icon::Edit), tr("Edit stations..."), this, &Controller::editStations);
+      } else {
+        menu.addAction(Icons::get(Icons::Icon::Edit), tr("Music folders..."), this, &Controller::openSettings);
+      }
+      menu.exec(tabs->mapToGlobal(pos));
+    });
+
     connect(search, &QLineEdit::textChanged, this, &DirectoryUi::Controller::on_search);
 
     search->setClearButtonEnabled(true);

@@ -117,6 +117,13 @@ namespace DirectoryUi {
   void DirectoryContextMenu::show(const QPoint &pos) {
     auto index = view->indexAt(pos);
     if (!index.isValid()) {
+      if (model->isRadioActive()) {
+        QMenu menu;
+        QAction edit_stations(Icons::get(Icons::Icon::Edit), tr("Edit stations..."));
+        connect(&edit_stations, &QAction::triggered, this, [&]() { emit editStations(); });
+        menu.addAction(&edit_stations);
+        menu.exec(view->viewport()->mapToGlobal(pos));
+      }
       return;
     }
     if (model->isRadioActive()) {

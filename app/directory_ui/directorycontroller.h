@@ -30,6 +30,7 @@ namespace DirectoryUi {
     void refreshTabs();
 
   signals:
+    void openSettings();
     void createNewPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);
     void appendToCurrentPlaylist(const QList<QDir> &filepaths);
     // Radio bypasses the QDir payload: QDir mangles a stream URL (it drops the trailing slash) and Playlist::Loader only scans the filesystem.

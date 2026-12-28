@@ -85,6 +85,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   library_tabs->setElideMode(Qt::ElideRight);
   ui->verticalLayout->insertWidget(0, library_tabs);
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
+  connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
   playlists = new PlaylistsUi::Controller(ui->listView, ui->listViewSearch, local_conf, tasks, this);
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
