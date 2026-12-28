@@ -1,6 +1,6 @@
 # musiK
 
-A folder-based music player for big local collections, built with C++ and Qt6.
+A folder-based music player for big local collections, built with C++ and Qt6 for Linux.
 
 musiK started from [mpz](https://github.com/olegantonyan/mpz) by Oleg Antonyan (version 2.1.10) and has been developed independently since. Many thanks to the original author for the solid base.
 
@@ -13,6 +13,8 @@ The interface has been reworked to look native on KDE and to stay out of your wa
 - Filters that only show up when you need them (Ctrl+F).
 - musiK remembers the track and position you left off at.
 
+The code is Linux and Qt 6 only: MPD, macOS, Windows and Qt 5 support have been removed.
+
 ## Build (Debian / Ubuntu)
 
     sudo apt install build-essential cmake git qt6-base-dev qt6-multimedia-dev libqt6svg6-dev
@@ -22,7 +24,10 @@ The interface has been reworked to look native on KDE and to stay out of your wa
     cmake --build build --parallel 2
     ./build/musik
 
-Developed and tested on Linux only.
+To make a .deb package, run this after building:
+
+    cd build && cpack
+    sudo apt install ./musik_*.deb
 
 ## License
 
