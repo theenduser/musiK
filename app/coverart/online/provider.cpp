@@ -22,7 +22,7 @@ namespace CoverArt {
       QNetworkRequest req(url);
       if (ua == Ua::Contact) {
         req.setHeader(QNetworkRequest::UserAgentHeader,
-                      QString("musik/%1 ( https://github.com/olegantonyan/mpz )").arg(qApp->applicationVersion()));
+                      QString("musik/%1 ( https://github.com/theenduser/musiK )").arg(qApp->applicationVersion()));
       } else {
         req.setHeader(QNetworkRequest::UserAgentHeader,
                       QString("musik/%1").arg(qApp->applicationVersion()));

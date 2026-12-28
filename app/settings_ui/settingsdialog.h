@@ -47,7 +47,6 @@ private:
   QCheckBox *check_tray_icon = nullptr;
   QCheckBox *check_waveform = nullptr;
   QCheckBox *check_minimize_to_tray = nullptr;
-  QCheckBox *check_auto_update = nullptr;
   QCheckBox *check_row_height = nullptr;
   QCheckBox *check_show_headers = nullptr;
   QSpinBox *spin_row_height = nullptr;

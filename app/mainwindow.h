@@ -55,9 +55,6 @@
   #include "replaygain_ui/statusmenu.h"
 #endif
 
-#if defined(ENABLE_UPDATE_CHECK)
-  #include "update_check/updatechecker.h"
-#endif
 
 #if defined(ENABLE_CRASH_HANDLER)
   #include "feedback_ui/feedbacksender.h"
@@ -93,10 +90,6 @@ private:
   MainMenu *main_menu = nullptr;
   StatusBarLabel *status_label = nullptr;
   QLabel *status_separator = nullptr;
-#if defined(ENABLE_UPDATE_CHECK)
-  QLabel *status_label_update = nullptr;
-  UpdateChecker *update_checker = nullptr;
-#endif
 #if defined(ENABLE_CRASH_HANDLER)
   FeedbackSender *crash_sender = nullptr;
 #endif
@@ -156,9 +149,6 @@ private:
   void setupTrayIcon();
   void setupPlaybackDispatch();
   void setupStatusBar();
-#if defined(ENABLE_UPDATE_CHECK)
-  void setupUpdateChecker();
-#endif
 #if defined(ENABLE_CRASH_HANDLER)
   void setupCrashReporter();
 #endif

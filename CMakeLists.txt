@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(musik VERSION 2.1.10 LANGUAGES CXX C)
+project(musik VERSION 1.0.0 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
@@ -18,9 +18,6 @@ if (ENABLE_DBUS)
 else()
   message(STATUS "DBus support OFF")
 endif()
-
-set(DEFAULT_ENABLE_UPDATE_CHECK OFF)
-option(ENABLE_UPDATE_CHECK "Enable builtin update checker (checks GitHub for new releases)" ${DEFAULT_ENABLE_UPDATE_CHECK})
 
 option(BUILD_TESTING "Build unit tests" OFF)
 
@@ -183,10 +180,6 @@ if (ENABLE_GAPLESS)
     app/waveform/analyzer.cpp)
 endif()
 
-if (ENABLE_UPDATE_CHECK)
-  list(APPEND PROJECT_SOURCES app/update_check/updatechecker.cpp)
-endif()
-
 if (ENABLE_DBUS)
   list(APPEND PROJECT_SOURCES app/dbus/mpris.cpp)
   qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
@@ -238,9 +231,6 @@ if (ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_ENABLE)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MUSIK_ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_SERVICE_SUFFIX="${MPRIS_SERVICE_SUFFIX}")
-endif()
-if (ENABLE_UPDATE_CHECK)
-  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_UPDATE_CHECK)
 endif()
 
 if(PACKAGE_VERSION)

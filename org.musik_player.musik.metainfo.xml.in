@@ -4,7 +4,7 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
 
-  <name>musik Music Player</name>
+  <name>musiK Music Player</name>
   <summary>Play local music by folder</summary>
   <summary xml:lang="ru">Локальная музыка по папкам</summary>
   <summary xml:lang="ja">大規模なローカルコレクション向けの音楽プレーヤー</summary>
@@ -32,11 +32,10 @@
     <p>
       Also supported: gapless playback, a 10-band and parametric equalizer with
       AutoEq presets, ReplayGain volume normalization, internet radio, CUE
-      sheets, a tag editor, cover art and lyrics, MPRIS media control, and an
-      experimental MPD client mode.
+      sheets, a tag editor, cover art and lyrics, and MPRIS media control.
     </p>
-    <p xml:lang="ru">Также поддерживаются: воспроизведение без пауз, 10-полосный и параметрический эквалайзер с пресетами AutoEq, нормализация громкости ReplayGain, интернет-радио, CUE-листы, редактор тегов, обложки альбомов и тексты песен, управление через MPRIS и экспериментальный режим клиента MPD.</p>
-    <p xml:lang="sr">Такође су подржани: репродукција без прекида, 10-појасни и параметарски еквилајзер са AutoEq пресетима, ReplayGain нормализација гласноће, интернет радио, CUE листови, уређивач ознака, омоти албума и текстови песама, MPRIS контрола медија и експериментални режим MPD клијента.</p>
+    <p xml:lang="ru">Также поддерживаются: воспроизведение без пауз, 10-полосный и параметрический эквалайзер с пресетами AutoEq, нормализация громкости ReplayGain, интернет-радио, CUE-листы, редактор тегов, обложки альбомов и тексты песен и управление через MPRIS.</p>
+    <p xml:lang="sr">Такође су подржани: репродукција без прекида, 10-појасни и параметарски еквилајзер са AutoEq пресетима, ReplayGain нормализација гласноће, интернет радио, CUE листови, уређивач ознака, омоти албума и текстови песама и MPRIS контрола медија.</p>
   </description>
 
   <keywords>
@@ -54,7 +53,6 @@
     <keyword>flac</keyword>
     <keyword>cue</keyword>
     <keyword>radio</keyword>
-    <keyword>mpd</keyword>
     <keyword>foobar2000</keyword>
     <keyword xml:lang="ru">музыка</keyword>
     <keyword xml:lang="ru">аудио</keyword>
@@ -89,35 +87,12 @@
   </keywords>
 
   <developer id="org.musik_player">
-    <name>Oleg Antonyan</name>
+    <name>theenduser</name>
   </developer>
 
-  <url type="homepage">https://mpz-player.org/</url>
-  <url type="bugtracker">https://github.com/olegantonyan/mpz/issues</url>
-  <url type="vcs-browser">https://github.com/olegantonyan/mpz</url>
-
-  <screenshots>
-    <screenshot type="default">
-      <image>https://mpz-player.org/images/breeze-dark.png</image>
-      <caption>Three-column library, playlists and tracks (dark theme)</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://mpz-player.org/images/breeze-light.png</image>
-      <caption>Three-column library, playlists and tracks (light theme)</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://mpz-player.org/images/eq.png</image>
-      <caption>Parametric equalizer with AutoEq presets</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://mpz-player.org/images/radio.png</image>
-      <caption>Built-in internet radio library</caption>
-    </screenshot>
-    <screenshot>
-      <image>https://mpz-player.org/images/playback-log.png</image>
-      <caption>Playback log</caption>
-    </screenshot>
-  </screenshots>
+  <url type="homepage">https://github.com/theenduser/musiK</url>
+  <url type="bugtracker">https://github.com/theenduser/musiK/issues</url>
+  <url type="vcs-browser">https://github.com/theenduser/musiK</url>
 
   <content_rating type="oars-1.1"/>
 

@@ -90,10 +90,6 @@ musik_add_test(tst_radiocatalogresource)
 target_compile_definitions(tst_radiocatalogresource PRIVATE
   RADIO_STATIONS_JSON="${CMAKE_SOURCE_DIR}/app/resources/radio/radio.json")
 
-if(ENABLE_UPDATE_CHECK)
-  musik_add_test(tst_updatechecker)
-endif()
-
 musik_add_test(tst_dynamicrange)
 musik_add_test(tst_drlogformat)
 musik_add_test(tst_drscanner)

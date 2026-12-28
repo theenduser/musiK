@@ -257,12 +257,6 @@ QWidget *SettingsDialog::buildGeneralTab() {
   check_minimize_to_tray->setChecked(global_conf.minimizeToTray());
   iv->addWidget(check_minimize_to_tray);
 
-#if defined(ENABLE_UPDATE_CHECK)
-  check_auto_update = new QCheckBox(tr("Check for updates on startup"));
-  check_auto_update->setChecked(!global_conf.disableAutoUpdateCheck());
-  iv->addWidget(check_auto_update);
-#endif
-
 #ifdef ENABLE_GAPLESS
   check_waveform = new QCheckBox(tr("Show waveform in the seekbar"));
   check_waveform->setChecked(!global_conf.waveformDisabled());
@@ -830,9 +824,6 @@ void SettingsDialog::apply() {
   global_conf.saveTrayIconEnabled(check_tray_icon->isChecked());
   if (check_minimize_to_tray) {
     global_conf.saveMinimizeToTray(check_minimize_to_tray->isChecked());
-  }
-  if (check_auto_update) {
-    global_conf.saveDisableAutoUpdateCheck(!check_auto_update->isChecked());
   }
 #ifdef ENABLE_GAPLESS
   if (global_conf.waveformDisabled() == check_waveform->isChecked()) {

@@ -8,9 +8,6 @@
 #include <QEvent>
 #include <QMouseEvent>
 
-#if defined(ENABLE_UPDATE_CHECK)
-  #include "update_check/updatechecker.h"
-#endif
 
 #include <QApplication>
 #include <QFile>
@@ -30,31 +27,15 @@ AboutDialog::AboutDialog(Config::Global &global_c, Config::Local &local_c, QWidg
   ui->linksLabel->setTextFormat(Qt::RichText);
   ui->linksLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
   ui->linksLabel->setOpenExternalLinks(true);
-  ui->linksLabel->setText(QString("<a href=\"https://mpz-player.org\">%1</a> &middot; "
-                                  "<a href=\"https://github.com/olegantonyan/mpz\">%2</a>")
-                          .arg(tr("Website"), tr("GitHub")));
+  ui->linksLabel->setText(QString("<a href=\"https://github.com/theenduser/musiK\">%1</a>").arg(tr("GitHub")));
 
-#if defined(ENABLE_UPDATE_CHECK)
-  if (!global_c.disableAutoUpdateCheck()) {
-    ui->updateLabel->setTextFormat(Qt::RichText);
-    ui->updateLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    ui->updateLabel->setOpenExternalLinks(true);
-    auto *checker = new UpdateChecker(this);
-    connect(checker, &UpdateChecker::updateAvailable, this, [this](const QString &version, const QString &url) {
-      ui->updateLabel->setText(tr("Update available:") + QString(" <a href=\"%1\">v%2</a>").arg(url, version));
-      ui->updateLabel->show();
-    });
-    checker->check();
-  }
-#else
   Q_UNUSED(global_c)
-#endif
 
   ui->copyrightLabel->setTextFormat(Qt::RichText);
   ui->copyrightLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
   ui->copyrightLabel->setOpenExternalLinks(true);
   ui->copyrightLabel->setText(QString("&copy; "
-                                      "<a href=\"https://github.com/olegantonyan/mpz/blob/master/license.txt\">GPLv3</a>"));
+                                      "<a href=\"https://github.com/theenduser/musiK/blob/main/license.txt\">GPLv3</a>"));
 
   ui->opensourceLabel->setTextFormat(Qt::RichText);
   ui->opensourceLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
@@ -109,7 +90,7 @@ void AboutDialog::show_changelog() {
   }
   QTextStream in(&file);
   QString markdown = in.readAll();
-  markdown += "\n\n[Full changelog](https://github.com/olegantonyan/mpz/blob/master/CHANGELOG.md)\n";
+  markdown += "\n\n[Full changelog](https://github.com/theenduser/musiK/blob/main/CHANGELOG.md)\n";
 
   QDialog dialog;
   dialog.setWindowTitle(tr("Changelog"));

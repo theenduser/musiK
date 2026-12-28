@@ -291,7 +291,7 @@ void TestCovers::provider_userAgentCarriesTheContactForm() {
   QVERIFY(plain.startsWith("musik/"));
   QVERIFY(!plain.contains("github.com"));
   QVERIFY(contact.startsWith("musik/"));
-  QVERIFY(contact.contains("github.com/olegantonyan/mpz"));
+  QVERIFY(contact.contains("github.com/theenduser/musiK"));
 }
 
 QTEST_MAIN(TestCovers)
