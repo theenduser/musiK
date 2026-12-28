@@ -4,19 +4,13 @@ project(musik VERSION 2.1.10 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
-# Sources carry UTF-8 literals; MSVC otherwise reads them as the active codepage.
-add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/utf-8>)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
 set(QT_COMPONENTS Core Gui Widgets Multimedia Concurrent Network Svg)
 
-if(UNIX AND NOT APPLE)
-  set(DEFAULT_ENABLE_DBUS ON)
-else()
-  set(DEFAULT_ENABLE_DBUS OFF)
-endif()
+set(DEFAULT_ENABLE_DBUS ON)
 option(ENABLE_DBUS "Enable DBus on Linux for MPRIS support" ${DEFAULT_ENABLE_DBUS})
 if (ENABLE_DBUS)
   list(APPEND QT_COMPONENTS DBus)
@@ -25,11 +19,7 @@ else()
   message(STATUS "DBus support OFF")
 endif()
 
-if(WIN32 OR APPLE)
-  set(DEFAULT_ENABLE_UPDATE_CHECK ON)
-else()
-  set(DEFAULT_ENABLE_UPDATE_CHECK OFF)
-endif()
+set(DEFAULT_ENABLE_UPDATE_CHECK OFF)
 option(ENABLE_UPDATE_CHECK "Enable builtin update checker (checks GitHub for new releases)" ${DEFAULT_ENABLE_UPDATE_CHECK})
 
 option(BUILD_TESTING "Build unit tests" OFF)
@@ -145,8 +135,6 @@ set(PROJECT_SOURCES
   app/shortcuts_ui/shortcutseditor.cpp
   app/sleeplock.cpp
   app/settings_ui/settingsdialog.cpp
-  app/sort_ui/sortingpresetsdialog.cpp
-  app/sort_ui/sortmenu.cpp
   app/statusbarlabel.cpp
   app/sysinfo.cpp
   app/sandboxnotice.cpp
@@ -166,29 +154,9 @@ set(PROJECT_SOURCES
   app/playlist_ui/trackinfodialog.ui
   app/playlist_ui/tageditordialog.ui
   app/shortcuts_ui/shortcutseditor.ui
-  app/sort_ui/sortingpresets.ui
   app/resources.qrc
   app/slidingbanner.cpp
 )
-
-option(ENABLE_MPD_SUPPORT "Enable MPD support via libmpdclient" OFF)
-if (ENABLE_MPD_SUPPORT)
-  list(APPEND PROJECT_SOURCES app/directory_ui/directorymodel/mpd.cpp)
-  list(APPEND PROJECT_SOURCES app/directory_ui/directorymodel/mpd/treeitem.cpp)
-  list(APPEND PROJECT_SOURCES app/playlists_ui/mpd/playlistsmodel.cpp)
-  list(APPEND PROJECT_SOURCES app/playlist_ui/mpd/playlistmodel.cpp)
-  list(APPEND PROJECT_SOURCES app/playlist/mpdloader.cpp)
-  list(APPEND PROJECT_SOURCES app/playback/mpd/mediaplayer.cpp)
-  list(APPEND PROJECT_SOURCES app/playback/mpd/playbackorder.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/connection.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/client.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/entity.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/status.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/song.cpp)
-  list(APPEND PROJECT_SOURCES app/mpd_client/output.cpp)
-  list(APPEND PROJECT_SOURCES app/coverart/mpd.cpp)
-  list(APPEND PROJECT_SOURCES app/directory_ui/addmpddialog.cpp)
-endif()
 
 option(ENABLE_GAPLESS "Enable gapless playback engine for local files (Qt6 only)" ON)
 if (ENABLE_GAPLESS AND QT_VERSION_MAJOR LESS 6)
@@ -240,42 +208,6 @@ if (ENABLE_DBUS)
   endif()
 endif()
 
-if (WIN32)
-  if(MINGW AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
-    # Force MinGW's windres; CMake 3.28+ may otherwise pick up llvm-rc / rc.exe,
-    # whose flags differ from the ones below. CMAKE_RC_COMPILER_INIT must be
-    # set BEFORE enable_language("RC") to influence the compiler search.
-    # MSVC (used for the ARM64 build) uses rc.exe with CMake's default handling.
-    set(CMAKE_RC_COMPILER_INIT windres)
-    set(CMAKE_RC_FLAGS "--input-format=rc --output-format=coff")
-    set(CMAKE_RC_COMPILE_OBJECT "<CMAKE_RC_COMPILER> --input-format=rc --output-format=coff -i <SOURCE> -o <OBJECT>")
-  endif()
-  enable_language("RC")
-  string(TIMESTAMP MUSIK_BUILD_YEAR "%Y")
-  configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.rc.in
-    ${CMAKE_CURRENT_BINARY_DIR}/musik.rc
-    @ONLY)
-  list(APPEND MUSIK_EXE_SOURCES ${CMAKE_CURRENT_BINARY_DIR}/musik.rc)
-  list(APPEND PROJECT_SOURCES app/windows/windowstaskbar.cpp)
-endif()
-
-if (APPLE)
-  list(APPEND PROJECT_SOURCES app/macos/macmediacontrols.mm app/macos/macdockmenu.cpp app/macos/macdockicon.cpp app/macos/macmenubar.cpp)
-  set_source_files_properties(app/macos/macmediacontrols.mm PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
-endif()
-
-# NOT MINGW: SMTC is C++/WinRT, which the MinGW Qt5 build can't compile.
-if (WIN32 AND NOT MINGW)
-  list(APPEND PROJECT_SOURCES app/windows/windowsmediacontrols.cpp)
-  # C++/WinRT under C++17 pulls <experimental/coroutine>, which the newest MSVC STL
-  # rejects (STL1011). Build this TU as C++20; the _SILENCE define is a fallback if
-  # that flag is ever overridden back to C++17.
-  set_source_files_properties(app/windows/windowsmediacontrols.cpp PROPERTIES
-    COMPILE_OPTIONS "/std:c++20"
-    COMPILE_DEFINITIONS "_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS")
-endif()
-
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
   message(STATUS "using Qt6")
   list(APPEND PROJECT_SOURCES
@@ -320,20 +252,6 @@ foreach(_qt_comp IN LISTS QT_COMPONENTS)
   target_link_libraries(${MUSIK_LIB} PUBLIC Qt${QT_VERSION_MAJOR}::${_qt_comp})
 endforeach()
 
-if (WIN32)
-  target_link_libraries(${MUSIK_LIB} PUBLIC shell32 ole32)
-endif()
-
-if (WIN32 AND NOT MINGW)
-  target_compile_definitions(${MUSIK_LIB} PUBLIC SMTC_ENABLE)
-  target_link_libraries(${MUSIK_LIB} PUBLIC runtimeobject) # C++/WinRT activation factory
-endif()
-
-if (APPLE)
-  target_link_libraries(${MUSIK_LIB} PUBLIC
-    "-framework IOKit" "-framework MediaPlayer" "-framework AppKit" "-framework Foundation")
-endif()
-
 target_include_directories(${MUSIK_LIB} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/app)
 target_include_directories(${MUSIK_LIB} PUBLIC "${CMAKE_CURRENT_BINARY_DIR}")
 
@@ -345,32 +263,8 @@ if (ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MUSIK_ENABLE_DBUS)
   target_compile_definitions(${MUSIK_LIB} PUBLIC MPRIS_SERVICE_SUFFIX="${MPRIS_SERVICE_SUFFIX}")
 endif()
-if (ENABLE_MPD_SUPPORT)
-  target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_MPD_SUPPORT)
-endif()
 if (ENABLE_UPDATE_CHECK)
   target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_UPDATE_CHECK)
-endif()
-
-set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER org.musik-player.musik)
-set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
-  ${BUNDLE_ID_OPTION}
-  MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
-  MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
-  MACOSX_BUNDLE TRUE
-  WIN32_EXECUTABLE TRUE
-)
-
-if(APPLE)
-  set(_icns_file ${CMAKE_CURRENT_SOURCE_DIR}/app/resources/icons/musik.icns)
-  target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${_icns_file})
-  set_source_files_properties(${_icns_file} PROPERTIES MACOSX_PACKAGE_LOCATION "Resources")
-  set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
-    MACOSX_BUNDLE_ICON_FILE musik.icns
-    MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/app/Info.plist.in
-    MACOSX_BUNDLE_BUNDLE_NAME "musik"
-    MACOSX_BUNDLE_EXECUTABLE_NAME "musik"
-  )
 endif()
 
 if(PACKAGE_VERSION)
@@ -491,18 +385,6 @@ else()
   # It is a C library, and the automoc unit musik's global AUTOMOC adds to it only drags
   # C++ flags into a target that has no Qt in it.
   set_target_properties(ebur128 PROPERTIES AUTOMOC OFF AUTOUIC OFF)
-
-  # Without SSE2 (arm64) ebur128.c takes a branch that opens with #warning, which MSVC
-  # rejects outright (C1021). Compile a copy without that line, leaving the vendored
-  # source untouched.
-  if (MSVC)
-    set(EBUR128_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/${EBUR128_DIR}/ebur128)
-    file(READ ${EBUR128_SOURCE_DIR}/ebur128.c EBUR128_SOURCE)
-    string(REGEX REPLACE "#warning[^\n]*" "" EBUR128_SOURCE "${EBUR128_SOURCE}")
-    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/ebur128_msvc.c "${EBUR128_SOURCE}")
-    set_property(TARGET ebur128 PROPERTY SOURCES ${CMAKE_CURRENT_BINARY_DIR}/ebur128_msvc.c)
-    target_include_directories(ebur128 PRIVATE ${EBUR128_SOURCE_DIR})
-  endif()
 endif()
 if (ENABLE_GAPLESS)
   target_link_libraries(${MUSIK_LIB} PUBLIC ebur128)
@@ -510,12 +392,7 @@ endif()
 # ENDOF LIBEBUR128
 
 # QHOTKEY
-# macOS (MPRemoteCommandCenter) and the SMTC build own the media keys; QHotkey would be dead weight.
-if(APPLE OR (WIN32 AND NOT MINGW))
-  set(DEFAULT_ENABLE_QHOTKEY OFF)
-else()
-  set(DEFAULT_ENABLE_QHOTKEY ON)
-endif()
+set(DEFAULT_ENABLE_QHOTKEY ON)
 option(ENABLE_QHOTKEY "Enable global media-key hotkeys via QHotkey" ${DEFAULT_ENABLE_QHOTKEY})
 if (ENABLE_QHOTKEY)
   message(STATUS "global hotkeys ON")
@@ -539,20 +416,6 @@ else()
 endif()
 # ENDOF QHOTKEY
 
-# LIBMPDCLIENT
-if (ENABLE_MPD_SUPPORT)
-  option(USE_SYSTEM_LIBMPDCLIENT "Use libmpdclient provided by the OS" OFF)
-  if (USE_SYSTEM_LIBMPDCLIENT)
-    message(STATUS "using system-wide libmpdclient")
-    find_library(MPDCLIENT_LIB mpdclient REQUIRED)
-    target_link_libraries(${MUSIK_LIB} PUBLIC ${MPDCLIENT_LIB})
-  else()
-    include(3rdparty/libmpdclient.cmake)
-    target_link_libraries(${MUSIK_LIB} PUBLIC mpdclient)
-  endif()
-endif()
-# ENDOF LIBMPDCLIENT
-
 # SQLITE3
 option(USE_SYSTEM_SQLITE3 "Use sqlite3 provided by the OS" OFF)
 if (USE_SYSTEM_SQLITE3)
@@ -575,18 +438,9 @@ endif()
 # ENDOF SQLITE3
 
 # CPPTRACE
-# Crash handler with cpptrace. On Linux + macOS libdl + dladdr gives demangled
-# function names from stripped release binaries with no DWARF shipped: on Linux
-# -rdynamic exports symbols into .dynsym; on macOS dladdr reads the retained
-# Mach-O symbol table. On MSVC/Windows PE has no .dynsym equivalent, so symbols
-# come from musik.pdb shipped next to musik.exe, read at runtime via dbghelp.
-# The legacy Qt5 x86 MinGW build is excluded.
-# cpptrace itself only builds on these three platforms; anywhere else it #errors out.
-if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin" OR (WIN32 AND NOT MINGW))
-  set(DEFAULT_ENABLE_CRASH_HANDLER ON)
-else()
-  set(DEFAULT_ENABLE_CRASH_HANDLER OFF)
-endif()
+# Crash handler with cpptrace: libdl + dladdr gives demangled function names from stripped
+# release binaries; -rdynamic exports the symbols into .dynsym.
+set(DEFAULT_ENABLE_CRASH_HANDLER ON)
 option(ENABLE_CRASH_HANDLER "Enable builtin crash handler (backtrace on fatal signals)" ${DEFAULT_ENABLE_CRASH_HANDLER})
 if(ENABLE_CRASH_HANDLER)
   message(STATUS "crash handler ON")
@@ -598,33 +452,16 @@ if(ENABLE_CRASH_HANDLER)
     set(CPPTRACE_DIR 3rdparty/cpptrace-1.0.4)
     message(STATUS "using vendored cpptrace from ${CPPTRACE_DIR}")
     set(CPPTRACE_BUILD_TESTING OFF CACHE BOOL "" FORCE)
-    if(UNIX)
-      set(CPPTRACE_GET_SYMBOLS_WITH_LIBDL ON CACHE BOOL "" FORCE)
-      set(CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF OFF CACHE BOOL "" FORCE)
-      set(CPPTRACE_UNWIND_WITH_UNWIND ON CACHE BOOL "" FORCE)
-      set(CPPTRACE_DEMANGLE_WITH_CXXABI ON CACHE BOOL "" FORCE)
-    else()
-      set(CPPTRACE_GET_SYMBOLS_WITH_DBGHELP ON CACHE BOOL "" FORCE)
-      set(CPPTRACE_UNWIND_WITH_DBGHELP ON CACHE BOOL "" FORCE)
-      set(CPPTRACE_DEMANGLE_WITH_WINAPI ON CACHE BOOL "" FORCE)
-    endif()
+    set(CPPTRACE_GET_SYMBOLS_WITH_LIBDL ON CACHE BOOL "" FORCE)
+    set(CPPTRACE_GET_SYMBOLS_WITH_LIBDWARF OFF CACHE BOOL "" FORCE)
+    set(CPPTRACE_UNWIND_WITH_UNWIND ON CACHE BOOL "" FORCE)
+    set(CPPTRACE_DEMANGLE_WITH_CXXABI ON CACHE BOOL "" FORCE)
     add_subdirectory(${CPPTRACE_DIR} EXCLUDE_FROM_ALL)
   endif()
   target_sources(${MUSIK_LIB} PRIVATE app/crash_handler.cpp)
   target_link_libraries(${MUSIK_LIB} PUBLIC cpptrace::cpptrace)
   target_compile_definitions(${MUSIK_LIB} PUBLIC ENABLE_CRASH_HANDLER)
-  if(UNIX AND NOT APPLE)
-    target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -rdynamic)
-  elseif(WIN32 AND NOT MINGW)
-    # Emit a PDB from the optimized Release build so dbghelp symbolizes at runtime.
-    # /OPT:REF /OPT:ICF restore the folding /DEBUG disables; /O2 stays untouched.
-    target_compile_options(${MUSIK_LIB} PRIVATE $<$<CONFIG:Release>:/Zi>)
-    target_link_options(${CMAKE_PROJECT_NAME} PRIVATE
-      $<$<CONFIG:Release>:/DEBUG>
-      $<$<CONFIG:Release>:/OPT:REF>
-      $<$<CONFIG:Release>:/OPT:ICF>)
-    target_link_libraries(${MUSIK_LIB} PUBLIC dbghelp)
-  endif()
+  target_link_options(${CMAKE_PROJECT_NAME} PRIVATE -rdynamic)
 else()
   message(STATUS "crash handler OFF")
 endif()
@@ -646,97 +483,94 @@ endif()
 
 include(GNUInstallDirs)
 install(TARGETS ${CMAKE_PROJECT_NAME}
-  BUNDLE DESTINATION .
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-if(NOT APPLE AND NOT WIN32)
-  configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/musik.desktop.in
-    ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
-    @ONLY)
-  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-  install(FILES license.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${CMAKE_PROJECT_NAME})
+configure_file(
+  ${CMAKE_CURRENT_SOURCE_DIR}/musik.desktop.in
+  ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
+  @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES license.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${CMAKE_PROJECT_NAME})
 
-  set(APPSTREAM_RELEASE_VERSION "${PROJECT_VERSION}")
-  if(PACKAGE_VERSION AND NOT PACKAGE_VERSION STREQUAL PROJECT_VERSION)
-    set(APPSTREAM_RELEASE_VERSION "${PROJECT_VERSION} [${PACKAGE_VERSION}]")
-  endif()
-  # not string(TIMESTAMP): it honors SOURCE_DATE_EPOCH, which flatpak-builder pins to 2011-11-11
-  set(CHANGELOG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md)
-  set(APPSTREAM_RELEASE_DATE "")
-  if(EXISTS ${CHANGELOG_FILE})
-    file(READ ${CHANGELOG_FILE} CHANGELOG_CONTENT)
-    string(REGEX MATCH "## \\[${PROJECT_VERSION}\\] - ([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])"
-      CHANGELOG_DATE_MATCH "${CHANGELOG_CONTENT}")
-    if(CHANGELOG_DATE_MATCH)
-      set(APPSTREAM_RELEASE_DATE "${CMAKE_MATCH_1}")
-    else()
-      file(TIMESTAMP ${CHANGELOG_FILE} APPSTREAM_RELEASE_DATE "%Y-%m-%d" UTC)
-    endif()
-  endif()
-  if(NOT APPSTREAM_RELEASE_DATE)
-    string(TIMESTAMP APPSTREAM_RELEASE_DATE "%Y-%m-%d" UTC)
-  endif()
-
-  set(APPSTREAM_RELEASE_DESCRIPTION "")
-  string(REGEX MATCH "## \\[${PROJECT_VERSION}\\][^\n]*" SECTION_HEADER "${CHANGELOG_CONTENT}")
-  if(SECTION_HEADER)
-    string(FIND "${CHANGELOG_CONTENT}" "${SECTION_HEADER}" SECTION_START)
-    string(LENGTH "${SECTION_HEADER}" HEADER_LENGTH)
-    math(EXPR SECTION_START "${SECTION_START} + ${HEADER_LENGTH}")
-    string(SUBSTRING "${CHANGELOG_CONTENT}" ${SECTION_START} -1 SECTION)
-    string(FIND "${SECTION}" "\n## " SECTION_END)
-    if(SECTION_END GREATER -1)
-      string(SUBSTRING "${SECTION}" 0 ${SECTION_END} SECTION)
-    endif()
-
-    string(REPLACE "&" "&amp;" SECTION "${SECTION}")
-    string(REPLACE "<" "&lt;" SECTION "${SECTION}")
-    string(REPLACE ">" "&gt;" SECTION "${SECTION}")
-    string(REPLACE "`" "" SECTION "${SECTION}")
-    string(REPLACE ";" "\\;" SECTION "${SECTION}")
-    string(REPLACE "\n" ";" SECTION_LINES "${SECTION}")
-
-    set(NOTES "")
-    set(IN_LIST FALSE)
-    set(PENDING_HEADING "")
-    foreach(LINE IN LISTS SECTION_LINES)
-      if(LINE MATCHES "^### (.+)$")
-        if(IN_LIST)
-          string(APPEND NOTES "</ul>")
-          set(IN_LIST FALSE)
-        endif()
-        set(PENDING_HEADING "${CMAKE_MATCH_1}")
-      elseif(LINE MATCHES "^- (.+)$")
-        set(ITEM "${CMAKE_MATCH_1}")
-        if(NOT IN_LIST)
-          if(PENDING_HEADING)
-            string(APPEND NOTES "<p>${PENDING_HEADING}</p>")
-            set(PENDING_HEADING "")
-          endif()
-          string(APPEND NOTES "<ul>")
-          set(IN_LIST TRUE)
-        endif()
-        string(APPEND NOTES "<li>${ITEM}</li>")
-      endif()
-    endforeach()
-    if(IN_LIST)
-      string(APPEND NOTES "</ul>")
-    endif()
-    if(NOTES)
-      set(APPSTREAM_RELEASE_DESCRIPTION "<description>${NOTES}</description>")
-    endif()
-  endif()
-
-  configure_file(
-    ${CMAKE_CURRENT_SOURCE_DIR}/org.musik_player.musik.metainfo.xml.in
-    ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
-    @ONLY)
-  install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-
+set(APPSTREAM_RELEASE_VERSION "${PROJECT_VERSION}")
+if(PACKAGE_VERSION AND NOT PACKAGE_VERSION STREQUAL PROJECT_VERSION)
+  set(APPSTREAM_RELEASE_VERSION "${PROJECT_VERSION} [${PACKAGE_VERSION}]")
 endif()
+# not string(TIMESTAMP): it honors SOURCE_DATE_EPOCH, which flatpak-builder pins to 2011-11-11
+set(CHANGELOG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/CHANGELOG.md)
+set(APPSTREAM_RELEASE_DATE "")
+if(EXISTS ${CHANGELOG_FILE})
+  file(READ ${CHANGELOG_FILE} CHANGELOG_CONTENT)
+  string(REGEX MATCH "## \\[${PROJECT_VERSION}\\] - ([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])"
+    CHANGELOG_DATE_MATCH "${CHANGELOG_CONTENT}")
+  if(CHANGELOG_DATE_MATCH)
+    set(APPSTREAM_RELEASE_DATE "${CMAKE_MATCH_1}")
+  else()
+    file(TIMESTAMP ${CHANGELOG_FILE} APPSTREAM_RELEASE_DATE "%Y-%m-%d" UTC)
+  endif()
+endif()
+if(NOT APPSTREAM_RELEASE_DATE)
+  string(TIMESTAMP APPSTREAM_RELEASE_DATE "%Y-%m-%d" UTC)
+endif()
+
+set(APPSTREAM_RELEASE_DESCRIPTION "")
+string(REGEX MATCH "## \\[${PROJECT_VERSION}\\][^\n]*" SECTION_HEADER "${CHANGELOG_CONTENT}")
+if(SECTION_HEADER)
+  string(FIND "${CHANGELOG_CONTENT}" "${SECTION_HEADER}" SECTION_START)
+  string(LENGTH "${SECTION_HEADER}" HEADER_LENGTH)
+  math(EXPR SECTION_START "${SECTION_START} + ${HEADER_LENGTH}")
+  string(SUBSTRING "${CHANGELOG_CONTENT}" ${SECTION_START} -1 SECTION)
+  string(FIND "${SECTION}" "\n## " SECTION_END)
+  if(SECTION_END GREATER -1)
+    string(SUBSTRING "${SECTION}" 0 ${SECTION_END} SECTION)
+  endif()
+
+  string(REPLACE "&" "&amp;" SECTION "${SECTION}")
+  string(REPLACE "<" "&lt;" SECTION "${SECTION}")
+  string(REPLACE ">" "&gt;" SECTION "${SECTION}")
+  string(REPLACE "`" "" SECTION "${SECTION}")
+  string(REPLACE ";" "\\;" SECTION "${SECTION}")
+  string(REPLACE "\n" ";" SECTION_LINES "${SECTION}")
+
+  set(NOTES "")
+  set(IN_LIST FALSE)
+  set(PENDING_HEADING "")
+  foreach(LINE IN LISTS SECTION_LINES)
+    if(LINE MATCHES "^### (.+)$")
+      if(IN_LIST)
+        string(APPEND NOTES "</ul>")
+        set(IN_LIST FALSE)
+      endif()
+      set(PENDING_HEADING "${CMAKE_MATCH_1}")
+    elseif(LINE MATCHES "^- (.+)$")
+      set(ITEM "${CMAKE_MATCH_1}")
+      if(NOT IN_LIST)
+        if(PENDING_HEADING)
+          string(APPEND NOTES "<p>${PENDING_HEADING}</p>")
+          set(PENDING_HEADING "")
+        endif()
+        string(APPEND NOTES "<ul>")
+        set(IN_LIST TRUE)
+      endif()
+      string(APPEND NOTES "<li>${ITEM}</li>")
+    endif()
+  endforeach()
+  if(IN_LIST)
+    string(APPEND NOTES "</ul>")
+  endif()
+  if(NOTES)
+    set(APPSTREAM_RELEASE_DESCRIPTION "<description>${NOTES}</description>")
+  endif()
+endif()
+
+configure_file(
+  ${CMAKE_CURRENT_SOURCE_DIR}/org.musik_player.musik.metainfo.xml.in
+  ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
+  @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/org.musik_player.musik.metainfo.xml
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+
 
 
 if(QT_VERSION_MAJOR EQUAL 6)

@@ -2,9 +2,6 @@
 #define PLAYLISTPROXYFILTERMODEL_H
 
 #include "playlistmodel.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "mpd/playlistmodel.h"
-#endif
 #include "modusoperandi.h"
 
 #include <QObject>
@@ -36,9 +33,6 @@ namespace PlaylistUi {
 
   private:
     Model *localfs;
-#ifdef ENABLE_MPD_SUPPORT
-    Mpd::Model *mpd;
-#endif
     QString filter_term;
   };
 }

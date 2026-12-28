@@ -6,9 +6,6 @@
 #include "playback/mediaplayer.h"
 #include "modusoperandi.h"
 #include "radio/icecaststatus.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "playback/mpd/mediaplayer.h"
-#endif
 #ifdef ENABLE_GAPLESS
   #include "playback/gapless/gaplessmediaplayer.h"
   #include "waveform/analyzer.h"
@@ -100,9 +97,6 @@ namespace Playback {
     MediaPlayer _player;
 #endif
     ModusOperandi &modus_operndi;
-#ifdef ENABLE_MPD_SUPPORT
-    Mpd::MediaPlayer _mpdplayer;
-#endif
     Track _current_track;
 #ifdef ENABLE_GAPLESS
     Waveform::Analyzer waveform;

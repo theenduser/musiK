@@ -10,14 +10,6 @@ namespace Config {
     return storage.save();
   }
 
-  bool Global::playbackFollowCursor() const {
-    return false; // feature disabled in musiK: the button is gone, so a stale config value must not apply
-  }
-
-  void Global::savePlaybackFollowCursor(bool arg) {
-    storage.set("playback_follows_cursor", Config::Value(arg));
-  }
-
   QString Global::playbackOrder() const {
     return storage.get("playback_order").get<QString>();
   }
@@ -150,37 +142,6 @@ namespace Config {
 
   void Global::saveDisableDockIconAnimation(bool arg) {
     storage.set("disable_dock_icon_animation", Config::Value(arg));
-  }
-
-  QList<SortingPreset> Global::sortPresets() const {
-    QList<SortingPreset> result;
-
-    auto raw = storage.get("sort_presets");
-    if (raw.listType() != Config::Value::Map) {
-      return result;
-    }
-
-    auto list = raw.get<QList<Config::Value> >();
-    for (const auto &i : std::as_const(list)) {
-      auto map = i.get<QMap<QString, Config::Value>>();
-      QString name = map.value("name").get<QString>();
-      QString value = map.value("value").get<QString>();
-
-      result << SortingPreset(name, value);
-    }
-
-    return result;
-  }
-
-  bool Global::saveSortPresets(const QList<SortingPreset> &arg) {
-    QList<Config::Value> result;
-    for (const auto &i : std::as_const(arg)) {
-      QMap<QString, Config::Value> mp;
-      mp.insert("name", Config::Value(i.first));
-      mp.insert("value", Config::Value(i.second));
-      result << Config::Value(mp);
-    }
-    return storage.set("sort_presets", Config::Value(result));
   }
 
   QString Global::language() const {

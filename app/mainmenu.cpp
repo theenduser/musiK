@@ -49,11 +49,6 @@ void MainMenu::on_open() {
   connect(&equalizer, &QAction::triggered, this, &MainMenu::openEqualizer);
   connect(&replaygain, &QAction::triggered, this, &MainMenu::openReplayGain);
 #endif
-#ifdef ENABLE_MPD_SUPPORT
-  connect(&mpdupdate, &QAction::triggered, this, [=]() {
-    modus_operandi.mpd_client.updateDb();
-  });
-#endif
 
   menu.addAction(&settings);
 #ifdef ENABLE_GAPLESS
@@ -88,11 +83,6 @@ void MainMenu::on_open() {
       menu.addAction(action);
     }
   }
-#ifdef ENABLE_MPD_SUPPORT
-  if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-    menu.addAction(&mpdupdate);
-  }
-#endif
   menu.addSeparator();
   menu.addAction(&lpog);
   menu.addAction(&about);

@@ -71,9 +71,6 @@ namespace CoverArt {
 
   Covers::Covers(ModusOperandi &modus) :
     modus_operandi(modus)
-#ifdef ENABLE_MPD_SUPPORT
-    , mpd_covers(modus.mpd_client)
-#endif
   {
   }
 
@@ -89,12 +86,6 @@ namespace CoverArt {
 
     QString found;
     if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-#ifdef ENABLE_MPD_SUPPORT
-      found = mpd_covers.get(filepath);
-      if (!found.isEmpty()) {
-        cache.insert(key, found);
-      }
-#endif
     } else if (modus_operandi.get() == ModusOperandi::MODUS_LOCALFS) {
       const auto own = bestImageIn(key);
       if (!own.file.isEmpty() && own.score >= 0) {

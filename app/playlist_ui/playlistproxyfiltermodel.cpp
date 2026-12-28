@@ -10,13 +10,6 @@ namespace PlaylistUi {
     localfs = new Model(stl, col_cfg, this);
     connect(localfs, &Model::appendToPlaylistAsyncFinished, this, &ProxyFilterModel::appendToPlaylistAsyncFinished);
     connect(localfs, &QAbstractItemModel::rowsMoved, this, &ProxyFilterModel::tracksReordered);
-#ifdef ENABLE_MPD_SUPPORT
-    mpd = new Mpd::Model(stl, col_cfg, modus.mpd_client, this);
-    connect(mpd, &Mpd::Model::appendToPlaylistAsyncFinished, this, &ProxyFilterModel::appendToPlaylistAsyncFinished);
-    connect(mpd, &QAbstractItemModel::rowsMoved, this, &ProxyFilterModel::tracksReordered);
-    connect(&modus_operandi, &ModusOperandi::mpdReady, mpd, &Mpd::Model::reload);
-    connect(&modus_operandi, &ModusOperandi::mpdLost, mpd, &Mpd::Model::onMpdLost);
-#endif
 
     connect(&modus_operandi, &ModusOperandi::changed, this, &ProxyFilterModel::switchTo);
     switchTo(modus_operandi.get());
@@ -25,10 +18,6 @@ namespace PlaylistUi {
   void ProxyFilterModel::switchTo(ModusOperandi::ActiveMode new_mode) {
     switch (new_mode) {
     case ModusOperandi::MODUS_MPD:
-#ifdef ENABLE_MPD_SUPPORT
-      setSourceModel(mpd);
-      break;
-#endif
     case ModusOperandi::MODUS_LOCALFS:
     default:
       setSourceModel(localfs);

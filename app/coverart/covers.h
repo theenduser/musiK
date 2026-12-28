@@ -5,9 +5,6 @@
 #include "coverart/foldercover.h"
 #include "coverart/online/cache.h"
 #include "modusoperandi.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "coverart/mpd.h"
-#endif
 
 #include <QObject>
 #include <QString>
@@ -31,9 +28,6 @@ namespace CoverArt {
     QHash <QString, QString> cache;
     CoverArt::Embedded embedded_covers;
     ModusOperandi &modus_operandi;
-#ifdef ENABLE_MPD_SUPPORT
-    CoverArt::Mpd mpd_covers;
-#endif
   };
 }
 

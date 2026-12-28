@@ -6,9 +6,6 @@
 #include "radio.h"
 #include "config/global.h"
 #include "track.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "mpd.h"
-#endif
 
 #include <QObject>
 #include <QString>
@@ -63,10 +60,6 @@ namespace DirectoryUi {
     private:
       Localfs *localfs;
       Radio *radio;
-#ifdef ENABLE_MPD_SUPPORT
-      Mpd *mpd;
-      bool loadAsyncMpdOnce = true;
-#endif
       Config::Global &global_conf;
       QString filter_term;
       QString library_root;

@@ -138,11 +138,6 @@ QWidget *SettingsDialog::buildPlaybackTab() {
   check_inhibit_sleep->setChecked(global_conf.inhibitSleepWhilePlaying());
   pv->addWidget(check_inhibit_sleep);
 
-#ifdef ENABLE_MPD_SUPPORT
-  check_mpd_stop_on_close = new QCheckBox(tr("Stop MPD playback when closing musiK"));
-  check_mpd_stop_on_close->setChecked(global_conf.mpdStopPlayerOnClose());
-  pv->addWidget(check_mpd_stop_on_close);
-#endif
 
 #ifdef ENABLE_GAPLESS
   namespace Crossfade = Playback::Gapless::Crossfade;
@@ -243,21 +238,11 @@ QWidget *SettingsDialog::buildGeneralTab() {
   auto *gb_iface = new QGroupBox(tr("Interface"));
   auto *iv = new QVBoxLayout(gb_iface);
 
-#ifdef Q_OS_MACOS
-  check_tray_icon = new QCheckBox(tr("Show icon in the menu bar"));
-#else
   check_tray_icon = new QCheckBox(tr("Show system tray icon"));
-#endif
   check_tray_icon->setChecked(global_conf.trayIconEnabled());
   iv->addWidget(check_tray_icon);
 
-#ifdef Q_OS_MACOS
-  check_dock_icon_animation = new QCheckBox(tr("Animate the dock icon while playing"));
-  check_dock_icon_animation->setChecked(!global_conf.disableDockIconAnimation());
-  iv->addWidget(check_dock_icon_animation);
-#endif
 
-#ifndef Q_OS_MACOS
   if (!QSystemTrayIcon::isSystemTrayAvailable()) {
     auto *tray_warning = new QLabel(
       tr("No system tray detected. On GNOME, install the "
@@ -271,7 +256,6 @@ QWidget *SettingsDialog::buildGeneralTab() {
   check_minimize_to_tray = new QCheckBox(tr("Close to tray instead of quitting"));
   check_minimize_to_tray->setChecked(global_conf.minimizeToTray());
   iv->addWidget(check_minimize_to_tray);
-#endif
 
 #if defined(ENABLE_UPDATE_CHECK)
   check_auto_update = new QCheckBox(tr("Check for updates on startup"));
@@ -586,7 +570,7 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   si_row->addStretch();
   vbox->addLayout(si_row);
 
-#if defined(ENABLE_QHOTKEY) && !defined(Q_OS_MACOS) && !defined(SMTC_ENABLE)
+#if defined(ENABLE_QHOTKEY)
   // Global media keys
   const bool wayland = QGuiApplication::platformName() == "wayland";
 
@@ -850,9 +834,6 @@ void SettingsDialog::apply() {
   if (check_auto_update) {
     global_conf.saveDisableAutoUpdateCheck(!check_auto_update->isChecked());
   }
-#ifdef Q_OS_MACOS
-  global_conf.saveDisableDockIconAnimation(!check_dock_icon_animation->isChecked());
-#endif
 #ifdef ENABLE_GAPLESS
   if (global_conf.waveformDisabled() == check_waveform->isChecked()) {
     global_conf.saveWaveformDisabled(!check_waveform->isChecked());
@@ -882,7 +863,7 @@ void SettingsDialog::apply() {
 
   // Advanced
   global_conf.saveSingleInstance(check_single_instance->isChecked());
-#if defined(ENABLE_QHOTKEY) && !defined(Q_OS_MACOS) && !defined(SMTC_ENABLE)
+#if defined(ENABLE_QHOTKEY)
   // Disabled on wayland, where the checkbox reflects the platform, not the stored value.
   if (check_global_hotkeys && check_global_hotkeys->isEnabled()) {
     local_conf.saveDisableQhotkey(!check_global_hotkeys->isChecked());
@@ -898,11 +879,6 @@ void SettingsDialog::apply() {
 #ifdef MPRIS_ENABLE
   if (list_mpris_blacklist) {
     global_conf.saveMprisBlacklist(collectMprisBlacklist());
-  }
-#endif
-#ifdef ENABLE_MPD_SUPPORT
-  if (check_mpd_stop_on_close) {
-    global_conf.saveMpdStopPlayerOnClose(check_mpd_stop_on_close->isChecked());
   }
 #endif
 #ifdef ENABLE_CRASH_HANDLER

@@ -9,12 +9,8 @@ Shortcuts::Shortcuts(Config::Global &global_c, Config::Local &local_c, QWidget *
   , local_conf(local_c)
   , _specs(resolve(global_c.shortcuts()))
 #ifdef ENABLE_QHOTKEY
-#ifdef Q_OS_WIN
-  , _playpause_global(parent)
-#else
   , _play_global(parent)
   , _pause_global(parent)
-#endif
   , _stop_global(parent)
   , _prev_global(parent)
   , _next_global(parent)
@@ -28,28 +24,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
   // keys must stay identical across platforms, global.yml is portable
   static const QVector<Spec> table = []() {
     QVector<Spec> t;
-#ifdef Q_OS_MACOS
-    t << Spec{Action::PlayPause, "play_pause", tr("Play / Pause"), QKeySequence(Qt::Key_Space), false};
-    t << Spec{Action::Play, "play", QString(), QKeySequence(), false};
-    t << Spec{Action::Pause, "pause", QString(), QKeySequence(), false};
-    t << Spec{Action::Stop, "stop", QString(), QKeySequence(), false};
-    t << Spec{Action::Next, "next", tr("Next"), QKeySequence(Qt::CTRL | Qt::Key_Right), false};
-    t << Spec{Action::Prev, "prev", tr("Previous"), QKeySequence(Qt::CTRL | Qt::Key_Left), false};
-    t << Spec{Action::Settings, "settings", tr("Settings"), QKeySequence(QKeySequence::Preferences), false};
-    t << Spec{Action::FocusLibrary, "focus_library", tr("Focus on library"), QKeySequence(Qt::CTRL | Qt::Key_1), true};
-    t << Spec{Action::FocusPlaylists, "focus_playlists", tr("Focus on playlists"), QKeySequence(Qt::CTRL | Qt::Key_2), true};
-    t << Spec{Action::FocusPlaylist, "focus_playlist", tr("Focus on playlist"), QKeySequence(Qt::CTRL | Qt::Key_3), true};
-    // Cmd+Option+digit, not Cmd+Shift+digit: the latter clashes with macOS system screenshot shortcuts (⌘⇧3/⌘⇧4/⌘⇧5).
-    t << Spec{Action::FocusFilterLibrary, "focus_filter_library", tr("Focus on library filter"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_1), true};
-    t << Spec{Action::FocusFilterPlaylist, "focus_filter_playlist", tr("Focus on playlist filter"), QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_3), true};
-    t << Spec{Action::FilterActivePane, "filter_active_pane", tr("Filter active pane"), QKeySequence(QKeySequence::Find), true};
-    t << Spec{Action::OpenMainMenu, "open_main_menu", tr("Open main menu"), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M), true};
-    t << Spec{Action::OpenPlaybackLog, "open_playback_log", tr("Open playback log"), QKeySequence(Qt::CTRL | Qt::Key_L), true};
-#ifdef ENABLE_DEVICES_MENU
-#endif
-    t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::CTRL | Qt::Key_J), false};
-    t << Spec{Action::Quit, "quit", tr("Quit"), QKeySequence(QKeySequence::Quit), false};
-#else
     t << Spec{Action::PlayPause, "play_pause", tr("Play / Pause"), QKeySequence(Qt::Key_Space), true};
     t << Spec{Action::Play, "play", tr("Play"), QKeySequence(Qt::ALT | Qt::Key_E), true};
     t << Spec{Action::Pause, "pause", tr("Pause"), QKeySequence(Qt::ALT | Qt::Key_W), true};
@@ -69,7 +43,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::defaults() {
 #endif
     t << Spec{Action::JumpToPlayingTrack, "jump_to_playing_track", tr("Jump to playing track"), QKeySequence(Qt::ALT | Qt::Key_J), true};
     t << Spec{Action::Quit, "quit", tr("Quit"), QKeySequence(Qt::CTRL | Qt::Key_Q), true};
-#endif
     return t;
   }();
   return table;
@@ -161,7 +134,7 @@ void Shortcuts::applyOverrides(const QMap<QString, QString> &overrides) {
 }
 
 void Shortcuts::setupGlobal() {
-#if defined(ENABLE_QHOTKEY) && !defined(Q_OS_MACOS) && !defined(SMTC_ENABLE)
+#if defined(ENABLE_QHOTKEY)
   if (QGuiApplication::platformName() == "wayland") {
     // wayland not supported and results in crash
     // https://github.com/olegantonyan/mpz/issues/129
@@ -172,24 +145,15 @@ void Shortcuts::setupGlobal() {
   }
   // Skip where the OS owns the media keys — macOS (MPRemoteCommandCenter) and the SMTC
   // build (WindowsMediaControls); a QHotkey grab would double-fire alongside them.
-#ifdef Q_OS_WIN
-  connect(&_playpause_global, &QHotkey::activated, this, &Shortcuts::playPause);
-#else
   connect(&_play_global, &QHotkey::activated, this, &Shortcuts::play);
   connect(&_pause_global, &QHotkey::activated, this, &Shortcuts::pause);
-#endif
   connect(&_stop_global, &QHotkey::activated, this, &Shortcuts::stop);
   connect(&_prev_global, &QHotkey::activated, this, &Shortcuts::prev);
   connect(&_next_global, &QHotkey::activated, this, &Shortcuts::next);
 
   _stop_global.setShortcut(Qt::Key_MediaStop, Qt::NoModifier, true);
-#ifdef Q_OS_WIN
-  // Windows has no VK for a discrete pause — Key_MediaPause silently fails to register, and Key_MediaPlay is VK_MEDIA_PLAY_PAUSE, a single toggle key.
-  _playpause_global.setShortcut(Qt::Key_MediaPlay, Qt::NoModifier, true);
-#else
   _play_global.setShortcut(Qt::Key_MediaPlay, Qt::NoModifier, true);
   _pause_global.setShortcut(Qt::Key_MediaPause, Qt::NoModifier, true);
-#endif
   _next_global.setShortcut(Qt::Key_MediaNext, Qt::NoModifier, true);
   _prev_global.setShortcut(Qt::Key_MediaPrevious, Qt::NoModifier, true);
 #endif
@@ -229,8 +193,6 @@ void Shortcuts::emitFor(Action action) {
     case Action::Settings: emit openSettings(); break;
     case Action::OpenMainMenu: emit openMainMenu(); break;
     case Action::OpenPlaybackLog: emit openPlabackLog(); break;
-    case Action::OpenSortMenu: emit openSortMenu(); break;
-    case Action::OpenOutputMenu: emit openOutputMenu(); break;
     case Action::JumpToPlayingTrack: emit jumpToPLayingTrack(); break;
   }
 }

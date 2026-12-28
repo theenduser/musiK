@@ -3,9 +3,6 @@
 
 #include "config/local.h"
 #include "singleinstanceguard.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "mpd_client/client.h"
-#endif
 #include "slidingbanner.h"
 
 #include <QObject>
@@ -24,9 +21,6 @@ public:
 
   ActiveMode get() const;
 
-#ifdef ENABLE_MPD_SUPPORT
-  MpdClient::Client mpd_client;
-#endif
 
 public slots:
   void set(ActiveMode new_mode);

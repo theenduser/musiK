@@ -4,13 +4,10 @@
 #include <QObject>
 #include <QString>
 
-#if defined(Q_OS_LINUX) && !defined(MUSIK_ENABLE_DBUS)
+#if !defined(MUSIK_ENABLE_DBUS)
   #include <QProcess>
 #endif
 
-#ifdef Q_OS_MACOS
-  #include <IOKit/pwr_mgt/IOPMLib.h>
-#endif
 
 class SleepLock : public QObject {
   Q_OBJECT
@@ -21,13 +18,10 @@ public slots:
   void activate(bool state);
 
 private:
-#if defined(Q_OS_LINUX) && defined(MUSIK_ENABLE_DBUS)
+#if defined(MUSIK_ENABLE_DBUS)
   QString inhibit_handle;
-#elif defined(Q_OS_LINUX)
+#else
   QProcess proc;
-#endif
-#ifdef Q_OS_MACOS
-  IOPMAssertionID sleep_assertion = kIOPMNullAssertionID;
 #endif
 };
 

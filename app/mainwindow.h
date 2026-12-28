@@ -15,7 +15,6 @@
 #include "statusbarlabel.h"
 #include "shortcuts.h"
 #include "playback_log_ui/playbackloguicontroller.h"
-#include "sort_ui/sortmenu.h"
 #include "ipc/instance.h"
 #include "sleeplock.h"
 #include "icons.h"
@@ -46,24 +45,9 @@
   #include "dbus/mpris.h"
 #endif
 
-#ifdef Q_OS_MACOS
-  #include "macos/macmediacontrols.h"
-  #include "macos/macdockmenu.h"
-  #include "macos/macdockicon.h"
-  #include "macos/macmenubar.h"
-#endif
 
-#ifdef SMTC_ENABLE
-  #include "windows/windowsmediacontrols.h"
-#endif
 
-#ifdef Q_OS_WIN
-  #include "windows/windowstaskbar.h"
-#endif
 
-#ifdef ENABLE_MPD_SUPPORT
-  #include "playback/mpd/playbackorder.h"
-#endif
 
 #ifdef ENABLE_GAPLESS
   #include "equalizer_ui/equalizerdialog.h"
@@ -94,9 +78,6 @@ public slots:
   void toggleHidden();
   void showWindow();
   void requestQuit();
-#ifdef Q_OS_MACOS
-  void onAppActivated();
-#endif
 
 private:
   Ui::MainWindow *ui = nullptr;
@@ -122,18 +103,6 @@ private:
 #if defined(MPRIS_ENABLE)
   Mpris *mpris = nullptr;
 #endif
-#ifdef Q_OS_MACOS
-  MacMediaControls *mac_media = nullptr;
-  MacDockMenu *mac_dock = nullptr;
-  MacDockIcon *mac_dock_icon = nullptr;
-  MacMenuBar *mac_menubar = nullptr;
-#endif
-#ifdef SMTC_ENABLE
-  WindowsMediaControls *win_media = nullptr;
-#endif
-#ifdef Q_OS_WIN
-  WindowsTaskbar *win_taskbar = nullptr;
-#endif
   Shortcuts *shortcuts = nullptr;
 #ifdef ENABLE_GAPLESS
   ReplayGain::Manager *replay_gain = nullptr;
@@ -143,7 +112,6 @@ private:
   quint64 rg_task = 0;
 #endif
   PlaybackLogUi::Controller *playback_log = nullptr;
-  SortUi::SortMenu *sort_menu = nullptr;
 #ifdef ENABLE_GAPLESS
   EqualizerUi::EqualizerDialog *eq_dialog = nullptr;
   QPointer<ReplayGainUi::ReplayGainDialog> rg_dialog;
@@ -152,7 +120,6 @@ private:
   SlidingBanner *banner = nullptr;
   QToolBar *controls_toolbar = nullptr;
   QAction *lock_toolbar_action = nullptr;
-  QAction *follow_cursor_action = nullptr;
   QAction *stop_after_current_action = nullptr;
   QButtonGroup *order_group = nullptr;
   QString progress_path;
@@ -165,9 +132,6 @@ private:
   CoverArt::Widget *cover_widget = nullptr;
   Lyrics::Widget *lyrics_widget = nullptr;
   ModusOperandi modus_operandi;
-#ifdef ENABLE_MPD_SUPPORT
-  Playback::Mpd::PlaybackOrder *mpd_order = nullptr;
-#endif
   bool quitting = false;
   bool autoplay_created_playlist = false;
   QMetaObject::Connection preload_conn;
@@ -185,7 +149,6 @@ private:
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);
   void applyRepeatOneChange(bool was_repeat_one);
   QAction *createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button);
-  void setupFollowCursorButton();
   void setupStopAfterCurrentButton();
   void setupControlsToolBar();
   void setupDockWidgets();
@@ -205,18 +168,6 @@ private:
   void setupShortcuts();
   void setupMainMenu();
   void openSettings();
-#ifdef Q_OS_MACOS
-  void setupMacMenuBar();
-  void setupMacMediaControls();
-  void setupMacDockMenu();
-  void setupMacDockIcon();
-#endif
-#ifdef SMTC_ENABLE
-  void setupWindowsMediaControls();
-#endif
-#ifdef Q_OS_WIN
-  void setupWindowsTaskbar();
-#endif
   void setupWindowTitle();
   void setupPlaybackLog();
   void setupSleepLock();
@@ -228,9 +179,6 @@ private:
   void openReplayGainDialog();
   void applyCrossfade();
   void updateReplayGainStatus();
-#endif
-#ifdef ENABLE_MPD_SUPPORT
-  void setupMpdOrder();
 #endif
 
   void preloadPlaylist(const QStringList &args);

@@ -7,22 +7,12 @@
 #include <QCoreApplication>
 #include <QFile>
 
-#ifdef Q_OS_WIN
-#  include <fcntl.h>
-#  include <io.h>
-#  include <stdio.h>
-#endif
 
 namespace ReplayGain {
   namespace {
     const char *kFlag = "--replaygain-worker";
 
     void useBinaryStdio() {
-#ifdef Q_OS_WIN
-      // the framing is binary; Windows would otherwise rewrite every 0x0A
-      _setmode(_fileno(stdin), _O_BINARY);
-      _setmode(_fileno(stdout), _O_BINARY);
-#endif
     }
   }
 

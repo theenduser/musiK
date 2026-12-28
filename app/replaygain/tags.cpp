@@ -28,15 +28,9 @@ namespace ReplayGain {
     const char kR128TrackGain[] = "R128_TRACK_GAIN";
     const char kR128AlbumGain[] = "R128_ALBUM_GAIN";
 
-#ifdef _WIN32
-    using NativeName = std::wstring;
-    NativeName nativeName(const QString &path) { return path.toStdWString(); }
-    const wchar_t *nativePtr(const NativeName &n) { return n.c_str(); }
-#else
     using NativeName = QByteArray;
     NativeName nativeName(const QString &path) { return QFile::encodeName(path); }
     const char *nativePtr(const NativeName &n) { return n.constData(); }
-#endif
 
     QString toQString(const TagLib::String &s) {
       return QString::fromStdString(s.to8Bit(true));

@@ -18,11 +18,6 @@ void MusikApplication::applyColorScheme(const QString &scheme) {
 }
 
 bool MusikApplication::event(QEvent *event) {
-#ifdef Q_OS_MACOS
-  if (event->type() == QEvent::ApplicationActivate) {
-    emit activated();
-  }
-#endif
   if (event->type() == QEvent::ApplicationPaletteChange) {
     emit paletteChanged();
   }

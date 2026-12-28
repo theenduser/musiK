@@ -47,7 +47,6 @@ namespace Playback {
     bool isRandomMode(const std::shared_ptr<Playlist::Playlist> &plst) const;
     void playTrack(const Track &t);
     Track computeNextTrack(bool &ok, bool &should_stop) const;
-    Track followCursorNext() const;
 
     Config::Global &global_conf;
     PlayerState player_state;

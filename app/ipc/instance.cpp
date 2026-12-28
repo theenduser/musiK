@@ -23,13 +23,9 @@ namespace IPC {
   }
 
   QString Instance::socketName() {
-#ifdef Q_OS_WIN
-    return QStringLiteral("org.musik_player.musik");
-#else
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
     QDir().mkpath(dir);
     return dir + QStringLiteral("/single_instance");
-#endif
   }
 
   int Instance::anotherPid() const {

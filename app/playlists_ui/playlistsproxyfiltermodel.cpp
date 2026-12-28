@@ -8,14 +8,6 @@ namespace PlaylistsUi {
     connect(localfs, &Model::asyncLoadFinished, this, &ProxyFilterModel::asyncLoadFinished);
     connect(localfs, &Model::createPlaylistAsyncFinished, this, &ProxyFilterModel::createPlaylistAsyncFinished);
     connect(localfs, &Model::asyncTracksLoadFinished, this, &ProxyFilterModel::asyncTracksLoadFinished);
-#ifdef ENABLE_MPD_SUPPORT
-    mpd = new Mpd::Model(conf, modus.mpd_client, this);
-    connect(mpd, &Mpd::Model::asyncLoadFinished, this, &ProxyFilterModel::asyncLoadFinished);
-    connect(mpd, &Mpd::Model::createPlaylistAsyncFinished, this, &ProxyFilterModel::createPlaylistAsyncFinished);
-    connect(mpd, &Mpd::Model::asyncTracksLoadFinished, this, &ProxyFilterModel::asyncTracksLoadFinished);
-    connect(&modus_operandi, &ModusOperandi::mpdReady, mpd, &Mpd::Model::loadAsync);
-    connect(&modus_operandi, &ModusOperandi::mpdLost, mpd, &Mpd::Model::onMpdLost);
-#endif
     connect(&modus_operandi, &ModusOperandi::changed, this, &ProxyFilterModel::switchTo);
     switchTo(modus_operandi.get());
   }
@@ -23,10 +15,6 @@ namespace PlaylistsUi {
   void ProxyFilterModel::switchTo(ModusOperandi::ActiveMode new_mode) {
     switch (new_mode) {
     case ModusOperandi::MODUS_MPD:
-#ifdef ENABLE_MPD_SUPPORT
-      setSourceModel(mpd);
-      break;
-#endif
     case ModusOperandi::MODUS_LOCALFS:
     default:
       setSourceModel(localfs);
@@ -67,9 +55,6 @@ namespace PlaylistsUi {
   Model *ProxyFilterModel::activeModel() const {
     switch (modus_operandi.get()) {
     case ModusOperandi::MODUS_MPD:
-#ifdef ENABLE_MPD_SUPPORT
-      return qobject_cast<Mpd::Model *>(sourceModel());
-#endif
     case ModusOperandi::MODUS_LOCALFS:
     default:
       return qobject_cast<Model *>(sourceModel());
@@ -77,10 +62,5 @@ namespace PlaylistsUi {
   }
 
   void ProxyFilterModel::onRename(const QString &old_name, const QString &new_name) {
-#ifdef ENABLE_MPD_SUPPORT
-    if (modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-      mpd->onRename(old_name, new_name);
-    }
-#endif
   }
 }

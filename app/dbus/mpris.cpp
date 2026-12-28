@@ -13,34 +13,15 @@
 #include <QDBusReply>
 #include <QFile>
 
-#ifdef Q_OS_FREEBSD
-#include <sys/types.h>
-#include <sys/sysctl.h>
-#include <vector>
-#endif
 
 namespace {
   // NUL-separated argv, same format as /proc/<pid>/cmdline
   QString processCmdline(uint pid) {
-#ifdef Q_OS_FREEBSD
-    // procfs is deprecated and unmounted by default on FreeBSD
-    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_ARGS, static_cast<int>(pid) };
-    size_t len = 0;
-    if (sysctl(mib, 4, nullptr, &len, nullptr, 0) != 0 || len == 0) {
-      return {};
-    }
-    std::vector<char> buf(len);
-    if (sysctl(mib, 4, buf.data(), &len, nullptr, 0) != 0) {
-      return {};
-    }
-    return QString::fromUtf8(buf.data(), static_cast<int>(len));
-#else
     QFile cmd_line(QString("/proc/%1/cmdline").arg(pid));
     if (!cmd_line.open(QIODevice::ReadOnly)) {
       return {};
     }
     return QString::fromUtf8(cmd_line.readAll());
-#endif
   }
 }
 

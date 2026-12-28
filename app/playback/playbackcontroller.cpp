@@ -15,9 +15,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
   _player(stream_buffer_size, outdevid),
 #endif
   modus_operndi(modus)
-#ifdef ENABLE_MPD_SUPPORT
-  , _mpdplayer(stream_buffer_size, outdevid, modus.mpd_client)
-#endif
 {
 #ifndef ENABLE_GAPLESS
     Q_UNUSED(gapless_cache_mb)
@@ -34,9 +31,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
 
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() {
       _player.releaseAudio();
-#ifdef ENABLE_MPD_SUPPORT
-      _mpdplayer.releaseAudio();
-#endif
     });
 
     connect(&_player, &MediaPlayer::streamBufferfillChanged, this, [=](quint32 bytes, quint32 thresh) {
@@ -61,33 +55,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
       applyStreamMeta();
     });
 
-#ifdef ENABLE_MPD_SUPPORT
-    connect(&_mpdplayer, &Mpd::MediaPlayer::positionChanged, this, &Controller::on_positionChanged);
-    connect(&_mpdplayer, &Mpd::MediaPlayer::stateChanged, this, &Controller::on_stateChanged);
-    connect(&_mpdplayer, &Mpd::MediaPlayer::trackChanged, this, [=](auto path) {
-      emit trackChangedQuery(path, _current_track.playlist_name());
-    });
-    connect(&modus_operndi.mpd_client, &MpdClient::Client::mixerChanged, this, [this]() {
-      if (modus_operndi.get() == ModusOperandi::MODUS_MPD) {
-        int volume = _mpdplayer.volume();
-        emit volumeChanged(volume);
-      }
-    });
-    connect(&_mpdplayer, &Mpd::MediaPlayer::audioFormatUpdated, this, [=](quint32 sample_rate, quint8 channels, quint16 bitrate) {
-      _current_track.setAudioFormat(sample_rate, channels, bitrate);
-      emit trackChanged(_current_track);
-    });
-    connect(&_mpdplayer, &Mpd::MediaPlayer::durationChanged, this, [=](quint64 ms) {
-      if (_current_track.duration() != ms && ms > 0) {
-        _current_track.setDuration(ms);
-        _controls.seekbar->setMaximum(ms / 1000);
-      }
-    });
-    connect(&_mpdplayer, &Mpd::MediaPlayer::streamMetaChanged, this, [=](const StreamMetaData &meta) {
-      _current_track.setStreamMeta(meta);
-      emit trackChanged(_current_track);
-    });
-#endif
     connect(&modus_operndi, &ModusOperandi::changed, this, &Controller::switchTo);
 
     connect(_controls.stop, &QToolButton::clicked, this, &Controller::stop);
@@ -124,9 +91,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
   MediaPlayer &Controller::player() {
     switch (modus_operndi.get()) {
     case ModusOperandi::MODUS_MPD:
-#ifdef ENABLE_MPD_SUPPORT
-      return _mpdplayer;
-#endif
     case ModusOperandi::MODUS_LOCALFS:
     default:
       return _player;
@@ -314,10 +278,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
       break;
     case ModusOperandi::MODUS_LOCALFS:
     default:
-#ifdef ENABLE_MPD_SUPPORT
-      _mpdplayer.stop();
-      _mpdplayer.clearTrack();
-#endif
       break;
     }
 

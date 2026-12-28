@@ -102,17 +102,7 @@ void TestPlaylistProxyFilter::filterAcceptsColumn_neverHidesAColumn() {
 }
 
 void TestPlaylistProxyFilter::switchTo_swapsTheSourceModel() {
-#ifdef ENABLE_MPD_SUPPORT
-  auto *localfs = proxy->sourceModel();
-
-  modus->set(ModusOperandi::MODUS_MPD);
-  QVERIFY(proxy->sourceModel() != localfs);
-
-  modus->set(ModusOperandi::MODUS_LOCALFS);
-  QCOMPARE(proxy->sourceModel(), localfs);
-#else
   QSKIP("mpd support disabled");
-#endif
 }
 
 void TestPlaylistProxyFilter::forwardsReorderAndAppendSignals() {

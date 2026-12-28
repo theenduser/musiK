@@ -44,19 +44,11 @@ namespace {
   }
 
   QKeySequence deleteKeys() {
-#ifdef Q_OS_MACOS
-    return QKeySequence(Qt::CTRL | Qt::Key_Backspace);
-#else
     return QKeySequence(Qt::Key_Delete);
-#endif
   }
 
   QKeySequence permanentDeleteKeys() {
-#ifdef Q_OS_MACOS
-    return QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Backspace);
-#else
     return QKeySequence(Qt::SHIFT | Qt::Key_Delete);
-#endif
   }
 
   QKeySequence pressedKeys(const QKeyEvent *event) {

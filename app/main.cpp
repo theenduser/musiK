@@ -12,18 +12,9 @@
 #ifdef ENABLE_GAPLESS
   #include "replaygain/scanworker.h"
 #endif
-#ifdef ENABLE_MPD_SUPPORT
-  #include "mpd_client/entity.h"
-  #include "mpd_client/song.h"
-  #include "mpd_client/status.h"
-  #include "mpd_client/output.h"
-#endif
 #ifdef ENABLE_CRASH_HANDLER
   #include "crash_handler.h"
   #include "sysinfo.h"
-#endif
-#ifdef Q_OS_WIN
-  #include "windows/windowstaskbar.h"
 #endif
 
 #include <QDebug>
@@ -41,16 +32,6 @@ void registerMetaTypes() {
   qRegisterMetaType<std::shared_ptr<Playlist::Playlist>>("std::shared_ptr<Playlist::Playlist>");
   qRegisterMetaType<QList<QPersistentModelIndex>>("QList<QPersistentModelIndex>");
   qRegisterMetaType<QAbstractItemModel::LayoutChangeHint>("QAbstractItemModel::LayoutChangeHint");
-#ifdef ENABLE_MPD_SUPPORT
-  qRegisterMetaType<MpdClient::Song>("MpdClient::Song");
-  qRegisterMetaType<MpdClient::Entity>("MpdClient::Entity");
-  qRegisterMetaType<MpdClient::Status>("MpdClient::Status");
-  qRegisterMetaType<MpdClient::Output>("MpdClient::Output");
-  qRegisterMetaType<mpd_idle>("mpd_idle");
-  qRegisterMetaType<QVector<MpdClient::Entity>>("QVector<MpdClient::Entity>");
-  qRegisterMetaType<QVector<MpdClient::Output>>("QVector<MpdClient::Output>");
-  qRegisterMetaType<QVector<MpdClient::Song>>("QVector<MpdClient::Song>");
-#endif
 }
 
 void load_locale(MusikApplication &a, const QString &conf_language) {
@@ -85,14 +66,9 @@ int main(int argc, char *argv[]) {
   registerMetaTypes();
   RNJesus::seed();
 
-#if defined(Q_OS_WIN) && QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-  QApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
-#endif
 
   MusikApplication a(argc, argv);
   a.setApplicationName("musik");
-#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
   const QByteArray desktop_file_id = DESKTOP_FILE_ID;
   const QByteArray icon_name = ICON_NAME;
   a.setDesktopFileName(QString::fromLatin1(desktop_file_id));
@@ -110,19 +86,10 @@ int main(int argc, char *argv[]) {
     qputenv("PIPEWIRE_PROPS",
             "{ application.icon-name = " + icon_name + ", application.id = " + desktop_file_id + linger + " }");
   }
-#endif
 #ifdef ENABLE_CRASH_HANDLER
   const QString crashDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
   QDir().mkpath(crashDir);
   musik::set_crash_log_path((crashDir + "/crash.log").toStdString());
-#endif
-#ifdef Q_OS_WIN
-  WindowsTaskbar::setAppUserModelId();
-#endif
-#ifdef Q_OS_MACOS
-  // The main window hides (not quits) on close, so don't let the app exit when the last visible window — e.g. a
-  // dialog while the window is hidden — closes. MainWindow::requestQuit() quits explicitly on Cmd-Q / menu Quit.
-  a.setQuitOnLastWindowClosed(false);
 #endif
   QString version = VERSION;
 #ifdef PACKAGE_VERSION
@@ -166,9 +133,6 @@ int main(int argc, char *argv[]) {
 
   MainWindow w(arguments, &instance, local_conf, global_conf);
   QObject::connect(&a, &MusikApplication::filesOpened, &instance, &IPC::Instance::load_files_received);
-#ifdef Q_OS_MACOS
-  QObject::connect(&a, &MusikApplication::activated, &w, &MainWindow::onAppActivated);
-#endif
 
   w.show();
 #ifdef ENABLE_CRASH_HANDLER

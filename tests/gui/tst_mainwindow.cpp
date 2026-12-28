@@ -45,7 +45,6 @@ private slots:
   void initTestCase();
   void cleanupTestCase();
   void buildsWithControlsAndViews();
-  void followCursorClickWritesConfig();
   void stopAfterCurrentUnchecksWhenPlaybackStops();
   void stopAfterCurrentStopsAtTheTrackEnd();
   void orderComboBoxKeyboardWritesConfig();
@@ -139,17 +138,6 @@ void TestMainWindow::buildsWithControlsAndViews() {
   QVERIFY(window->findChild<QComboBox *>(QStringLiteral("comboBoxLibraries")) != nullptr);
   QVERIFY(window->findChild<QLineEdit *>(QStringLiteral("treeViewSearch")) != nullptr);
   QVERIFY(window->statusBar() != nullptr);
-}
-
-void TestMainWindow::followCursorClickWritesConfig() {
-  auto *button = window->findChild<QToolButton *>(QStringLiteral("followCursorButton"));
-  QVERIFY(button != nullptr);
-  const bool expected = !button->isChecked();
-
-  QTest::mouseClick(button, Qt::LeftButton);
-
-  QCOMPARE(button->isChecked(), expected);
-  QCOMPARE(global->playbackFollowCursor(), expected);
 }
 
 void TestMainWindow::stopAfterCurrentUnchecksWhenPlaybackStops() {

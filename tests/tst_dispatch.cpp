@@ -45,7 +45,6 @@ private slots:
   void noProgress_stopsAfterOneUnsuccessfulPass();
   void playlistContentChanged_dropsAStalePreparedPick();
   void playlistContentChanged_stopsWhenThePlayingTrackIsGone();
-  void followCursor_jumpsToTheSelectionOnce();
   void stopAfterCurrent_stopsOnNaturalEnd();
   void stopAfterCurrent_beatsRepeatOne();
   void stopAfterCurrent_skipsPreparingTheNextTrack();
@@ -300,12 +299,10 @@ void TestDispatch::repeatOne_replaysOnlyOnNaturalEnd() {
 }
 
 void TestDispatch::repeatOne_preservesTheCursorUntilNext() {
-  global->savePlaybackFollowCursor(true);
   global->savePlaybackOrder("repeat one");
   loadPlaylist({"one", "two", "three"});
   startWith(0);
   dispatch->state().setSelected(playlist->tracks().at(2).uid());
-  dispatch->state().resetFolowedCursor();
   QSignalSpy played(dispatch.get(), &Playback::Dispatch::play);
 
   for (int i = 0; i < 2; ++i) {
@@ -318,7 +315,6 @@ void TestDispatch::repeatOne_preservesTheCursorUntilNext() {
   QCOMPARE(played.count(), 3);
   QCOMPARE(playedTitle(played, 2), QString("three"));
   dispatch->on_started(playlist->tracks().at(2));
-  QVERIFY(dispatch->state().followedCursor());
 }
 
 void TestDispatch::repeatOne_disablingPreparesAMissedBoundary() {
@@ -411,19 +407,6 @@ void TestDispatch::playlistContentChanged_stopsWhenThePlayingTrackIsGone() {
 
   QCOMPARE(stopped.count(), 1);
   QCOMPARE(unloaded.count(), 1);
-}
-
-void TestDispatch::followCursor_jumpsToTheSelectionOnce() {
-  global->savePlaybackFollowCursor(true);
-  loadPlaylist({"one", "two", "three"});
-  startWith(0);
-  dispatch->state().setSelected(playlist->tracks().at(2).uid());
-  dispatch->state().resetFolowedCursor();
-  QSignalSpy spy(dispatch.get(), &Playback::Dispatch::play);
-
-  dispatch->on_nextRequested();
-
-  QCOMPARE(playedTitle(spy), QString("three"));
 }
 
 void TestDispatch::precedence_resolvesTheEffectiveOrder_data() {
@@ -546,7 +529,6 @@ void TestDispatch::repeatOne_playingPlaylistOverrideBeatsGlobal() {
   playlist->setRandom(Playlist::Playlist::Sequential);
   dispatch->on_started(playlist->tracks().at(0));
   dispatch->state().setSelected(other->tracks().at(0).uid());
-  dispatch->state().setFollowedCursor();
   QSignalSpy prepared(dispatch.get(), &Playback::Dispatch::prepareNext);
   QSignalSpy played(dispatch.get(), &Playback::Dispatch::play);
 
@@ -567,7 +549,6 @@ void TestDispatch::repeatOne_ignoresTheSelectedPlaylistOverride() {
   other->setRandom(Playlist::Playlist::RepeatOne);
   dispatch->on_started(playlist->tracks().at(0));
   dispatch->state().setSelected(other->tracks().at(0).uid());
-  dispatch->state().setFollowedCursor();
   QSignalSpy prepared(dispatch.get(), &Playback::Dispatch::prepareNext);
   QSignalSpy played(dispatch.get(), &Playback::Dispatch::play);
 
@@ -588,7 +569,6 @@ void TestDispatch::noLoop_followsTheSelectedPlaylistOverride() {
   other->setRandom(Playlist::Playlist::SequentialNoLoop);
   dispatch->on_started(playlist->tracks().at(1));
   dispatch->state().setSelected(other->tracks().at(0).uid());
-  dispatch->state().setFollowedCursor();
   QSignalSpy played(dispatch.get(), &Playback::Dispatch::play);
   QSignalSpy stopped(dispatch.get(), &Playback::Dispatch::stop);
 
@@ -606,7 +586,6 @@ void TestDispatch::noLoop_selectedPlaylistOverrideBeatsGlobal() {
   other->setRandom(Playlist::Playlist::Sequential);
   dispatch->on_started(playlist->tracks().at(1));
   dispatch->state().setSelected(other->tracks().at(0).uid());
-  dispatch->state().setFollowedCursor();
   QSignalSpy played(dispatch.get(), &Playback::Dispatch::play);
   QSignalSpy stopped(dispatch.get(), &Playback::Dispatch::stop);
 

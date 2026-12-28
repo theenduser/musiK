@@ -66,7 +66,6 @@ musik_add_test(tst_cli)
 musik_add_test(tst_dropdirs)
 musik_add_test(tst_tracksmimedata)
 musik_add_test(tst_radiolibrary)
-musik_add_test(tst_sortpresets)
 musik_add_test(tst_ipcinstance)
 musik_add_test(tst_playbacklogmodel)
 musik_add_test(tst_modusoperandi)
@@ -94,16 +93,6 @@ target_compile_definitions(tst_radiocatalogresource PRIVATE
 
 if(ENABLE_UPDATE_CHECK)
   musik_add_test(tst_updatechecker)
-endif()
-
-# MPD data classes — defaults and the nullptr update guard, no server needed.
-# Everything that needs a live mpd lives in tests/mpd (ctest label "mpd").
-if(ENABLE_MPD_SUPPORT)
-  musik_add_test(tst_treeitem)
-  musik_add_test(tst_mpdentity)
-  musik_add_test(tst_mpdoutput)
-  musik_add_test(tst_mpdstatus)
-  musik_add_test(tst_mpdsong)
 endif()
 
 if(QT_VERSION_MAJOR GREATER_EQUAL 6)
@@ -141,7 +130,3 @@ if(ENABLE_GAPLESS)
 endif()
 
 add_subdirectory(gui)
-
-if(ENABLE_MPD_SUPPORT)
-  add_subdirectory(mpd)
-endif()

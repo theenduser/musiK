@@ -212,9 +212,7 @@ namespace Playlist {
       return {};
     }
     QString r = referenced;
-#ifndef Q_OS_WIN
     r.replace(QChar('\\'), QChar('/'));
-#endif
     const QString abs = QDir::isAbsolutePath(r) ? r : QDir(cue_dir).absoluteFilePath(r);
 
     {

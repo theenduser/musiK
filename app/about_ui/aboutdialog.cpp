@@ -72,9 +72,6 @@ AboutDialog::AboutDialog(Config::Global &global_c, Config::Local &local_c, QWidg
   os << libraryInfo("libebur128", "https://github.com/jiixyj/libebur128");
 #endif
   os << libraryInfo("Bootstrap Icons", "https://icons.getbootstrap.com/");
-#ifdef ENABLE_MPD_SUPPORT
-  os << libraryInfo("libmpdclient", "https://github.com/MusicPlayerDaemon/libmpdclient");
-#endif
 #ifdef ENABLE_CRASH_HANDLER
   os << libraryInfo("cpptrace", "https://github.com/jeremy-rifkin/cpptrace");
 #endif

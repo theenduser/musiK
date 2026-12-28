@@ -15,7 +15,6 @@
 namespace {
   constexpr char kKdeColorSchemeProperty[] = "KDE_COLOR_SCHEME_PATH";
 
-#ifndef Q_OS_MACOS
   // Mirrors Qt's private qt_fusionPalette(), which picks light/dark from the platform theme rather than from an argument
   QPalette fusionPalette(bool dark) {
     const QColor window_text = dark ? QColor(240, 240, 240) : QColor(Qt::black);
@@ -150,7 +149,6 @@ namespace {
   bool isDark(const QPalette &palette) {
     return palette.color(QPalette::Window).lightness() < 128;
   }
-#endif
 
   QString styleName(const QStyle *style) {
 #if QT_VERSION >= QT_VERSION_CHECK(6, 1, 0)
@@ -180,9 +178,6 @@ void ColorSchemeOverride::apply(Mode mode) {
 
   if (native_style.isEmpty()) {
     native_style = styleName(QApplication::style());
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-    native_palette = QApplication::palette();
-#endif
   }
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
@@ -190,7 +185,6 @@ void ColorSchemeOverride::apply(Mode mode) {
   scheme_requested = true;
 #endif
 
-#ifndef Q_OS_MACOS
   // QWindowsVistaStyle repaints any dark palette light
   if (dark && native_style.compare(QLatin1String("windowsvista"), Qt::CaseInsensitive) == 0) {
     QApplication::setStyle(QStringLiteral("Fusion"));
@@ -218,7 +212,6 @@ void ColorSchemeOverride::apply(Mode mode) {
     }
     palette_overridden = true;
   }
-#endif
 }
 
 void ColorSchemeOverride::restore() {

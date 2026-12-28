@@ -141,11 +141,7 @@ void TestLibrary::selectNewFolder(const QString &name) {
 }
 
 void TestLibrary::pressDelete(bool permanent) {
-#ifdef Q_OS_MACOS
-  QTest::keyClick(&view, Qt::Key_Backspace, permanent ? Qt::KeyboardModifiers(Qt::ControlModifier | Qt::AltModifier) : Qt::KeyboardModifiers(Qt::ControlModifier));
-#else
   QTest::keyClick(&view, Qt::Key_Delete, permanent ? Qt::ShiftModifier : Qt::NoModifier);
-#endif
 }
 
 void TestLibrary::answerModal(const std::function<void(QDialog *)> &answer) {

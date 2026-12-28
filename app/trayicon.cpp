@@ -6,13 +6,7 @@
 #include <QStyle>
 
 TrayIcon::TrayIcon(QMainWindow *parent) : QObject(parent) {
-#ifdef Q_OS_MACOS
-  QIcon icon(QStringLiteral(":/app/resources/icons/musik-template.svg"));
-  icon.setIsMask(true);
-  trayicon = new QSystemTrayIcon(icon, parent);
-#else
   trayicon = new QSystemTrayIcon(parent->windowIcon(), parent);
-#endif
   trayicon->setToolTip(tr("Stopped"));
   menu = new QMenu(parent);
 
@@ -52,14 +46,9 @@ TrayIcon::TrayIcon(QMainWindow *parent) : QObject(parent) {
   trayicon->setContextMenu(menu);
   trayicon->show();
   connect(trayicon, &QSystemTrayIcon::activated, this, [=](QSystemTrayIcon::ActivationReason reason) {
-#ifdef Q_OS_MACOS
-    // setContextMenu() attaches a native NSMenu that AppKit opens on click. Popping our QMenu on top would stack two menus.
-    Q_UNUSED(reason)
-#else
     if (reason == QSystemTrayIcon::Trigger) {
       emit clicked();
     }
-#endif
   });
 }
 

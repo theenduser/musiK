@@ -2,16 +2,12 @@
 
 #include "backgroundtasks.h"
 #include "backgroundtasksbutton.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "directory_ui/addmpddialog.h"
-#endif
 #include "directory_ui/radiostationsdialog.h"
 #include "icons.h"
 #include "modusoperandi.h"
 #include "playback_log_ui/playbacklogdialog.h"
 #include "playback_log_ui/playbackloguicontroller.h"
 #include "slidingbanner.h"
-#include "sort_ui/sortingpresetsdialog.h"
 
 #include <QLabel>
 #include <QLineEdit>
@@ -37,16 +33,10 @@ class TestSmallDialogs : public QObject {
 private slots:
   void initTestCase();
   void cleanup();
-  void sortingPresetsFormatsTheList();
-  void sortingPresetsAddAndRemoveAreGuarded();
-  void sortingPresetsTestEmitsTheCriteria();
   void playbackLogDropsEmptyStreamsAndDuplicates();
   void playbackLogSizeFallsBackTo100();
   void playbackLogDialogLabelsAndJump();
   void radioStationsTableMirrorsTheVector();
-#ifdef ENABLE_MPD_SUPPORT
-  void addMpdDialogRoundTripsTheUrl();
-#endif
   void backgroundTasksButtonFollowsTheTaskList();
   void everyIconResolves();
 
@@ -73,56 +63,6 @@ void TestSmallDialogs::cleanup() {
 
 void TestSmallDialogs::openConfig() {
   global = std::make_unique<Config::Global>();
-}
-
-void TestSmallDialogs::sortingPresetsFormatsTheList() {
-  SortingPresetsDialog dlg({SortingPreset("", "Artist"),
-                            SortingPreset("Album view", "Album / Title"),
-                            SortingPreset("Title", "Title")});
-  auto *list = dlg.findChild<QListView *>(QStringLiteral("listViewPresets"));
-
-  QCOMPARE(list->model()->rowCount(), 3);
-  QCOMPARE(list->model()->index(0, 0).data().toString(), QString("Artist"));
-  QCOMPARE(list->model()->index(1, 0).data().toString(), QString("Album / Title (Album view)"));
-  // A name equal to the criteria is not repeated.
-  QCOMPARE(list->model()->index(2, 0).data().toString(), QString("Title"));
-}
-
-void TestSmallDialogs::sortingPresetsAddAndRemoveAreGuarded() {
-  SortingPresetsDialog dlg({SortingPreset("", "Artist")});
-  auto *list = dlg.findChild<QListView *>(QStringLiteral("listViewPresets"));
-  auto *line = dlg.findChild<QLineEdit *>(QStringLiteral("lineEditNewPreset"));
-
-  dlg.findChild<QPushButton *>(QStringLiteral("buttonAdd"))->click();
-  QCOMPARE(dlg.currentPresets().size(), 1);
-
-  line->setText("Year / Album");
-  dlg.findChild<QPushButton *>(QStringLiteral("buttonAdd"))->click();
-  QCOMPARE(dlg.currentPresets().size(), 2);
-  QCOMPARE(list->model()->rowCount(), 2);
-
-  // Nothing selected: remove is a no-op.
-  dlg.findChild<QPushButton *>(QStringLiteral("buttonRemove"))->click();
-  QCOMPARE(dlg.currentPresets().size(), 2);
-
-  list->setCurrentIndex(list->model()->index(0, 0));
-  dlg.findChild<QPushButton *>(QStringLiteral("buttonRemove"))->click();
-  QCOMPARE(dlg.currentPresets().size(), 1);
-  QCOMPARE(dlg.currentPresets().first().second, QString("Year / Album"));
-}
-
-void TestSmallDialogs::sortingPresetsTestEmitsTheCriteria() {
-  SortingPresetsDialog dlg({});
-  QSignalSpy spy(&dlg, &SortingPresetsDialog::triggeredSort);
-  auto *test = dlg.findChild<QPushButton *>(QStringLiteral("buttonTest"));
-
-  test->click();
-  QCOMPARE(spy.count(), 0);
-
-  dlg.findChild<QLineEdit *>(QStringLiteral("lineEditNewPreset"))->setText("-Year");
-  test->click();
-  QCOMPARE(spy.count(), 1);
-  QCOMPARE(spy.first().first().toString(), QString("-Year"));
 }
 
 void TestSmallDialogs::playbackLogDropsEmptyStreamsAndDuplicates() {
@@ -205,23 +145,6 @@ void TestSmallDialogs::radioStationsTableMirrorsTheVector() {
   QCOMPARE(table->rowCount(), 1);
 }
 
-#ifdef ENABLE_MPD_SUPPORT
-void TestSmallDialogs::addMpdDialogRoundTripsTheUrl() {
-  DirectoryUi::AddMpdDialog dlg(modus->mpd_client);
-
-  dlg.setUrl("mpd://host:6600");
-  QCOMPARE(dlg.url(), QString("mpd://host:6600"));
-
-  // A bare host gets the scheme prepended.
-  auto *host = dlg.findChildren<QLineEdit *>().first();
-  host->setText("otherhost:6601");
-  QCOMPARE(dlg.url(), QString("mpd://otherhost:6601"));
-
-  dlg.setUrl("mpd://user:secret@host:6600");
-  QVERIFY(dlg.url().contains("secret"));
-  QCOMPARE(QUrl(dlg.url()).host(), QString("host"));
-}
-#endif
 
 void TestSmallDialogs::backgroundTasksButtonFollowsTheTaskList() {
   BackgroundTasks tasks;

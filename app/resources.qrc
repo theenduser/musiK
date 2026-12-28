@@ -10,8 +10,6 @@
         <file alias="app/resources/icons/64x64/musik.png">resources/icons/64x64/musik.png</file>
         <file alias="app/resources/icons/256x256/musik.png">resources/icons/256x256/musik.png</file>
         <file alias="app/resources/icons/musik-template.svg">resources/icons/musik-template.svg</file>
-        <file alias="app/resources/icons/dock/musik-base.png">resources/icons/dock/musik-base.png</file>
-        <file alias="app/resources/icons/dock/musik-dots.png">resources/icons/dock/musik-dots.png</file>
         <file alias="app/resources/radio/radio.json">resources/radio/radio.json</file>
         <file alias="app/resources/translations/sr.qm">resources/translations/sr.qm</file>
         <file alias="app/resources/translations/ja.qm">resources/translations/ja.qm</file>

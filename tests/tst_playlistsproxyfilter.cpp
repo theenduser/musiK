@@ -87,18 +87,7 @@ void TestPlaylistsProxyFilter::itemAt_mapsThroughTheProxy() {
 }
 
 void TestPlaylistsProxyFilter::switchTo_localfsReloadsFromConfig() {
-#ifdef ENABLE_MPD_SUPPORT
-  QVERIFY(proxy->persist());
-  QSignalSpy spy(proxy.get(), &PlaylistsUi::ProxyFilterModel::asyncLoadFinished);
-
-  modus->set(ModusOperandi::MODUS_MPD);
-  modus->set(ModusOperandi::MODUS_LOCALFS);
-
-  QVERIFY(spy.wait());
-  QCOMPARE(proxy->rowCount(), 2);
-#else
   QSKIP("mpd support disabled");
-#endif
 }
 
 void TestPlaylistsProxyFilter::onRename_isANoOpOutsideMpd() {

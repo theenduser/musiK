@@ -29,13 +29,6 @@
         </widget>
        </item>
        <item>
-        <widget class="QPushButton" name="pushButtonAddMpd">
-         <property name="text">
-          <string>Add mpd</string>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QPushButton" name="pushButtonEdit">
          <property name="text">
           <string>Edit</string>

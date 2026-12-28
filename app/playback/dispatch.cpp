@@ -102,29 +102,7 @@ namespace Playback {
     return current_playlist->tracks().at(next);
   }
 
-  Track Dispatch::followCursorNext() const {
-    if (!global_conf.playbackFollowCursor()) {
-      return Track();
-    }
-    auto selected_playlist = playlists->playlistByTrackUid(player_state.selectedTrack());
-    if (selected_playlist == nullptr) {
-      return Track();
-    }
-    Track selected_track = selected_playlist->trackBy(player_state.selectedTrack());
-    if (!player_state.followedCursor() && player_state.playingTrack() != selected_track.uid()) {
-      return selected_track;
-    }
-    return Track();
-  }
-
   void Dispatch::on_nextRequested(bool no_progress) {
-    Track follow = followCursorNext();
-    if (follow.uid() != 0) {
-      consecutive_skips = 0;
-      playTrack(follow);
-      return;
-    }
-
     if (no_progress) {
       // Bound automatic retries even when the playlist wraps or shuffles.
       const auto playlist = playlists->playlistByTrackUid(player_state.playingTrack());
@@ -234,12 +212,9 @@ namespace Playback {
       return;
     }
 
-    Track candidate = followCursorNext();
-    bool ok = candidate.uid() != 0;
+    bool ok = false;
     bool should_stop = false;
-    if (!ok) {
-      candidate = computeNextTrack(ok, should_stop);
-    }
+    const Track candidate = computeNextTrack(ok, should_stop);
     if (ok && !should_stop) {
       pending_next.set(player_state.playingTrack(), candidate);
       pending_random_mode = isRandomMode(playlists->playlistByTrackUid(player_state.selectedTrack()));
@@ -372,10 +347,6 @@ namespace Playback {
   void Dispatch::on_started(const Track &t) {
     if (about_to_finish_uid != t.uid()) {
       about_to_finish_uid = 0;
-    }
-    // started also fires on resume and on a repeat-one replay: only a different track fulfils the cursor
-    if (t.uid() != player_state.playingTrack()) {
-      player_state.setFollowedCursor();
     }
     player_state.setPlaying(t.uid());
   }

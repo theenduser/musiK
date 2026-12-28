@@ -4,9 +4,6 @@
 #include "radiostationsdialog.h"
 #include "sysinfo.h"
 #include "sandboxnotice.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "addmpddialog.h"
-#endif
 
 #include <QFileDialog>
 #include <QInputDialog>
@@ -64,19 +61,6 @@ void DirectorySettings::on_pushButtonAddFolder_clicked() {
   model.setStringList(existing);
 }
 
-void DirectorySettings::on_pushButtonAddMpd_clicked() {
-#ifdef ENABLE_MPD_SUPPORT
-  DirectoryUi::AddMpdDialog dlg(modus_operandi.mpd_client);
-  if (dlg.exec() == QDialog::Accepted) {
-    auto url = dlg.url();
-    auto existing = model.stringList();
-    existing.append(url);
-    model.setStringList(existing);
-  }
-#endif
-}
-
-
 void DirectorySettings::on_pushButtonRadioStations_clicked() {
   editRadioStations();
 }
@@ -112,23 +96,9 @@ void DirectorySettings::on_pushButtonEdit_clicked() {
     return;
   }
 
-  QString replacement;
-  if (current.startsWith("mpd://")) {
-#ifdef ENABLE_MPD_SUPPORT
-    DirectoryUi::AddMpdDialog dlg(modus_operandi.mpd_client);
-    dlg.setUrl(current);
-    if (dlg.exec() != QDialog::Accepted) {
-      return;
-    }
-    replacement = dlg.url();
-#else
-    return; // cannot edit an mpd entry without mpd support
-#endif
-  } else {
-    replacement = QFileDialog::getExistingDirectory(this, QString(), current);
-    if (replacement.isEmpty()) {
-      return;
-    }
+  const QString replacement = QFileDialog::getExistingDirectory(this, QString(), current);
+  if (replacement.isEmpty()) {
+    return;
   }
 
   list[idx.row()] = replacement;

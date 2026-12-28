@@ -339,9 +339,6 @@ namespace PlaylistUi {
     if (event->type() == QEvent::KeyPress) {
       QKeyEvent* keyevent = dynamic_cast<QKeyEvent*>(event);
       if (keyevent->key() == Qt::Key_Delete
-#ifdef Q_OS_MACOS
-          || keyevent->key() == Qt::Key_Backspace
-#endif
          ) {
         removeSelectedTracks();
       } else if (keyevent->key() == Qt::Key_I && keyevent->modifiers().testFlag(Qt::ControlModifier)) {

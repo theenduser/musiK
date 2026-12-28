@@ -3,7 +3,6 @@
 
 #include "storage.h"
 #include "singleinstanceguard.h"
-#include "sort_ui/sortingpresetsdialog.h"
 #include "playlist_ui/columnsconfig.h"
 #include "radio/station.h"
 
@@ -21,8 +20,6 @@ namespace Config {
 
     bool sync();
 
-    bool playbackFollowCursor() const;
-    void savePlaybackFollowCursor(bool arg);
 
     QString playbackOrder() const;
     void savePlaybackOrder(const QString &arg);
@@ -60,8 +57,6 @@ namespace Config {
     bool disableDockIconAnimation() const;
     void saveDisableDockIconAnimation(bool arg);
 
-    QList<SortingPreset> sortPresets() const;
-    bool saveSortPresets(const QList<SortingPreset> &arg);
 
     QString language() const;
     void saveLanguage(const QString &arg);

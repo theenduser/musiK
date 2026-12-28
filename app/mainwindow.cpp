@@ -137,9 +137,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupUiSettings();
 
   setupPlaybackDispatch();
-#ifdef ENABLE_MPD_SUPPORT
-  setupMpdOrder();
-#endif
   setupStatusBar();
   setupTrayIcon();
   setupOrderButtons();
@@ -147,22 +144,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupFilters();
   setupPlayPauseButton();
   setupResume();
-  setupFollowCursorButton();
   setupStopAfterCurrentButton();
   setupMainMenu();
   setupShortcuts();
-#ifdef Q_OS_MACOS
-  setupMacMenuBar();
-  setupMacMediaControls();
-  setupMacDockMenu();
-  setupMacDockIcon();
-#endif
-#ifdef SMTC_ENABLE
-  setupWindowsMediaControls();
-#endif
-#ifdef Q_OS_WIN
-  setupWindowsTaskbar();
-#endif
 #if defined(MPRIS_ENABLE)
   setupMpris();
 #endif
@@ -206,12 +190,7 @@ void MainWindow::toggleHidden() {
     showWindow();
     return;
   }
-#ifdef Q_OS_WIN
-  // Clicking the tray icon deactivates the app on Windows, so isActiveWindow() is never true here.
-  const bool hideable = !isHidden() && !isMinimized();
-#else
   const bool hideable = !isHidden() && !isMinimized() && isActiveWindow();
-#endif
   if (hideable) {
     hide();
   } else {
@@ -264,20 +243,11 @@ void MainWindow::setupUiSettings() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-#ifdef Q_OS_MACOS
-  // Native Mac idiom for a media player: the red button / Cmd-W hides the window and playback keeps going; only Cmd-Q (requestQuit) really quits.
-  if (!quitting) {
-    hide();
-    event->ignore();
-    return;
-  }
-#else
   if (!quitting && trayicon != nullptr && global_conf.trayIconEnabled() && global_conf.minimizeToTray()) {
     hide();
     event->ignore();
     return;
   }
-#endif
   // remember what was playing (or paused) so the next start can pick it up again
   if (!player->isStopped() && !progress_path.isEmpty()) {
     local_conf.saveResumeTrackPath(progress_path);
@@ -307,23 +277,8 @@ void MainWindow::closeEvent(QCloseEvent *event) {
 void MainWindow::requestQuit() {
   quitting = true;
   close();
-#ifdef Q_OS_MACOS
-  // quitOnLastWindowClosed is off on macOS (see main.cpp) so closing windows no longer ends the event loop — quit explicitly.
-  qApp->quit();
-#endif
 }
 
-#ifdef Q_OS_MACOS
-void MainWindow::onAppActivated() {
-  // Dock click while window is hidden: restore it. Also fires on Cmd-Tab — harmless because the window is then already visible.
-  if (isHidden()) {
-    setWindowState(windowState() & ~Qt::WindowMinimized);
-    show();
-    raise();
-    activateWindow();
-  }
-}
-#endif
 
 void MainWindow::setupOrderButtons() {
   // Two toggle buttons: neither pressed = play the playlist in order and loop (the default),
@@ -360,11 +315,6 @@ void MainWindow::setupOrderButtons() {
 #if defined(MPRIS_ENABLE)
     if (mpris) {
       mpris->on_shuffleChanged(order == Playlist::Playlist::Random);
-    }
-#endif
-#ifdef ENABLE_MPD_SUPPORT
-    if (mpd_order != nullptr) {
-      mpd_order->onOrderChanged();
     }
 #endif
     applyRepeatOneChange(was_repeat_one);
@@ -589,11 +539,6 @@ void MainWindow::applyRepeatOneChange(bool was_repeat_one) {
   } else {
     dispatch->on_repeatOneDisabled();
   }
-#ifdef ENABLE_MPD_SUPPORT
-  if (mpd_order != nullptr && modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-    mpd_order->updateByTrackUid(player->currentTrack().uid());
-  }
-#endif
 }
 
 #if defined(MPRIS_ENABLE)
@@ -608,35 +553,8 @@ void MainWindow::setupMpris() {
 }
 #endif
 
-#ifdef Q_OS_MACOS
-void MainWindow::setupMacMediaControls() {
-  mac_media = new MacMediaControls(player, this);
-}
 
-void MainWindow::setupMacDockMenu() {
-  mac_dock = new MacDockMenu(player, this);
-}
 
-void MainWindow::setupMacDockIcon() {
-  mac_dock_icon = new MacDockIcon(global_conf, this);
-  connect(player, &Playback::Controller::started, mac_dock_icon, &MacDockIcon::start);
-  connect(player, &Playback::Controller::paused, mac_dock_icon, &MacDockIcon::pause);
-  connect(player, &Playback::Controller::stopped, mac_dock_icon, &MacDockIcon::stop);
-}
-#endif
-
-#ifdef SMTC_ENABLE
-void MainWindow::setupWindowsMediaControls() {
-  win_media = new WindowsMediaControls(player, this, this);
-}
-#endif
-
-#ifdef Q_OS_WIN
-void MainWindow::setupWindowsTaskbar() {
-  win_taskbar = new WindowsTaskbar(player, this, this);
-  connect(static_cast<MusikApplication *>(qApp), &MusikApplication::paletteChanged, win_taskbar, &WindowsTaskbar::refresh);
-}
-#endif
 
 QAction *MainWindow::createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button) {
   auto *action = new QAction(Icons::get(icon), text, this);
@@ -645,16 +563,6 @@ QAction *MainWindow::createToggleAction(const QString &text, Icons::Icon icon, Q
   button->setDefaultAction(action);
   button->setToolButtonStyle(Qt::ToolButtonIconOnly);
   return action;
-}
-
-void MainWindow::setupFollowCursorButton() {
-  follow_cursor_action = createToggleAction(tr("Playback follows cursor"), Icons::Icon::FollowCursor, ui->followCursorButton);
-  ui->followCursorButton->hide();
-  follow_cursor_action->setChecked(global_conf.playbackFollowCursor());
-  connect(follow_cursor_action, &QAction::toggled, this, [=](bool on) {
-    global_conf.savePlaybackFollowCursor(on);
-    global_conf.sync();
-  });
 }
 
 void MainWindow::setupStopAfterCurrentButton() {
@@ -679,11 +587,6 @@ void MainWindow::setupStopAfterCurrentButton() {
   connect(stop_after_current_action, &QAction::toggled, ui->stopButton, &QToolButton::setChecked);
   connect(dispatch, &Playback::Dispatch::stopAfterCurrentChanged, this, [=](bool on) {
     stop_after_current_action->setChecked(on);
-#ifdef ENABLE_MPD_SUPPORT
-    if (mpd_order != nullptr && modus_operandi.get() == ModusOperandi::MODUS_MPD) {
-      mpd_order->updateByTrackUid(player->currentTrack().uid());
-    }
-#endif
   });
 }
 
@@ -695,9 +598,6 @@ void MainWindow::setupControlsToolBar() {
   controls_toolbar->setMovable(local_conf.toolbarMovable());
   controls_toolbar->addWidget(ui->topControls);
   addToolBar(Qt::TopToolBarArea, controls_toolbar);
-#ifdef Q_OS_MACOS
-  setUnifiedTitleAndToolBarOnMac(true);
-#endif
 
   lock_toolbar_action = new QAction(tr("Lock toolbar"), this);
   lock_toolbar_action->setCheckable(true);
@@ -826,18 +726,11 @@ void MainWindow::setupPlaybackDispatch() {
 
   connect(playlist, &PlaylistUi::Controller::selected, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    dispatch->state().resetFolowedCursor();
     showSelectedWaveform();
-#ifdef ENABLE_MPD_SUPPORT
-    if (mpd_order != nullptr) {
-      mpd_order->onTrackSelected(track);
-    }
-#endif
   });
 
   connect(playlist, &PlaylistUi::Controller::cursorRestored, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    dispatch->state().setFollowedCursor();
     showSelectedWaveform();
   });
 
@@ -1202,12 +1095,6 @@ void MainWindow::applyEqForDevice(const QByteArray &device_id) {
 }
 #endif
 
-#ifdef ENABLE_MPD_SUPPORT
-void MainWindow::setupMpdOrder() {
-  mpd_order = new Playback::Mpd::PlaybackOrder(global_conf, modus_operandi.mpd_client, playlists, dispatch, this);
-  connect(player, &Playback::Controller::started, mpd_order, &Playback::Mpd::PlaybackOrder::updateByTrack);
-}
-#endif
 
 void MainWindow::preloadPlaylist(const QStringList &args) {
   if (modus_operandi.get() != ModusOperandi::MODUS_LOCALFS) {
@@ -1251,9 +1138,3 @@ void MainWindow::cancelPreload() {
   }
 }
 
-#ifdef Q_OS_MACOS
-void MainWindow::setupMacMenuBar() {
-  mac_menubar = new MacMenuBar(this, global_conf, local_conf, shortcuts, player, modus_operandi, sort_menu,
-                               cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), lock_toolbar_action, follow_cursor_action, stop_after_current_action);
-}
-#endif

@@ -37,7 +37,6 @@ namespace {
       case Icons::Icon::Spinner:       return QStringLiteral("process-working");
       case Icons::Icon::Radio:         return QStringLiteral("audio-radio");
       case Icons::Icon::DynamicRange:  return QStringLiteral("view-statistics");
-      case Icons::Icon::FollowCursor:  return QStringLiteral("go-jump");
       case Icons::Icon::OrderRandom:   return QStringLiteral("media-playlist-shuffle");
       case Icons::Icon::OrderNoLoop:   return QStringLiteral("media-playlist-normal");
       case Icons::Icon::SortAscending: return QStringLiteral("view-sort-ascending");

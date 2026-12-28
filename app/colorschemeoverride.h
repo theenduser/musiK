@@ -19,9 +19,6 @@ private:
   bool scheme_requested = false;
   bool style_swapped = false;
   bool palette_overridden = false;
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-  QPalette native_palette;
-#endif
 };
 
 #endif // COLORSCHEMEOVERRIDE_H

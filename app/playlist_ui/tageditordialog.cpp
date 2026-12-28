@@ -119,13 +119,8 @@ TagEditorDialog::TagEditorDialog(const QVector<Track> &tracks,
   ui->navContainer->setVisible(navigable);
 
   if (navigable) {
-#ifdef Q_OS_MACOS
-    const QKeySequence prevSeq(Qt::CTRL | Qt::Key_BracketLeft);
-    const QKeySequence nextSeq(Qt::CTRL | Qt::Key_BracketRight);
-#else
     const QKeySequence prevSeq(Qt::ALT | Qt::Key_Left);
     const QKeySequence nextSeq(Qt::ALT | Qt::Key_Right);
-#endif
     ui->previousButton->setText(tr("Previous") + "  (" + prevSeq.toString(QKeySequence::NativeText) + ")");
     ui->nextButton->setText(tr("Next") + "  (" + nextSeq.toString(QKeySequence::NativeText) + ")");
     ui->previousButton->setAutoDefault(false);

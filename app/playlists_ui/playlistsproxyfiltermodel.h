@@ -3,9 +3,6 @@
 
 #include "playlistsmodel.h"
 #include "modusoperandi.h"
-#ifdef ENABLE_MPD_SUPPORT
-  #include "mpd/playlistsmodel.h"
-#endif
 
 #include <QObject>
 #include <QSortFilterProxyModel>
@@ -39,9 +36,6 @@ namespace PlaylistsUi {
   private:
     ModusOperandi &modus_operandi;
     Model *localfs;
-#ifdef ENABLE_MPD_SUPPORT
-    Mpd::Model *mpd;
-#endif
   };
 }
 
