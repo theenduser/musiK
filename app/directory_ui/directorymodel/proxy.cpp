@@ -39,6 +39,10 @@ namespace DirectoryUi {
       return mapFromSource(localfs->rootIndex());
     }
 
+    QModelIndex Proxy::indexOf(const QString &path) const {
+      return radio_active ? QModelIndex() : mapFromSource(localfs->index(path));
+    }
+
     QString Proxy::filePath(const QModelIndex &index) const {
       if (radio_active) {
         return radio->filePath(mapToSource(index));

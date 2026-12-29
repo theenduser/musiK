@@ -27,6 +27,7 @@ namespace PlaylistsUi {
     std::shared_ptr<Playlist::Playlist> playlistByName(const QString &name) const;
     std::shared_ptr<Playlist::Playlist> currentPlaylist() const;
     int playlistsCount() const;
+    void setMultiple(bool on);
 
   public slots:
     void on_createPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);
@@ -58,6 +59,7 @@ namespace PlaylistsUi {
   private:
     QTabBar *tabs;
     bool moving = false;
+    bool multiple = true;
     BackgroundTasks *tasks;
     quint64 load_task = 0;
     ProxyFilterModel *proxy;

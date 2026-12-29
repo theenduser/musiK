@@ -44,6 +44,14 @@ namespace DirectoryUi {
     view->setIconSize(QSize(24, 24));
 
     restore_scroll_once = true;
+    expanded_paths = local_conf.libraryExpandedPaths();
+    scroll_timer = new QTimer(this);
+    scroll_timer->setSingleShot(true);
+    scroll_timer->setInterval(200);
+    connect(scroll_timer, &QTimer::timeout, this, [=] {
+      restore_scroll_once = false;
+      view->verticalScrollBar()->setValue(local_conf.libraryViewScrollPosition());
+    });
 
     model = new DirectoryModel::Proxy(global_conf, this);
     view->setItemDelegate(new RadioDelegate(this));
@@ -53,6 +61,34 @@ namespace DirectoryUi {
       view->setRootIndex(model->rootIndex());
       view->setHeaderHidden(true);
       view->setContextMenuPolicy(Qt::CustomContextMenu);
+    });
+
+    // restore the expanded folders: whenever a folder has loaded, expand its saved subfolders (which makes them load in turn)
+    connect(model, &DirectoryUi::DirectoryModel::Proxy::directoryLoaded, this, [=](const QString &dir) {
+      const QString loaded = QDir::cleanPath(dir);
+      for (const QString &path : std::as_const(expanded_paths)) {
+        if (QFileInfo(path).absolutePath() == loaded) {
+          const auto index = model->indexOf(path);
+          if (index.isValid()) {
+            view->expand(index);
+          }
+        }
+      }
+      if (restore_scroll_once) {
+        scroll_timer->start(); // restore the scroll position once the tree has stopped growing
+      }
+    });
+    connect(view, &QTreeView::expanded, this, [=](const QModelIndex &index) {
+      const QString path = model->filePath(index);
+      if (!model->isRadioActive() && !expanded_paths.contains(path)) {
+        expanded_paths << path;
+        local_conf.saveLibraryExpandedPaths(expanded_paths);
+      }
+    });
+    connect(view, &QTreeView::collapsed, this, [=](const QModelIndex &index) {
+      if (!model->isRadioActive() && expanded_paths.removeAll(model->filePath(index)) > 0) {
+        local_conf.saveLibraryExpandedPaths(expanded_paths);
+      }
     });
 
     auto stored_paths = local_conf.libraryPaths();
@@ -105,7 +141,9 @@ namespace DirectoryUi {
     view->installEventFilter(this);
 
     connect(view->verticalScrollBar(), &QScrollBar::valueChanged, this, [=](int val) {
-      local_conf.saveLibraryViewScrollPosition(val);
+      if (!restore_scroll_once) { // wait until the saved position has been restored
+        local_conf.saveLibraryViewScrollPosition(val);
+      }
     });
 
     connect(view, &QTreeView::doubleClicked, this, &Controller::on_doubleclick);
@@ -219,11 +257,6 @@ namespace DirectoryUi {
       }
       if (me->button() == Qt::BackButton) {
         search->clear();
-      }
-    } else if (event->type() == QEvent::WindowActivate) {
-      if (restore_scroll_once) {
-        restore_scroll_once = false;
-        view->verticalScrollBar()->setValue(local_conf.libraryViewScrollPosition());
       }
     }
 

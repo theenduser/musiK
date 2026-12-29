@@ -76,12 +76,22 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   library_tabs->setDocumentMode(true);
   library_tabs->setExpanding(true);
   library_tabs->setElideMode(Qt::ElideRight);
-  ui->verticalLayout->insertWidget(0, library_tabs);
+  auto *library_row = new QHBoxLayout;
+  library_row->setContentsMargins(0, 0, 0, 0);
+  library_row->setSpacing(0);
+  library_row->addWidget(library_tabs, 1);
+  library_row->addWidget(ui->toolButtonLibrarySort);
+  ui->verticalLayout->insertLayout(0, library_row);
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
   playlist_tabs = new QTabBar(this);
   ui->verticalLayout_3->insertWidget(0, playlist_tabs);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
+  playlists->setMultiple(local_conf.playlistsEnabled());
+  playlist_tabs->setMinimumHeight(library_tabs->sizeHint().height());
+  auto retain = playlist_tabs->sizePolicy();
+  retain.setRetainSizeWhenHidden(true);
+  playlist_tabs->setSizePolicy(retain);
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
@@ -336,13 +346,7 @@ void MainWindow::setupBottomBar() {
     button->setIconSize(QSize(16, 16));
   }
 
-  // The status bar has three columns: the library sort button on the left, the playback text in the middle and
-  // the order buttons on the right. The left and right columns get the same width, so the text is always centered.
-  auto *left = new QWidget(this);
-  auto *left_layout = new QHBoxLayout(left);
-  left_layout->setContentsMargins(0, 0, 0, 0);
-  left_layout->addWidget(ui->toolButtonLibrarySort);
-  left_layout->addStretch(1);
+  // Status bar: the playback info on the left, the order buttons on the right.
 
   // middle column: technical info | ReplayGain (the bar only shows while both are there)
   status_separator = new QLabel(QStringLiteral("|"), this);
@@ -358,6 +362,8 @@ void MainWindow::setupBottomBar() {
   status_label_replaygain->installEventFilter(this);
 #endif
 
+  center_layout->addStretch(1);
+
   auto *right = new QWidget(this);
   auto *right_layout = new QHBoxLayout(right);
   right_layout->setContentsMargins(0, 0, 0, 0);
@@ -369,15 +375,12 @@ void MainWindow::setupBottomBar() {
   right_layout->addWidget(ui->orderNoLoopButton);
   right_layout->addWidget(ui->orderRandomButton);
 
-  left->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-  right->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
 
   auto *bar = new QWidget(this);
   auto *bar_layout = new QHBoxLayout(bar);
   bar_layout->setContentsMargins(8, 0, 8, 0);
-  bar_layout->addWidget(left, 1);
-  bar_layout->addWidget(center, 0);
-  bar_layout->addWidget(right, 1);
+  bar_layout->addWidget(center, 1);
+  bar_layout->addWidget(right, 0);
   ui->statusbar->addWidget(bar, 1);
 
   // keep everything a little way off the window border
@@ -671,7 +674,15 @@ void MainWindow::setupMainMenu() {
     local_conf.sync();
     library->refreshTabs();
   });
-  main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), radio_action });
+  auto *playlists_action = new QAction(tr("Playlists (pluribus)"), this);
+  playlists_action->setCheckable(true);
+  playlists_action->setChecked(local_conf.playlistsEnabled());
+  connect(playlists_action, &QAction::toggled, this, [this](bool on) {
+    local_conf.savePlaylistsEnabled(on);
+    local_conf.sync();
+    playlists->setMultiple(on);
+  });
+  main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), playlists_action, radio_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }

@@ -11,7 +11,7 @@
 #include <QStyle>
 
 StatusBarLabel::StatusBarLabel(QWidget *parent) : QLabel(parent) {
-  setAlignment(Qt::AlignCenter);
+  setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
   on_playerStopped();
   setContextMenuPolicy(Qt::CustomContextMenu);
   connect(this, &QLabel::customContextMenuRequested, this, &StatusBarLabel::on_contextMenu);
@@ -24,7 +24,7 @@ void StatusBarLabel::on_playerStopped() {
 }
 
 void StatusBarLabel::on_playerStarted(const Track &track) {
-  _state = tr("Playing");
+  _state.clear(); // playing is the default and needs no label
   _bits_per_sample = track.isStream() ? 0 : Track::audioPropertiesOf(track.path()).bits_per_sample;
   auto t = _state + trackInfo(track);
   _stream_buffer = 0;
@@ -32,7 +32,7 @@ void StatusBarLabel::on_playerStarted(const Track &track) {
 }
 
 void StatusBarLabel::on_playerPaused(const Track &track) {
-  _state = tr("Paused");
+  _state.clear();
   auto t = _state + trackInfo(track);
   showText(t);
 }
@@ -98,7 +98,7 @@ void StatusBarLabel::on_contextMenu(const QPoint &pos) {
 }
 
 QString StatusBarLabel::trackInfo(const Track &t) const {
-  auto c = ": " + t.formattedAudioInfo(_bits_per_sample);
+  auto c = (_state.isEmpty() ? QString() : QStringLiteral(": ")) + t.formattedAudioInfo(_bits_per_sample);
   if (_stream_buffer > 0) {
     c += QString(" | %1 %2").arg(tr("stream buffer")).arg(humanized_bytes(_stream_buffer));
   }

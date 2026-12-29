@@ -26,6 +26,7 @@ namespace DirectoryUi {
 
       QModelIndex rootIndex() const;
       QString filePath(const QModelIndex &index) const;
+      QModelIndex indexOf(const QString &path) const;
       void filter(const QString &filter);
 
       QVector<Track> tracksAt(const QModelIndexList &indexes) const;

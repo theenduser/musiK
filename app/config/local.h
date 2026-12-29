@@ -28,6 +28,8 @@ namespace Config {
 
     bool radioEnabled() const;
     bool saveRadioEnabled(bool v);
+    bool playlistsEnabled() const;
+    bool savePlaylistsEnabled(bool v);
 
     bool disableQhotkey() const;
     bool saveDisableQhotkey(bool v);
@@ -44,6 +46,8 @@ namespace Config {
 
     int currentLibraryPath() const;
     bool saveCurrentLibraryPath(int arg);
+    QStringList libraryExpandedPaths() const;
+    bool saveLibraryExpandedPaths(const QStringList &arg);
 
     int libraryViewScrollPosition() const;
     bool saveLibraryViewScrollPosition(int val);

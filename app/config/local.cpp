@@ -42,6 +42,14 @@ namespace Config {
     return storage.getIntList("splitter_sizes");
   }
 
+  bool Local::playlistsEnabled() const {
+    return storage.get("playlists_enabled").get<bool>();
+  }
+
+  bool Local::savePlaylistsEnabled(bool v) {
+    return storage.set("playlists_enabled", Config::Value(v));
+  }
+
   bool Local::radioEnabled() const {
     return storage.get("radio_enabled").get<bool>();
   }
@@ -132,6 +140,27 @@ namespace Config {
       list << Config::Value(i);
     }
     return storage.set("library_paths", Config::Value(list));
+  }
+
+  QStringList Local::libraryExpandedPaths() const {
+    auto raw = storage.get("library_expanded");
+    QStringList result;
+    if (raw.listType() != Config::Value::String) {
+      return result;
+    }
+    auto list = raw.get<QList<Config::Value> >();
+    for (const auto &i : std::as_const(list)) {
+      result << i.get<QString>();
+    }
+    return result;
+  }
+
+  bool Local::saveLibraryExpandedPaths(const QStringList &arg) {
+    QList<Config::Value> list;
+    for (const auto &i : std::as_const(arg)) {
+      list << Config::Value(i);
+    }
+    return storage.set("library_expanded", Config::Value(list));
   }
 
   int Local::currentLibraryPath() const {

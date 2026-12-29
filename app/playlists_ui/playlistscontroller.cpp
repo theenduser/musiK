@@ -84,6 +84,14 @@ namespace PlaylistsUi {
     connect(proxy, &PlaylistsUi::ProxyFilterModel::asyncLoadFinished, this, &PlaylistsUi::Controller::asyncLoadFinished);
   }
 
+  void Controller::setMultiple(bool on) {
+    multiple = on;
+    tabs->setTabsClosable(on);
+    tabs->setMovable(on);
+    tabs->setContextMenuPolicy(on ? Qt::CustomContextMenu : Qt::NoContextMenu);
+    refreshTabs();
+  }
+
   void Controller::refreshTabs() {
     if (moving) {
       return;
@@ -91,6 +99,10 @@ namespace PlaylistsUi {
     const QSignalBlocker block(tabs);
     while (tabs->count() > 0) {
       tabs->removeTab(0);
+    }
+    if (!multiple) { // a single, static tab that only serves as a header
+      tabs->addTab(tr("Playlist"));
+      return;
     }
     const auto model = proxy->activeModel();
     for (const auto &pl : model->itemList()) {
@@ -142,6 +154,9 @@ namespace PlaylistsUi {
 
   bool Controller::eventFilter(QObject *obj, QEvent *event) {
     if (obj == tabs) {
+      if (!multiple) {
+        return QObject::eventFilter(obj, event);
+      }
       if (handleDnd(event)) {
         return true;
       }

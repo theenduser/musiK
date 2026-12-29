@@ -17,6 +17,7 @@
 #include <QLineEdit>
 #include <QTabBar>
 #include <QToolButton>
+#include <QTimer>
 
 namespace DirectoryUi {
   class Controller : public QObject {
@@ -49,6 +50,8 @@ namespace DirectoryUi {
     Config::Local &local_conf;
     Config::Global &global_conf;
     bool restore_scroll_once;
+    QStringList expanded_paths;
+    QTimer *scroll_timer = nullptr;
     DirectoryContextMenu *context_menu;
     DirectoryUi::SortMenu *sort_menu;
     QTabBar *tabs;
