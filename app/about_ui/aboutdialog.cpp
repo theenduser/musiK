@@ -2,11 +2,9 @@
 #include "ui_aboutdialog.h"
 #include "sysinfo.h"
 #include "sandboxnotice.h"
-#include "feedback_ui/feedbackform.h"
 
-#include "about_ui/area51dialog.h"
-#include <QEvent>
-#include <QMouseEvent>
+#include <QDesktopServices>
+#include <QUrl>
 
 #if defined(ENABLE_UPDATE_CHECK)
   #include "update_check/updatechecker.h"
@@ -25,7 +23,6 @@ AboutDialog::AboutDialog(Config::Global &global_c, Config::Local &local_c, QWidg
   ui->setupUi(this);
 
   ui->versionLabel->setText(tr("Version %1").arg(qApp->applicationVersion()));
-  ui->versionLabel->installEventFilter(this);
 
   ui->linksLabel->setTextFormat(Qt::RichText);
   ui->linksLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
@@ -88,17 +85,6 @@ AboutDialog::~AboutDialog() {
   delete ui;
 }
 
-bool AboutDialog::eventFilter(QObject *obj, QEvent *event) {
-  if (obj == ui->versionLabel && event->type() == QEvent::MouseButtonPress &&
-      (static_cast<QMouseEvent *>(event)->modifiers() & Qt::ShiftModifier)) {
-    if (++version_shift_clicks_ >= 10) {
-      version_shift_clicks_ = 0;
-      Area51Dialog(this).exec();
-    }
-  }
-  return QDialog::eventFilter(obj, event);
-}
-
 void AboutDialog::show_changelog() {
   QFile file(":/CHANGELOG.md");
   if (!file.open(QIODevice::ReadOnly)) {
@@ -140,7 +126,7 @@ void AboutDialog::on_buttonAboutQt_clicked() const {
 }
 
 void AboutDialog::on_buttonContact_clicked() const {
-  FeedbackForm(local_conf).exec();
+  QDesktopServices::openUrl(QUrl("https://github.com/theenduser/musiK/issues"));
 }
 
 void AboutDialog::on_buttonChangelog_clicked() const {

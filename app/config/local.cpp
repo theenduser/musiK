@@ -42,12 +42,12 @@ namespace Config {
     return storage.getIntList("splitter_sizes");
   }
 
-  bool Local::toolbarMovable() const {
-    return storage.get("toolbar_movable").get<bool>();
+  bool Local::radioEnabled() const {
+    return storage.get("radio_enabled").get<bool>();
   }
 
-  bool Local::saveToolbarMovable(bool v) {
-    return storage.set("toolbar_movable", Config::Value(v));
+  bool Local::saveRadioEnabled(bool v) {
+    return storage.set("radio_enabled", Config::Value(v));
   }
 
   bool Local::disableQhotkey() const {
@@ -268,22 +268,6 @@ namespace Config {
       return true;
     }
     return storage.set("eq_devices", Config::Value(devices));
-  }
-
-  QString Local::crashReportConsent() const {
-    return storage.get("crash_report_consent").get<QString>();
-  }
-
-  void Local::saveCrashReportConsent(const QString &arg) {
-    storage.set("crash_report_consent", Config::Value(arg));
-  }
-
-  QString Local::lastReportedCrash() const {
-    return storage.get("last_reported_crash").get<QString>();
-  }
-
-  void Local::saveLastReportedCrash(const QString &arg) {
-    storage.set("last_reported_crash", Config::Value(arg));
   }
 
   QString Local::colorScheme() const {

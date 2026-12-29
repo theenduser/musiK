@@ -26,8 +26,8 @@ namespace Config {
     bool saveSplitterSizes(const QList<int> &list);
     QList<int> splitterSizes() const;
 
-    bool toolbarMovable() const;
-    bool saveToolbarMovable(bool v);
+    bool radioEnabled() const;
+    bool saveRadioEnabled(bool v);
 
     bool disableQhotkey() const;
     bool saveDisableQhotkey(bool v);
@@ -66,12 +66,6 @@ namespace Config {
     Eq::DeviceSettings eqDeviceSettings(const QByteArray &device_id) const;
     bool saveEqDeviceSettings(const QByteArray &device_id, const Eq::DeviceSettings &arg);
     bool dropEqProfileFromDevices(const QString &profile_name);
-
-    QString crashReportConsent() const;
-    void saveCrashReportConsent(const QString &arg);
-
-    QString lastReportedCrash() const;
-    void saveLastReportedCrash(const QString &arg);
 
     QString colorScheme() const;
     void saveColorScheme(const QString &arg);

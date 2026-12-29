@@ -57,10 +57,6 @@
   #include "update_check/updatechecker.h"
 #endif
 
-#if defined(ENABLE_CRASH_HANDLER)
-  #include "feedback_ui/feedbacksender.h"
-#endif
-
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
@@ -95,9 +91,6 @@ private:
   QLabel *status_label_update = nullptr;
   UpdateChecker *update_checker = nullptr;
 #endif
-#if defined(ENABLE_CRASH_HANDLER)
-  FeedbackSender *crash_sender = nullptr;
-#endif
 #if defined(MPRIS_ENABLE)
   Mpris *mpris = nullptr;
 #endif
@@ -116,7 +109,6 @@ private:
 #endif
   SleepLock *sleep_lock = nullptr;
   QToolBar *controls_toolbar = nullptr;
-  QAction *lock_toolbar_action = nullptr;
   QAction *stop_after_current_action = nullptr;
   QButtonGroup *order_group = nullptr;
   QString progress_path;
@@ -154,9 +146,6 @@ private:
   void setupStatusBar();
 #if defined(ENABLE_UPDATE_CHECK)
   void setupUpdateChecker();
-#endif
-#if defined(ENABLE_CRASH_HANDLER)
-  void setupCrashReporter();
 #endif
 #if defined(MPRIS_ENABLE)
   void setupMpris();

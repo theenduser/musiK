@@ -41,6 +41,7 @@ namespace DirectoryUi {
     view->setSelectionMode(QTreeView::ExtendedSelection);
     view->setDragDropMode(QTreeView::DragOnly);
     view->setDefaultDropAction(Qt::CopyAction);
+    view->setIconSize(QSize(24, 24));
 
     restore_scroll_once = true;
 
@@ -80,7 +81,7 @@ namespace DirectoryUi {
         return;
       }
       QMenu menu;
-      if (tab == tabs->count() - 1) {
+      if (tab >= folders().size()) {
         menu.addAction(Icons::get(Icons::Icon::Edit), tr("Edit stations..."), this, &Controller::editStations);
       } else {
         menu.addAction(Icons::get(Icons::Icon::Edit), tr("Music folders..."), this, &Controller::openSettings);
@@ -149,7 +150,9 @@ namespace DirectoryUi {
       const int tab = tabs->addTab(QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName());
       tabs->setTabToolTip(tab, path);
     }
-    tabs->addTab(Icons::get(Icons::Icon::Radio), tr("Radio"));
+    if (local_conf.radioEnabled()) {
+      tabs->addTab(Icons::get(Icons::Icon::Radio), tr("Radio"));
+    }
     tabs->setCurrentIndex(qBound(0, local_conf.currentLibraryPath(), tabs->count() - 1));
     tabs->blockSignals(was_blocked);
     reloadLibrary();
@@ -216,16 +219,6 @@ namespace DirectoryUi {
       }
       if (me->button() == Qt::BackButton) {
         search->clear();
-      }
-      if (event->type() == QEvent::MouseButtonPress && me->button() == Qt::LeftButton) {
-        const auto index = view->indexAt(me->pos());
-        auto *selection = view->selectionModel();
-        view->setDragEnabled(index.isValid() && selection != nullptr && selection->isSelected(index));
-      }
-    } else if (event->type() == QEvent::MouseButtonRelease) {
-      QMouseEvent *me = dynamic_cast<QMouseEvent *>(event);
-      if (me->button() == Qt::LeftButton) {
-        view->setDragEnabled(true);
       }
     } else if (event->type() == QEvent::WindowActivate) {
       if (restore_scroll_once) {

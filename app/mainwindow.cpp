@@ -47,15 +47,6 @@ namespace {
   #include "update_check/updatechecker.h"
 #endif
 
-#if defined(ENABLE_CRASH_HANDLER)
-  #include "crash_handler.h"
-  #include "crash_report/crashreport.h"
-  #include "feedback_ui/feedbacksender.h"
-  #include "feedback_ui/feedbackform.h"
-  #include "sysinfo.h"
-  #include <QFile>
-#endif
-
 MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config::Local &local_c, Config::Global &global_c, QWidget *parent) :
   QMainWindow(parent),
   ui(new Ui::MainWindow),
@@ -173,9 +164,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 
 #if defined(ENABLE_UPDATE_CHECK)
   setupUpdateChecker();
-#endif
-#if defined(ENABLE_CRASH_HANDLER)
-  setupCrashReporter();
 #endif
 }
 
@@ -584,18 +572,9 @@ void MainWindow::setupControlsToolBar() {
   controls_toolbar->setObjectName("controlsToolBar");
   controls_toolbar->setFloatable(false);
   controls_toolbar->setAllowedAreas(Qt::TopToolBarArea | Qt::BottomToolBarArea);
-  controls_toolbar->setMovable(local_conf.toolbarMovable());
+  controls_toolbar->setMovable(false);
   controls_toolbar->addWidget(ui->topControls);
   addToolBar(Qt::TopToolBarArea, controls_toolbar);
-
-  lock_toolbar_action = new QAction(tr("Lock toolbar"), this);
-  lock_toolbar_action->setCheckable(true);
-  lock_toolbar_action->setChecked(!local_conf.toolbarMovable());
-  connect(lock_toolbar_action, &QAction::toggled, this, [this](bool locked) {
-    controls_toolbar->setMovable(!locked);
-    local_conf.saveToolbarMovable(!locked);
-    local_conf.sync();
-  });
 }
 
 QMenu *MainWindow::createPopupMenu() {
@@ -665,8 +644,15 @@ void MainWindow::setupMainMenu() {
   ui->menuButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
   main_menu = new MainMenu(ui->menuButton, global_conf, local_conf);
-  main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), lock_toolbar_action });
-  main_menu->setPlaybackActions({ stop_after_current_action });
+  auto *radio_action = new QAction(tr("Radio"), this);
+  radio_action->setCheckable(true);
+  radio_action->setChecked(local_conf.radioEnabled());
+  connect(radio_action, &QAction::toggled, this, [this](bool on) {
+    local_conf.saveRadioEnabled(on);
+    local_conf.sync();
+    library->refreshTabs();
+  });
+  main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), radio_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -801,50 +787,6 @@ void MainWindow::setupUpdateChecker() {
     status_label_update->show();
   });
   QTimer::singleShot(0, this, [this]() { update_checker->check(); });
-}
-#endif
-
-#if defined(ENABLE_CRASH_HANDLER)
-void MainWindow::setupCrashReporter() {
-  const QString path = QString::fromStdString(musik::crash_log_path());
-  if (path.isEmpty()) {
-    return;
-  }
-  QFile file(path);
-  if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-    return;
-  }
-  const CrashEntry entry = lastCrash(QString::fromUtf8(file.readAll()));
-  file.close();
-
-  if (!entry.valid || entry.id == local_conf.lastReportedCrash()) {
-    return;
-  }
-
-  const QString consent = local_conf.crashReportConsent();
-  if (consent == QStringLiteral("disabled")) {
-    return;
-  }
-
-  if (consent == QStringLiteral("enabled")) {
-    crash_sender = new FeedbackSender(this);
-    const QString id = entry.id;
-    connect(crash_sender, &FeedbackSender::finished, this, [this, id](bool ok, const QString &) {
-      if (ok) {
-        local_conf.saveLastReportedCrash(id);
-        local_conf.sync();
-      }
-    });
-    crash_sender->submit(entry.text, QStringLiteral("auto-crash-report"), SysInfo::get().join(" | "));
-    return;
-  }
-
-  QTimer::singleShot(0, this, [this, entry]() {
-    auto *form = new FeedbackForm(local_conf, this);
-    form->setAttribute(Qt::WA_DeleteOnClose);
-    form->setCrashReport(entry.text, entry.id);
-    form->exec();
-  });
 }
 #endif
 

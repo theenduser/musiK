@@ -73,7 +73,6 @@ private:
 #endif
 
   QListWidget *list_mpris_blacklist = nullptr;
-  QComboBox *combo_crash_reports = nullptr;
 
   ShortcutsEditor *shortcuts_editor = nullptr;
 

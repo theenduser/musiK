@@ -32,3 +32,5 @@ To make a .deb package, run this after building:
 ## License
 
 GPL-3.0. See `license.txt`.
+
+The radio icon is from the KDE Breeze icon theme (LGPL-3.0-or-later).

@@ -36,7 +36,6 @@ set(ICON_NAME "rhythmbox" CACHE STRING "Themed icon name")
 set(PROJECT_SOURCES
   app/icons.cpp
   app/about_ui/aboutdialog.cpp
-  app/about_ui/area51dialog.cpp
   app/backgroundtasks.cpp
   app/backgroundtasksbutton.cpp
   app/loadingspinner.cpp
@@ -66,9 +65,6 @@ set(PROJECT_SOURCES
   app/lyrics/qqmusicclient.cpp
   app/lyrics/textmatch.cpp
   app/directory_ui/directorycontroller.cpp
-  app/feedback_ui/feedbackform.cpp
-  app/feedback_ui/feedbacksender.cpp
-  app/crash_report/crashreport.cpp
   app/cli.cpp
   app/ipc/instance.cpp
   app/mainmenu.cpp
@@ -134,7 +130,6 @@ set(PROJECT_SOURCES
   app/playback/stream.cpp
   app/streammetadata.cpp
   app/about_ui/aboutdialog.ui
-  app/feedback_ui/feedbackform.ui
   app/mainwindow.ui
   app/playback_log_ui/playbacklogdialog.ui
   app/playlist_ui/trackinfodialog.ui

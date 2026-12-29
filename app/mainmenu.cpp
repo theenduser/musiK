@@ -1,6 +1,5 @@
 #include "mainmenu.h"
 #include "about_ui/aboutdialog.h"
-#include "feedback_ui/feedbackform.h"
 
 #include <QDebug>
 #include <QMenu>
@@ -8,10 +7,6 @@
 
 MainMenu::MainMenu(QToolButton *btn, Config::Global &global_c, Config::Local &local_c) : QObject(btn), button(btn), global_conf(global_c), local_conf(local_c) {
   connect(button, &QToolButton::clicked, this, &MainMenu::on_open);
-}
-
-void MainMenu::setPlaybackActions(const QList<QAction *> &actions) {
-  playback_actions = actions;
 }
 
 void MainMenu::setViewActions(const QList<QAction *> &actions) {
@@ -27,7 +22,6 @@ void MainMenu::on_open() {
   QAction lpog(tr("Playback log"));
   QAction about(tr("About musiK"));
   QAction quit(tr("Quit"));
-  QAction feedback(tr("Got feedback?"));
 
   connect(&settings, &QAction::triggered, this, &MainMenu::openSettings);
   connect(&about, &QAction::triggered, [=]() {
@@ -35,9 +29,6 @@ void MainMenu::on_open() {
   });
   connect(&quit, &QAction::triggered, this, &MainMenu::exit);
   connect(&lpog, &QAction::triggered, this, &MainMenu::openPlaybackLog);
-  connect(&feedback, &QAction::triggered, [=]() {
-    FeedbackForm(local_conf).exec();
-  });
 #ifdef ENABLE_GAPLESS
   connect(&equalizer, &QAction::triggered, this, &MainMenu::openEqualizer);
   connect(&replaygain, &QAction::triggered, this, &MainMenu::openReplayGain);
@@ -48,12 +39,6 @@ void MainMenu::on_open() {
   menu.addAction(&equalizer);
   menu.addAction(&replaygain);
 #endif
-  if (!playback_actions.isEmpty()) {
-    menu.addSeparator();
-    for (auto *action : std::as_const(playback_actions)) {
-      menu.addAction(action);
-    }
-  }
   if (!view_actions.isEmpty()) {
     menu.addSeparator();
     for (auto *action : std::as_const(view_actions)) {
@@ -63,8 +48,6 @@ void MainMenu::on_open() {
   menu.addSeparator();
   menu.addAction(&lpog);
   menu.addAction(&about);
-  menu.addSeparator();
-  menu.addAction(&feedback);
   menu.addSeparator();
   menu.addAction(&quit);
 

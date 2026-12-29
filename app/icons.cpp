@@ -48,6 +48,9 @@ namespace {
 
 namespace Icons {
   QIcon get(Icon icon) {
+    if (icon == Icon::Radio) {
+      return QIcon(QStringLiteral(":/app/resources/icons/radio.svg"));
+    }
     return QIcon::fromTheme(themeName(icon));
   }
 
