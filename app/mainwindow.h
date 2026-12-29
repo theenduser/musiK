@@ -37,6 +37,7 @@
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
+#include <QTabBar>
 #include <QtGlobal>
 
 #if defined(MPRIS_ENABLE)
@@ -112,6 +113,7 @@ private:
   QAction *stop_after_current_action = nullptr;
   QButtonGroup *order_group = nullptr;
   QToolButton *consume_button = nullptr;
+  QTabBar *playlist_tabs = nullptr;
   QString progress_path;
   int progress_seconds = 0;
   QString resume_path;

@@ -127,23 +127,6 @@
         </item>
        </layout>
       </widget>
-      <widget class="QWidget" name="layoutWidget_1">
-       <layout class="QVBoxLayout" name="verticalLayout_2">
-        <item>
-         <widget class="QListView" name="listView"/>
-        </item>
-        <item>
-         <widget class="QLineEdit" name="listViewSearch">
-          <property name="visible">
-           <bool>false</bool>
-          </property>
-          <property name="placeholderText">
-           <string>Filter playlists</string>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </widget>
       <widget class="QWidget" name="layoutWidget_2">
        <layout class="QVBoxLayout" name="verticalLayout_3">
         <item>

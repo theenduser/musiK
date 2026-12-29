@@ -38,7 +38,4 @@ namespace PlaylistsUi {
   Model *ProxyFilterModel::activeModel() const {
     return localfs;
   }
-
-  void ProxyFilterModel::onRename(const QString &old_name, const QString &new_name) {
-  }
 }

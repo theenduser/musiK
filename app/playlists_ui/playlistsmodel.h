@@ -20,15 +20,10 @@ namespace PlaylistsUi {
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
 
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-    Qt::DropActions supportedDropActions() const override;
-    QStringList mimeTypes() const override;
-    QMimeData *mimeData(const QModelIndexList &indexes) const override;
-    bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
-
     QModelIndex buildIndex(int row) const;
     QModelIndex append(std::shared_ptr<Playlist::Playlist> item);
     virtual void remove(const QModelIndex &index);
+    void move(int from, int to);
     std::shared_ptr<Playlist::Playlist> itemAt(const QModelIndex &index) const;
     std::shared_ptr<Playlist::Playlist> itemBy(quint64 uid) const;
     std::shared_ptr<Playlist::Playlist> itemByTrack(quint64 track_uid) const;
@@ -37,6 +32,7 @@ namespace PlaylistsUi {
     virtual bool persist();
     QList<std::shared_ptr<Playlist::Playlist>> itemList() const;
     virtual void higlight(std::shared_ptr<Playlist::Playlist> playlist);
+    quint64 highlightedUid() const;
     virtual QModelIndex currentPlaylistIndex();
     virtual void saveCurrentPlaylistIndex(const QModelIndex &idx);
     virtual QFuture<void> createPlaylistAsync(const QList<QDir> &filepaths, const QString &libraryDir);

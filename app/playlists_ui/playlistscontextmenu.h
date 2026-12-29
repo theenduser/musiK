@@ -7,8 +7,7 @@
 
 #include <QObject>
 #include <QPoint>
-#include <QListView>
-#include <QLineEdit>
+#include <QTabBar>
 #include <memory>
 #include <QAction>
 #include <QStringList>
@@ -17,7 +16,7 @@ namespace PlaylistsUi {
   class PlaylistsContextMenu : public QObject {
     Q_OBJECT
   public:
-    explicit PlaylistsContextMenu(ProxyFilterModel *model, QListView *view, QLineEdit *seacrh, QObject *parent = nullptr);
+    explicit PlaylistsContextMenu(ProxyFilterModel *model, QTabBar *tabs, QObject *parent = nullptr);
 
   public slots:
     void show(const QPoint &pos);
@@ -26,14 +25,14 @@ namespace PlaylistsUi {
 
   signals:
     void removed(const QModelIndex &index);
+    void playRequested(const QModelIndex &index);
     void playlistChanged(const std::shared_ptr<Playlist::Playlist> pl);
     void loadPlaylistFiles(const QModelIndex &index, const QStringList &filepaths);
-    void renamed(const QString &old_name, const QString &new_name);
+    void renamed();
 
   private:
     ProxyFilterModel *model;
-    QListView *view;
-    QLineEdit *search;
+    QTabBar *tabs;
 
   private slots:
     void on_savem3u(const QModelIndex &index);

@@ -2,6 +2,7 @@
 #include "icons.h"
 
 #include <QMenu>
+#include <QLineEdit>
 #include <QAction>
 #include <QDesktopServices>
 #include <QClipboard>
@@ -13,17 +14,17 @@
 #include <QStandardPaths>
 
 namespace PlaylistsUi {
-  PlaylistsContextMenu::PlaylistsContextMenu(ProxyFilterModel *m, QListView *v, QLineEdit *s, QObject *parent) : QObject(parent), model(m), view(v), search(s) {
+  PlaylistsContextMenu::PlaylistsContextMenu(ProxyFilterModel *m, QTabBar *t, QObject *parent) : QObject(parent), model(m), tabs(t) {
     Q_ASSERT(model);
-    Q_ASSERT(view);
-    Q_ASSERT(search);
+    Q_ASSERT(tabs);
   }
 
   void PlaylistsContextMenu::show(const QPoint &pos) {
-    const QPersistentModelIndex index = view->indexAt(pos);
-    if (!index.isValid()) {
+    const int tab = tabs->tabAt(pos);
+    if (tab < 0) {
       return;
     }
+    const QPersistentModelIndex index = model->index(tab, 0);
 
     QMenu menu;
     QAction remove(tr("Remove"));
@@ -52,26 +53,16 @@ namespace PlaylistsUi {
       on_rename(index);
     });
 
-    QAction clear_filter(tr("Clear filter"));
-    clear_filter.setIcon(Icons::get(Icons::Icon::Cancel));
-    if (!search->text().isEmpty()) {
-       connect(&clear_filter, &QAction::triggered, this, [=]() {
-         search->clear();
-       });
-       menu.addAction(&clear_filter);
-       menu.addSeparator();
-    }
-
     connect(&savem3u, &QAction::triggered, this, [&]() {
       on_savem3u(index);
     });
 
     connect(&play, &QAction::triggered, this, [&]() {
-      emit view->doubleClicked(index);
+      emit playRequested(index);
     });
 
     connect(&loadm3u, &QAction::triggered, this, [&]() {
-      QStringList files = QFileDialog::getOpenFileNames(view, tr("Select playlist files"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation), "Playlists (*.m3u *.pls)");
+      QStringList files = QFileDialog::getOpenFileNames(tabs, tr("Select playlist files"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation), "Playlists (*.m3u *.pls)");
       if (index.isValid()) {
         emit loadPlaylistFiles(index, files);
       }
@@ -85,7 +76,7 @@ namespace PlaylistsUi {
     menu.addAction(&reload);
     menu.addSeparator();
     menu.addAction(&remove);
-    menu.exec(view->viewport()->mapToGlobal(pos));
+    menu.exec(tabs->mapToGlobal(pos));
   }
 
   void PlaylistsContextMenu::on_rename(const QModelIndex &index)  {
@@ -94,12 +85,11 @@ namespace PlaylistsUi {
       return;
     }
     bool ok;
-    QString new_name = QInputDialog::getText(view, QString("%1 '%2'").arg(tr("Rename playlist")).arg(i->name()), "", QLineEdit::Normal, i->name(), &ok, Qt::Widget);
+    QString new_name = QInputDialog::getText(tabs, QString("%1 '%2'").arg(tr("Rename playlist")).arg(i->name()), "", QLineEdit::Normal, i->name(), &ok, Qt::Widget);
     if (ok && !new_name.isEmpty()) {
-      QString old_name = i->name();
       i->rename(new_name);
       model->persist();
-      emit renamed(old_name, new_name);
+      emit renamed();
     }
   }
 
@@ -109,7 +99,7 @@ namespace PlaylistsUi {
       return;
     }
     QByteArray m3u = i->toM3U();
-    QString fname = QFileDialog::getSaveFileName(view, tr("Save as m3u"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation) + "/" + i->name(), "m3u (*.m3u)");
+    QString fname = QFileDialog::getSaveFileName(tabs, tr("Save as m3u"), QStandardPaths::writableLocation(QStandardPaths::MusicLocation) + "/" + i->name(), "m3u (*.m3u)");
     QFile f(fname);
     if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
       f.write(m3u);

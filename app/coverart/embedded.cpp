@@ -28,6 +28,11 @@ namespace CoverArt {
     QDir(temp_dir).removeRecursively();
   }
 
+  void Embedded::clear() {
+    cache.clear();
+    files_cache.clear();
+  }
+
   QString Embedded::get(const QString &filepath) {
     QString result;
     if (filepath.isEmpty() || !QFile::exists(filepath)) {

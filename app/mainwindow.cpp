@@ -79,7 +79,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->verticalLayout->insertWidget(0, library_tabs);
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
-  playlists = new PlaylistsUi::Controller(ui->listView, ui->listViewSearch, local_conf, tasks, this);
+  playlist_tabs = new QTabBar(this);
+  ui->verticalLayout_3->insertWidget(0, playlist_tabs);
+  playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
@@ -218,12 +220,11 @@ void MainWindow::setupUiSettings() {
     QList<int> list;
     list.append(ui->splitter->sizes().at(0));
     list.append(ui->splitter->sizes().at(1));
-    list.append(ui->splitter->sizes().at(2));
     local_conf.saveSplitterSizes(list);
   });
 
   auto splitter_sizes = local_conf.splitterSizes();
-  if (splitter_sizes.size() >= 3) {
+  if (splitter_sizes.size() == 2) { // older versions saved three sizes, with the playlists pane in between
     ui->splitter->setSizes(splitter_sizes);
   }
 }
@@ -817,7 +818,7 @@ void MainWindow::setupShortcuts() {
     ui->treeView->setFocus(Qt::ShortcutFocusReason);
   });
   connect(shortcuts, &Shortcuts::focusPlaylists, this, [=]() {
-    ui->listView->setFocus(Qt::ShortcutFocusReason);
+    playlist_tabs->setFocus(Qt::ShortcutFocusReason);
   });
   connect(shortcuts, &Shortcuts::focusPlaylist, this, [=]() {
     ui->tableView->setFocus(Qt::ShortcutFocusReason);
@@ -828,12 +829,9 @@ void MainWindow::setupShortcuts() {
   connect(shortcuts, &Shortcuts::focusFilterPlaylist, this, [=]() {
     showFilter(ui->tableViewSearch);
   });
-  // Ctrl+F: open the filter of the pane that has the focus (the playlists pane has none)
+  // Ctrl+F: open the filter of the pane that has the focus
   connect(shortcuts, &Shortcuts::filterActivePane, this, [=]() {
     QWidget *focused = QApplication::focusWidget();
-    if (focused != nullptr && ui->listView->isAncestorOf(focused)) {
-      return;
-    }
     if (focused != nullptr && (focused == ui->treeView || ui->treeView->isAncestorOf(focused))) {
       showFilter(ui->treeViewSearch);
     } else {

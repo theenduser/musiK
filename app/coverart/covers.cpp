@@ -1,6 +1,7 @@
 #include "coverart/covers.h"
 #include "playlist/loader.h"
 
+#include <QCoreApplication>
 #include <QDebug>
 #include <QFileInfo>
 #include <QDir>
@@ -56,6 +57,9 @@ namespace CoverArt {
 
   Covers &Covers::instance() {
     static Covers self;
+    // Free the cached temp files while Qt is still alive, not in the static destructors at exit
+    static const auto hooked = QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] { instance().embedded_covers.clear(); });
+    Q_UNUSED(hooked)
     return self;
   }
 

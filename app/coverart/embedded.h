@@ -18,6 +18,7 @@ namespace CoverArt {
     Embedded &operator=(const Embedded &) = delete;
 
     QString get(const QString &filepath);
+    void clear();
 
   private:
     QHash <QString, std::shared_ptr<QTemporaryFile>> cache;

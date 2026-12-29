@@ -9,22 +9,20 @@
 #include "playlistscontextmenu.h"
 
 #include <QObject>
-#include <QListView>
+#include <QTabBar>
 #include <QString>
 #include <QPoint>
 #include <QDir>
 #include <QDropEvent>
 #include <QModelIndex>
 #include <memory>
-#include <QLineEdit>
-#include <QDropEvent>
 
 namespace PlaylistsUi {
   class Controller : public QObject {
     Q_OBJECT
 
   public:
-    explicit Controller(QListView *view, QLineEdit *search, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent = nullptr);
+    explicit Controller(QTabBar *tabs, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent = nullptr);
     std::shared_ptr<Playlist::Playlist> playlistByTrackUid(quint64 track_uid) const;
     std::shared_ptr<Playlist::Playlist> playlistByName(const QString &name) const;
     std::shared_ptr<Playlist::Playlist> currentPlaylist() const;
@@ -51,24 +49,21 @@ namespace PlaylistsUi {
   private slots:
     void on_itemActivated(const QModelIndex &index);
     void on_playlistLoadFinished(std::shared_ptr<Playlist::Playlist> pl);
-    void on_search(const QString& term);
     void load();
-    void updateSelectionLook();
+    void refreshTabs();
     void on_removeItem(const QModelIndex &index);
     void on_itemDoubleClicked(const QModelIndex &index);
     void on_importPlayistFiles(const QModelIndex &index, const QStringList &filespaths);
 
   private:
-    QListView *view;
-    QLineEdit *search;
+    QTabBar *tabs;
+    bool moving = false;
     BackgroundTasks *tasks;
     quint64 load_task = 0;
     ProxyFilterModel *proxy;
     PlaylistsContextMenu *context_menu;
 
     QString dirsLabel(const QList<QDir> &dirs) const;
-    void eventFilterTableView(QEvent *event);
-    void eventFilterViewport(QEvent *event);
     bool handleDnd(QEvent *event);
     void onDrop(QDropEvent *event);
     std::shared_ptr<Playlist::Playlist> importFilesInto(const QModelIndex &index, const QStringList &filespaths);

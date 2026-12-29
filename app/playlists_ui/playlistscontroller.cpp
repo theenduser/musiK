@@ -7,12 +7,11 @@
 #include "icons.h"
 
 #include <QDebug>
-#include <QPalette>
+#include <QLineEdit>
 #include <QFuture>
 #include <QMenu>
 #include <QAction>
 #include <QInputDialog>
-#include <QItemSelectionModel>
 #include <QAbstractItemModel>
 #include <QtConcurrent>
 #include <QMouseEvent>
@@ -27,10 +26,9 @@ namespace PlaylistsUi {
     return tr("%n item(s)", "", dirs.size());
   }
 
-  Controller::Controller(QListView *v, QLineEdit *s, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent) :
+  Controller::Controller(QTabBar *t, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent) :
     QObject(parent),
-    view(v),
-    search(s),
+    tabs(t),
     tasks(_tasks) {
 
     proxy = new ProxyFilterModel(conf, this);
@@ -43,60 +41,78 @@ namespace PlaylistsUi {
     connect(proxy, &ProxyFilterModel::createPlaylistAsyncFinished, this, &Controller::on_playlistLoadFinished);
     connect(proxy, &ProxyFilterModel::asyncTracksLoadFinished, this, &Controller::selected);
 
-    view->setContextMenuPolicy(Qt::CustomContextMenu);
-    view->setSelectionMode(QAbstractItemView::SingleSelection);
-    view->setDragEnabled(true);
-    view->setAcceptDrops(true);
-    view->setDropIndicatorShown(true);
-    view->setDragDropMode(QAbstractItemView::InternalMove);
-    view->setDefaultDropAction(Qt::MoveAction);
+    tabs->setDocumentMode(true);
+    tabs->setExpanding(false);
+    tabs->setUsesScrollButtons(true);
+    tabs->setElideMode(Qt::ElideRight);
+    tabs->setMovable(true);
+    tabs->setTabsClosable(true);
+    connect(tabs, &QTabBar::tabCloseRequested, this, [=](int idx) { on_removeItem(proxy->index(idx, 0)); });
+    tabs->setAcceptDrops(true);
+    tabs->setContextMenuPolicy(Qt::CustomContextMenu);
+    tabs->installEventFilter(this);
 
-    connect(view, &QListView::doubleClicked, this, &Controller::on_itemDoubleClicked);
+    connect(tabs, &QTabBar::currentChanged, this, [=](int idx) {
+      if (idx >= 0) {
+        on_itemActivated(proxy->index(idx, 0));
+      }
+    });
+    connect(tabs, &QTabBar::tabMoved, this, [=](int from, int to) {
+      moving = true;
+      proxy->activeModel()->move(from, to);
+      moving = false;
+      proxy->activeModel()->saveCurrentPlaylistIndex(proxy->index(tabs->currentIndex(), 0));
+    });
 
-    view->viewport()->installEventFilter(this);
-    view->installEventFilter(this);
+    // the tabs always mirror the list of playlists
+    connect(proxy, &QAbstractItemModel::rowsInserted, this, &Controller::refreshTabs);
+    connect(proxy, &QAbstractItemModel::rowsRemoved, this, &Controller::refreshTabs);
+    connect(proxy, &QAbstractItemModel::rowsMoved, this, &Controller::refreshTabs);
+    connect(proxy, &QAbstractItemModel::layoutChanged, this, &Controller::refreshTabs);
+    connect(proxy, &QAbstractItemModel::dataChanged, this, &Controller::refreshTabs);
+    connect(proxy, &QAbstractItemModel::modelReset, this, &Controller::refreshTabs);
 
-    connect(search, &QLineEdit::textChanged, this, &Controller::on_search);
-    search->setClearButtonEnabled(true);
-
-    context_menu = new PlaylistsContextMenu(proxy, view, search, this);
+    context_menu = new PlaylistsContextMenu(proxy, tabs, this);
     connect(context_menu, &PlaylistsContextMenu::removed, this, &Controller::on_removeItem);
+    connect(tabs, &QTabBar::customContextMenuRequested, context_menu, &PlaylistsContextMenu::show);
 
-    view->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(view, &QListView::customContextMenuRequested, context_menu, &PlaylistsContextMenu::show);
-
+    connect(context_menu, &PlaylistsContextMenu::playRequested, this, &Controller::on_itemDoubleClicked);
     connect(context_menu, &PlaylistsContextMenu::playlistChanged, this, &Controller::selected);
     connect(context_menu, &PlaylistsContextMenu::loadPlaylistFiles, this, &Controller::on_importPlayistFiles);
-    connect(context_menu, &PlaylistsContextMenu::renamed, proxy, &ProxyFilterModel::onRename);
+    connect(context_menu, &PlaylistsContextMenu::renamed, this, &Controller::refreshTabs);
 
     connect(proxy, &PlaylistsUi::ProxyFilterModel::asyncLoadFinished, this, &PlaylistsUi::Controller::asyncLoadFinished);
   }
 
-  // with a single playlist there is nothing to choose, so don't paint it as selected
-  void Controller::updateSelectionLook() {
-    QPalette pal;
-    if (proxy->rowCount() == 1) {
-      for (const auto group : { QPalette::Active, QPalette::Inactive, QPalette::Disabled }) {
-        pal.setColor(group, QPalette::Highlight, view->palette().color(group, QPalette::Base));
-        pal.setColor(group, QPalette::HighlightedText, view->palette().color(group, QPalette::Text));
+  void Controller::refreshTabs() {
+    if (moving) {
+      return;
+    }
+    const QSignalBlocker block(tabs);
+    while (tabs->count() > 0) {
+      tabs->removeTab(0);
+    }
+    const auto model = proxy->activeModel();
+    for (const auto &pl : model->itemList()) {
+      const int tab = tabs->addTab(pl->name());
+      tabs->setTabToolTip(tab, pl->name());
+      if (pl->uid() == model->highlightedUid()) {
+        tabs->setTabIcon(tab, Icons::get(Icons::Icon::Play)); // the playlist that is playing
       }
     }
-    view->setPalette(pal);
+    const int current = model->currentPlaylistIndex().row();
+    if (current >= 0 && current < tabs->count()) {
+      tabs->setCurrentIndex(current);
+    }
   }
 
   void Controller::load() {
-    view->setModel(proxy);
-    connect(proxy, &QAbstractItemModel::rowsInserted, this, &Controller::updateSelectionLook);
-    connect(proxy, &QAbstractItemModel::rowsRemoved, this, &Controller::updateSelectionLook);
-    connect(proxy, &QAbstractItemModel::modelReset, this, &Controller::updateSelectionLook);
-    updateSelectionLook();
+    refreshTabs();
     if (proxy->activeModel()->listSize() > 0) {
       auto idx = proxy->activeModel()->currentPlaylistIndex();
       if (idx.isValid()) {
         auto item = proxy->activeModel()->itemAt(idx);
         if (item) {
-          view->setCurrentIndex(proxy->mapFromSource(idx));
-          view->selectionModel()->select(idx, {QItemSelectionModel::Select});
           proxy->activeModel()->asyncTracksLoad(item);
         }
       }
@@ -125,13 +141,19 @@ namespace PlaylistsUi {
   }
 
   bool Controller::eventFilter(QObject *obj, QEvent *event) {
-    if (obj == view->viewport()) {
+    if (obj == tabs) {
       if (handleDnd(event)) {
         return true;
       }
-      eventFilterViewport(event);
-    } else if (obj == view) {
-      eventFilterTableView(event);
+      if (event->type() == QEvent::MouseButtonDblClick || event->type() == QEvent::MouseButtonRelease) {
+        auto *me = static_cast<QMouseEvent *>(event);
+        const int tab = tabs->tabAt(me->pos());
+        if (tab >= 0 && event->type() == QEvent::MouseButtonDblClick && me->button() == Qt::LeftButton) {
+          on_itemDoubleClicked(proxy->index(tab, 0)); // double click: play
+        } else if (tab >= 0 && event->type() == QEvent::MouseButtonRelease && me->button() == Qt::MiddleButton) {
+          on_removeItem(proxy->index(tab, 0)); // middle click: remove
+        }
+      }
     }
     return QObject::eventFilter(obj, event);
   }
@@ -165,7 +187,8 @@ namespace PlaylistsUi {
       return;
     }
 
-    const QPersistentModelIndex index = view->indexAt(DropUtil::dropPosition(event));
+    const int tab = tabs->tabAt(DropUtil::dropPosition(event));
+    const QPersistentModelIndex index = tab >= 0 ? QPersistentModelIndex(proxy->index(tab, 0)) : QPersistentModelIndex();
     std::shared_ptr<Playlist::Playlist> playlist;
     if (index.isValid()) {
       playlist = proxy->itemAt(index);
@@ -178,13 +201,13 @@ namespace PlaylistsUi {
     }
 
     if (playlist) {
-      QMenu menu(view);
+      QMenu menu(tabs);
       auto *create_action = menu.addAction(Icons::get(Icons::Icon::NewPlaylist), tr("Create new playlist"));
       auto *append_action = menu.addAction(Icons::get(Icons::Icon::AddToPlaylist), tr("Append to \"%1\"").arg(playlist->name()));
       auto *move_action = tracks_mime != nullptr && tracks_mime->sourcePlaylistUid() != 0
         ? menu.addAction(Icons::get(Icons::Icon::MoveToPlaylist), tr("Move to \"%1\"").arg(playlist->name()))
         : nullptr;
-      auto *chosen = menu.exec(view->viewport()->mapToGlobal(DropUtil::dropPosition(event)));
+      auto *chosen = menu.exec(tabs->mapToGlobal(DropUtil::dropPosition(event)));
       if (chosen == nullptr) {
         return;
       }
@@ -205,6 +228,9 @@ namespace PlaylistsUi {
             importFilesInto(index, paths);
           }
         }
+        if (index.isValid()) { // focus the tab that received the drop
+          on_itemActivated(index);
+        }
         emit tracksAppended(playlist);
         return;
       }
@@ -215,7 +241,7 @@ namespace PlaylistsUi {
 
     if (tracks_mime != nullptr) {
       bool ok = false;
-      const QString name = QInputDialog::getText(view, tr("Create new playlist"), "", QLineEdit::Normal, tracks_mime->suggestedName(), &ok, Qt::Widget);
+      const QString name = QInputDialog::getText(tabs, tr("Create new playlist"), "", QLineEdit::Normal, tracks_mime->suggestedName(), &ok, Qt::Widget);
       if (!ok || name.isEmpty()) {
         return;
       }
@@ -226,59 +252,12 @@ namespace PlaylistsUi {
     on_createPlaylist(dirs, DropUtil::libraryRoot(event->mimeData(), dirs));
   }
 
-  void Controller::eventFilterTableView(QEvent *event) {
-    if (view->selectionModel() == nullptr) {
-      return;
-    }
-    if (event->type() == QEvent::KeyPress) {
-      QKeyEvent* keyevent = dynamic_cast<QKeyEvent*>(event);
-      if (keyevent->key() == Qt::Key_Delete
-         ) {
-        for (const auto &i : view->selectionModel()->selectedIndexes()) {
-          on_removeItem(i);
-        }
-      } else if (keyevent->key() == Qt::Key_F2) {
-        auto selected = view->selectionModel()->selectedIndexes();
-        if (!selected.isEmpty() && selected.first().isValid()) {
-          context_menu->on_rename(selected.first());
-        }
-      } else if (keyevent->key() == Qt::Key_Return) {
-        on_itemActivated(view->currentIndex());
-      }
-    }
-  }
-
-  void Controller::eventFilterViewport(QEvent *event) {
-    if (event->type() == QEvent::MouseButtonPress) {
-      QMouseEvent *me = dynamic_cast<QMouseEvent *>(event);
-      if (me->button() == Qt::LeftButton) {
-        auto index = view->indexAt(me->pos());
-        if (index.isValid()) {
-          on_itemActivated(index);
-        }
-      }
-    }
-
-    if (event->type() == QEvent::MouseButtonRelease) {
-      QMouseEvent *me = dynamic_cast<QMouseEvent *>(event);
-      if (me->button() == Qt::MiddleButton) {
-        auto index = view->indexAt(me->pos());
-        if (index.isValid()) {
-          on_removeItem(index);
-        }
-      }
-      if (me->button() == Qt::BackButton) {
-        search->clear();
-      }
-    }
-  }
-
   void Controller::on_removeItem(const QModelIndex &index) {
     if (!index.isValid()) {
       return;
     }
     const int row = index.row();
-    const bool removing_current = view->currentIndex().row() == row;
+    const int current = tabs->currentIndex();
 
     proxy->activeModel()->remove(proxy->mapToSource(index));
     emit removed();
@@ -288,9 +267,12 @@ namespace PlaylistsUi {
       emit emptied();
       return;
     }
-    if (removing_current) {
+    if (row == current) {
       on_itemActivated(proxy->index(qMin(row, remaining - 1), 0));
+      return;
     }
+    proxy->activeModel()->saveCurrentPlaylistIndex(proxy->index(row < current ? current - 1 : current, 0));
+    refreshTabs();
   }
 
   void Controller::on_itemDoubleClicked(const QModelIndex &index) {
@@ -369,35 +351,18 @@ namespace PlaylistsUi {
     auto source_index = proxy->mapToSource(index);
     auto item = proxy->activeModel()->itemAt(source_index);
     proxy->activeModel()->saveCurrentPlaylistIndex(source_index);
-    view->selectionModel()->clearSelection();
-    view->selectionModel()->select(index, {QItemSelectionModel::Select});
+    {
+      const QSignalBlocker block(tabs);
+      tabs->setCurrentIndex(index.row());
+    }
     proxy->activeModel()->asyncTracksLoad(item);
   }
 
   void Controller::on_playlistLoadFinished(std::shared_ptr<Playlist::Playlist> pl) {
-    auto index = proxy->append(pl);
-    view->setCurrentIndex(index);
-    if (view->selectionModel() != nullptr) {
-      view->selectionModel()->clearSelection();
-      view->selectionModel()->select(index, {QItemSelectionModel::Select});
-    }
-    view->scrollToBottom();
+    const auto index = proxy->append(pl);
     proxy->activeModel()->saveCurrentPlaylistIndex(index);
+    refreshTabs();
     emit loaded(pl);
     emit selected(pl);
-  }
-
-  void Controller::on_search(const QString &term) {
-    QRegularExpression regex(QRegularExpression::escape(term));
-    proxy->setFilterRegularExpression(regex);
-    proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
-
-    view->setDragDropMode(term.isEmpty() ? QAbstractItemView::InternalMove : QAbstractItemView::NoDragDrop);
-
-    /*QTimer::singleShot(20, [=]() {
-      if (!view->selectionModel()->selectedRows().isEmpty()) {
-        view->scrollTo(view->selectionModel()->selectedRows().first(), QAbstractItemView::PositionAtCenter);
-      }
-    });*/
   }
 }
