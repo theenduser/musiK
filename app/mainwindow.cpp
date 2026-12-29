@@ -85,7 +85,20 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
   playlist_tabs = new QTabBar(this);
-  ui->verticalLayout_3->insertWidget(0, playlist_tabs);
+  auto *playlist_row = new QHBoxLayout;
+  playlist_row->setContentsMargins(0, 0, 0, 0);
+  playlist_row->setSpacing(0);
+  playlist_row->addWidget(playlist_tabs, 1);
+  playlist_row->addSpacing(8);
+  auto *transport = new QHBoxLayout;
+  transport->setContentsMargins(0, 0, 0, 0);
+  for (QToolButton *b : { ui->prevButton, ui->nextButton, ui->stopButton, ui->pauseButton, ui->playButton }) {
+    b->setAutoRaise(true);
+    b->setFixedSize(36, 36);
+    transport->addWidget(b);
+  }
+  playlist_row->addLayout(transport);
+  ui->verticalLayout_3->insertLayout(0, playlist_row);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlists->setMultiple(local_conf.playlistsEnabled());
   playlist_tabs->setMinimumHeight(library_tabs->sizeHint().height());
@@ -371,6 +384,7 @@ void MainWindow::setupBottomBar() {
   right_layout->addWidget(consume_button);
   for (QToolButton *b : { consume_button, ui->orderNoLoopButton, ui->orderRandomButton }) {
     b->setIconSize(QSize(22, 22));
+    b->setAutoRaise(true);
   }
   right_layout->addWidget(ui->orderNoLoopButton);
   right_layout->addWidget(ui->orderRandomButton);
@@ -491,6 +505,10 @@ void MainWindow::setupResume() {
           resume_armed = true;
           QTimer::singleShot(0, this, [=]() {
             playlist->on_scrollTo(t);
+            // load the track as if it were playing again; it is paused at once below, at the saved position
+            QTimer::singleShot(100, this, [=]() {
+              ui->playButton->click();
+            });
           });
           return;
         }
@@ -505,11 +523,16 @@ void MainWindow::setupResume() {
       return;
     }
     resume_armed = false;
-    if (track.path() == resume_path && resume_seconds > 0) {
-      const int seconds = resume_seconds;
-      QTimer::singleShot(300, this, [=]() {
-        player->seek(seconds);
+    if (track.path() == resume_path) {
+      QTimer::singleShot(0, this, [=]() {
+        ui->pauseButton->click(); // leave it paused: Play then carries on from the saved position
       });
+      const int seconds = resume_seconds;
+      if (seconds > 0) {
+        QTimer::singleShot(300, this, [=]() {
+          player->seek(seconds);
+        });
+      }
     }
     resume_path.clear();
   });
