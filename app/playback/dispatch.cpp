@@ -17,16 +17,14 @@ namespace Playback {
     switch (plst != nullptr ? plst->random() : Playlist::Playlist::None) {
       case Playlist::Playlist::Random:
         return "random";
-      case Playlist::Playlist::Sequential:
-        return "sequential";
-      case Playlist::Playlist::SequentialNoLoop:
-        return "sequential (no loop)";
       case Playlist::Playlist::RepeatOne:
         return "repeat one";
+      case Playlist::Playlist::Sequential:
+      case Playlist::Playlist::SequentialNoLoop:
       case Playlist::Playlist::None:
         break;
     }
-    return global_conf.playbackOrder();
+    return "sequential (no loop)";
   }
 
   bool Dispatch::repeatOne() const {
@@ -47,6 +45,14 @@ namespace Playback {
     about_to_finish_uid = 0; // a (re)started track gets its own aboutToFinish from the engine
     random_trail.add(t.uid());
     emit play(t);
+  }
+
+  void Dispatch::consume(quint64 uid) {
+    // consume mode: a track that has been played is removed from its playlist
+    auto plst = playlists->playlistByTrackUid(uid);
+    if (plst != nullptr && plst->consume()) {
+      emit consumeRequested(plst, plst->trackBy(uid));
+    }
   }
 
   Track Dispatch::computeNextTrack(bool &ok, bool &should_stop) const {
@@ -121,7 +127,9 @@ namespace Playback {
       Track fresh = computeNextTrack(ok, should_stop);
       if (should_stop) {
         pending_next.clear(); // order changed to no-loop at the very end: end-of-track semantics win
+        const quint64 last = player_state.playingTrack();
         emit stop();
+        consume(last);
         return;
       }
       auto selected_playlist = playlists->playlistByTrackUid(player_state.selectedTrack());
@@ -143,7 +151,9 @@ namespace Playback {
     bool should_stop = false;
     Track t = computeNextTrack(ok, should_stop);
     if (should_stop || !ok) {
+      const quint64 last = player_state.playingTrack();
       emit stop(); // nothing left to play: stopping beats sitting silent in a playing state
+      consume(last);
       return;
     }
     playTrack(t);
@@ -347,7 +357,11 @@ namespace Playback {
     if (about_to_finish_uid != t.uid()) {
       about_to_finish_uid = 0;
     }
+    const quint64 previous = player_state.playingTrack();
     player_state.setPlaying(t.uid());
+    if (previous != 0 && previous != t.uid()) {
+      consume(previous);
+    }
   }
 
   void Dispatch::on_stopped() {

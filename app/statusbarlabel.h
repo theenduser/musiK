@@ -39,6 +39,7 @@ private:
 
   QString _state;
   quint32 _stream_buffer;
+  quint16 _bits_per_sample = 0;
   QString humanized_bytes(quint32 bytes) const;
   QString trackTitle() const;
 };

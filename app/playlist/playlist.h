@@ -42,6 +42,9 @@ namespace Playlist {
     enum PlaylistRandom random() const;
     void setRandom(enum PlaylistRandom arg);
 
+    bool consume() const;
+    void setConsume(bool on);
+
     void sortBy(const QString &criteria);
 
     QByteArray toM3U() const;
@@ -56,6 +59,7 @@ namespace Playlist {
     QVector<Track> tracks_list;
     quint64 _uid;
     enum PlaylistRandom _random;
+    bool _consume = false;
     mutable QMutex mutex;
   };
 }

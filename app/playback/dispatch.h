@@ -26,6 +26,7 @@ namespace Playback {
     void trackChangedQueryComplete(const Track &track);
     void prepareNext(const Track &track);
     void noTrackToStart();
+    void consumeRequested(const std::shared_ptr<Playlist::Playlist> &playlist, const Track &track);
     void stopAfterCurrentChanged(bool on);
 
   public slots:
@@ -46,6 +47,7 @@ namespace Playback {
   private:
     bool isRandomMode(const std::shared_ptr<Playlist::Playlist> &plst) const;
     void playTrack(const Track &t);
+    void consume(quint64 uid);
     Track computeNextTrack(bool &ok, bool &should_stop) const;
 
     Config::Global &global_conf;

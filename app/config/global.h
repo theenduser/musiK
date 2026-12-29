@@ -21,9 +21,6 @@ namespace Config {
     bool sync();
 
 
-    QString playbackOrder() const;
-    void savePlaybackOrder(const QString &arg);
-
     bool trayIconEnabled() const;
     void saveTrayIconEnabled(bool arg);
 

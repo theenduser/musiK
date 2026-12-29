@@ -74,6 +74,7 @@ namespace Config {
 
       auto order = map.value("playback_order_override").get<int>();
       playlist->setRandom(static_cast<Playlist::Playlist::PlaylistRandom>(order));
+      playlist->setConsume(map.value("consume").get<bool>());
 
       QVector<Track> tracks;
       for (const auto &t : map.value("tracks").get<QList<Config::Value> >()) {
@@ -97,6 +98,7 @@ namespace Config {
       }
       mp.insert("tracks", tl);
       mp.insert("playback_order_override", static_cast<int>(i->random()));
+      mp.insert("consume", Config::Value(i->consume()));
 
       plist << Config::Value(mp);
     }

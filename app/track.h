@@ -66,7 +66,7 @@ public:
 
   bool isCue() const;
   QString formattedDuration() const;
-  QString formattedAudioInfo() const;
+  QString formattedAudioInfo(quint16 bits_per_sample = 0) const;
   QString shortText() const;
 
   quint64 uid() const;

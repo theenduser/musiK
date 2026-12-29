@@ -325,15 +325,19 @@ QString Track::formattedDuration() const {
   return Track::formattedTime(duration());
 }
 
-QString Track::formattedAudioInfo() const {
+QString Track::formattedAudioInfo(quint16 bits_per_sample) const {
   QString c = format();
   if (channels() == 1) {
     c.append(" Mono");
   } else if (channels() == 2) {
     c.append(" Stereo");
   }
-  if (bitrate() > 0) {
-    c.append(QString(" %1kbps").arg(bitrate()));
+  if (isStream()) {
+    if (bitrate() > 0) {
+      c.append(QString(" %1kbps").arg(bitrate()));
+    }
+  } else if (bits_per_sample > 0) {
+    c.append(QString(" %1bit").arg(bits_per_sample));
   }
   if (sample_rate() > 0) {
     c.append(QString(" %1Hz").arg(sample_rate()));

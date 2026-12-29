@@ -111,6 +111,7 @@ private:
   QToolBar *controls_toolbar = nullptr;
   QAction *stop_after_current_action = nullptr;
   QButtonGroup *order_group = nullptr;
+  QToolButton *consume_button = nullptr;
   QString progress_path;
   int progress_seconds = 0;
   QString resume_path;

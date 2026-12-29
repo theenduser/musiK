@@ -223,6 +223,18 @@ namespace PlaylistUi {
     emit changed(model->playlist());
   }
 
+  void Controller::on_consume(const std::shared_ptr<Playlist::Playlist> &pl, const Track &track) {
+    if (pl == proxy->activeModel()->playlist()) {
+      on_removeTracks(pl->uid(), { track }); // shown right now: the view follows
+      return;
+    }
+    const int at = pl->trackIndex(track.uid());
+    if (at >= 0) {
+      pl->removeTrack(at);
+      emit changed(pl);
+    }
+  }
+
   void Controller::on_tracksAppended(const std::shared_ptr<Playlist::Playlist> pl) {
     if (pl != nullptr && pl == proxy->activeModel()->playlist()) {
       proxy->activeModel()->reload();

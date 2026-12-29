@@ -104,6 +104,16 @@ namespace Playlist {
     _random = arg;
   }
 
+  bool Playlist::consume() const {
+    QMutexLocker lock(&mutex);
+    return _consume;
+  }
+
+  void Playlist::setConsume(bool on) {
+    QMutexLocker lock(&mutex);
+    _consume = on;
+  }
+
   void Playlist::sortBy(const QString &criteria) {
     QMutexLocker lock(&mutex);
     tracks_list = sort(tracks_list, Sorter(criteria));

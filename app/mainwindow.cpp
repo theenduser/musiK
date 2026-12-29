@@ -28,6 +28,8 @@
 #include <QComboBox>
 #include <QAbstractItemView>
 #include <QScreen>
+#include <QPainter>
+#include <QPixmap>
 
 #include "settings_ui/settingsdialog.h"
 #ifdef ENABLE_GAPLESS
@@ -262,15 +264,26 @@ void MainWindow::requestQuit() {
 }
 
 
+// A disc with a wedge missing, in the text colour of the current theme.
+static QIcon consumeIcon(const QPalette &palette) {
+  QPixmap pixmap(64, 64);
+  pixmap.fill(Qt::transparent);
+  QPainter painter(&pixmap);
+  painter.setRenderHint(QPainter::Antialiasing);
+  painter.setPen(QPen(palette.buttonText(), 5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  painter.setBrush(Qt::NoBrush);
+  painter.drawPie(QRect(11, 11, 42, 42), 35 * 16, 290 * 16);
+  return QIcon(pixmap);
+}
+
 void MainWindow::setupOrderButtons() {
-  // Two toggle buttons: neither pressed = play the playlist in order and loop (the default),
-  // "random" = shuffle, "no loop" = play through once and stop. Pressing a pressed button again goes back to the default.
+  // Two buttons, one of them is always on: "Normal" plays the playlist through once and stops, "Shuffle" plays at random.
   ui->orderRandomButton->setIcon(Icons::get(Icons::Icon::OrderRandom));
   ui->orderRandomButton->setToolTip(tr("Shuffle"));
   ui->orderNoLoopButton->setIcon(Icons::get(Icons::Icon::OrderNoLoop));
   ui->orderNoLoopButton->setToolTip(tr("Normal"));
   order_group = new QButtonGroup(this);
-  order_group->setExclusive(false);
+  order_group->setExclusive(true);
   order_group->addButton(ui->orderRandomButton, static_cast<int>(Playlist::Playlist::Random));
   order_group->addButton(ui->orderNoLoopButton, static_cast<int>(Playlist::Playlist::SequentialNoLoop));
   for (QAbstractButton *b : order_group->buttons()) {
@@ -280,6 +293,20 @@ void MainWindow::setupOrderButtons() {
     b->setIconSize(QSize(24, 24));
     b->setToolButtonStyle(Qt::ToolButtonIconOnly);
   }
+  consume_button = new QToolButton(this);
+  consume_button->setCheckable(true);
+  consume_button->setIcon(consumeIcon(palette()));
+  consume_button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+  consume_button->setToolTip(tr("Consume: remove tracks from the playlist once they have been played"));
+  connect(consume_button, &QToolButton::clicked, this, [=](bool on) {
+    auto current_playlist = playlists->currentPlaylist();
+    if (current_playlist == nullptr) {
+      consume_button->setChecked(false);
+      return;
+    }
+    current_playlist->setConsume(on);
+    playlists->on_playlistChanged(current_playlist);
+  });
   connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> playlist) {
     showPlaylistOrder(playlist);
   });
@@ -288,8 +315,7 @@ void MainWindow::setupOrderButtons() {
     if (current_playlist == nullptr) {
       return;
     }
-    const bool now_on = order_group->button(id)->isChecked();
-    const auto order = now_on ? static_cast<Playlist::Playlist::PlaylistRandom>(id) : Playlist::Playlist::Sequential;
+    const auto order = static_cast<Playlist::Playlist::PlaylistRandom>(id);
     const bool was_repeat_one = dispatch->repeatOne();
     current_playlist->setRandom(order);
     playlists->on_playlistChanged(current_playlist);
@@ -301,15 +327,10 @@ void MainWindow::setupOrderButtons() {
 #endif
     applyRepeatOneChange(was_repeat_one);
   });
-#if defined(MPRIS_ENABLE)
-  if (mpris) {
-    mpris->on_shuffleChanged(global_conf.playbackOrder() == "random");
-  }
-#endif
 }
 
 void MainWindow::setupBottomBar() {
-  const QList<QToolButton *> buttons = { ui->toolButtonLibrarySort, ui->orderNoLoopButton, ui->orderRandomButton };
+  const QList<QToolButton *> buttons = { ui->toolButtonLibrarySort, consume_button, ui->orderNoLoopButton, ui->orderRandomButton };
   for (QToolButton *button : buttons) {
     button->setIconSize(QSize(16, 16));
   }
@@ -340,6 +361,10 @@ void MainWindow::setupBottomBar() {
   auto *right_layout = new QHBoxLayout(right);
   right_layout->setContentsMargins(0, 0, 0, 0);
   right_layout->addStretch(1);
+  right_layout->addWidget(consume_button);
+  for (QToolButton *b : { consume_button, ui->orderNoLoopButton, ui->orderRandomButton }) {
+    b->setIconSize(QSize(22, 22));
+  }
   right_layout->addWidget(ui->orderNoLoopButton);
   right_layout->addWidget(ui->orderRandomButton);
 
@@ -490,20 +515,10 @@ void MainWindow::showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &pl
   if (playlist == nullptr || order_group == nullptr) {
     return;
   }
-  auto order = playlist->random();
-  if (order == Playlist::Playlist::None) {
-    // no explicit order on this playlist: show the saved default order
-    const QString name = global_conf.playbackOrder();
-    if (name == "random") {
-      order = Playlist::Playlist::Random;
-    } else if (name == "sequential (no loop)") {
-      order = Playlist::Playlist::SequentialNoLoop;
-    } else {
-      order = Playlist::Playlist::Sequential;
-    }
-  }
-  ui->orderRandomButton->setChecked(order == Playlist::Playlist::Random);
-  ui->orderNoLoopButton->setChecked(order == Playlist::Playlist::SequentialNoLoop);
+  consume_button->setChecked(playlist->consume());
+  const bool shuffle = playlist->random() == Playlist::Playlist::Random;
+  ui->orderRandomButton->setChecked(shuffle);
+  ui->orderNoLoopButton->setChecked(!shuffle);
 }
 
 void MainWindow::applyRepeatOneChange(bool was_repeat_one) {
@@ -523,9 +538,12 @@ void MainWindow::setupMpris() {
   mpris = new Mpris(player, global_conf, this);
   connect(mpris, &Mpris::quit, this, &MainWindow::requestQuit);
   connect(mpris, &Mpris::shuffleChanged, this, [=](bool val) {
-    global_conf.savePlaybackOrder(val ? "random" : "sequential");
-    global_conf.sync();
-    showPlaylistOrder(playlists->playlistByTrackUid(dispatch->state().selectedTrack()));
+    auto selected = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
+    if (selected != nullptr) {
+      selected->setRandom(val ? Playlist::Playlist::Random : Playlist::Playlist::SequentialNoLoop);
+      playlists->on_playlistChanged(selected);
+      showPlaylistOrder(selected);
+    }
   });
 }
 #endif
@@ -718,6 +736,7 @@ void MainWindow::setupPlaybackDispatch() {
   connect(player, &Playback::Controller::nextRequested, dispatch, &Playback::Dispatch::on_nextRequested);
   connect(player, &Playback::Controller::trackFinished, dispatch, &Playback::Dispatch::on_trackFinished);
   connect(player, &Playback::Controller::aboutToFinish, dispatch, &Playback::Dispatch::on_aboutToFinish);
+  connect(dispatch, &Playback::Dispatch::consumeRequested, playlist, &PlaylistUi::Controller::on_consume);
   connect(dispatch, &Playback::Dispatch::prepareNext, player, &Playback::Controller::prepareNextTrack);
   connect(player, &Playback::Controller::startRequested, dispatch, &Playback::Dispatch::on_startRequested);
   connect(player, &Playback::Controller::trackChangedQuery, dispatch, &Playback::Dispatch::on_trackChangedQuery);

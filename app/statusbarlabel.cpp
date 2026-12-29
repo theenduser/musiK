@@ -25,6 +25,7 @@ void StatusBarLabel::on_playerStopped() {
 
 void StatusBarLabel::on_playerStarted(const Track &track) {
   _state = tr("Playing");
+  _bits_per_sample = track.isStream() ? 0 : Track::audioPropertiesOf(track.path()).bits_per_sample;
   auto t = _state + trackInfo(track);
   _stream_buffer = 0;
   showText(t);
@@ -97,7 +98,7 @@ void StatusBarLabel::on_contextMenu(const QPoint &pos) {
 }
 
 QString StatusBarLabel::trackInfo(const Track &t) const {
-  auto c = ": " + t.formattedAudioInfo();
+  auto c = ": " + t.formattedAudioInfo(_bits_per_sample);
   if (_stream_buffer > 0) {
     c += QString(" | %1 %2").arg(tr("stream buffer")).arg(humanized_bytes(_stream_buffer));
   }

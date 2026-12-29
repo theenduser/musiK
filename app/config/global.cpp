@@ -10,14 +10,6 @@ namespace Config {
     return storage.save();
   }
 
-  QString Global::playbackOrder() const {
-    return storage.get("playback_order").get<QString>();
-  }
-
-  void Global::savePlaybackOrder(const QString &arg) {
-    storage.set("playback_order", Config::Value(arg));
-  }
-
   bool Global::trayIconEnabled() const {
     return storage.get("tray_icon_enabled").get<bool>();
   }
