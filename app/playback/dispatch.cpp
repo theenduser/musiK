@@ -13,30 +13,8 @@ namespace Playback {
     return player_state;
   }
 
-  QString Dispatch::playbackOrder(const std::shared_ptr<Playlist::Playlist> &plst) const {
-    switch (plst != nullptr ? plst->random() : Playlist::Playlist::None) {
-      case Playlist::Playlist::Random:
-        return "random";
-      case Playlist::Playlist::RepeatOne:
-        return "repeat one";
-      case Playlist::Playlist::Sequential:
-      case Playlist::Playlist::SequentialNoLoop:
-      case Playlist::Playlist::None:
-        break;
-    }
-    return "sequential (no loop)";
-  }
-
-  bool Dispatch::repeatOne() const {
-    return playbackOrder(playlists->playlistByTrackUid(player_state.playingTrack())) == "repeat one";
-  }
-
-  bool Dispatch::stopAfterCurrent() const {
-    return stop_after_current;
-  }
-
   bool Dispatch::isRandomMode(const std::shared_ptr<Playlist::Playlist> &plst) const {
-    return playbackOrder(plst) == "random";
+    return plst != nullptr && plst->random() == Playlist::Playlist::Random;
   }
 
   void Dispatch::playTrack(const Track &t) {
@@ -97,12 +75,8 @@ namespace Playback {
     int current = current_playlist->trackIndex(current_track_uid);
     auto next = current + 1;
     if (next > current_playlist->tracks().size() - 1) {
-      if (playbackOrder(selected_playlist) == "sequential (no loop)") {
-        should_stop = true;
-        return Track();
-      }
-      ok = true;
-      return current_playlist->tracks().at(0);
+      should_stop = true; // the end of the playlist: normal order plays it through once
+      return Track();
     }
     ok = true;
     return current_playlist->tracks().at(next);
@@ -172,31 +146,7 @@ namespace Playback {
       emit stop();
       return;
     }
-    if (repeatOne()) {
-      const quint64 uid = player_state.playingTrack();
-      auto playlist = playlists->playlistByTrackUid(uid);
-      if (playlist != nullptr) {
-        const Track track = playlist->trackBy(uid);
-        if (track.uid() != 0 && !track.isStream()) {
-          playTrack(track);
-          return;
-        }
-      }
-    }
     on_nextRequested();
-  }
-
-  void Dispatch::on_repeatOneEnabled() {
-    pending_next.clear();
-    emit prepareNext(Track());
-  }
-
-  void Dispatch::on_repeatOneDisabled() {
-    const quint64 uid = player_state.playingTrack();
-    if (uid != 0 && about_to_finish_uid == uid) {
-      // the engine signals aboutToFinish once per track and repeat one ignored it: prepare the boundary now
-      on_aboutToFinish();
-    }
   }
 
   void Dispatch::setStopAfterCurrent(bool on) {
@@ -218,7 +168,7 @@ namespace Playback {
 
   void Dispatch::on_aboutToFinish() {
     about_to_finish_uid = player_state.playingTrack();
-    if (repeatOne() || stop_after_current) {
+    if (stop_after_current) {
       return;
     }
 

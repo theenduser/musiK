@@ -9,11 +9,12 @@ namespace Icons {
   enum class Icon {
     Play, Pause, Stop, Next, Prev,
     VolumeMuted, VolumeLow, VolumeMedium, VolumeHigh, Headphones, Settings, Menu, Sort,
-    Trash, Folder, FolderReveal, Reload, Save, Info, Details, Help, Cancel,
+    Trash, Folder, FolderReveal, Reload, Save, Info, Details, About, Cancel,
     Copy, Edit, OpenFile, NewPlaylist, AddToPlaylist, MoveToPlaylist, Spinner,
     Radio, DynamicRange,
     OrderRandom, OrderNoLoop,
-    SortAscending, SortDescending
+    SortAscending, SortDescending,
+    Equalizer, PlaybackLog, Quit
   };
 
   QIcon get(Icon icon);

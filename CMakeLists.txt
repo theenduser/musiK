@@ -121,7 +121,6 @@ set(PROJECT_SOURCES
   app/settings_ui/settingsdialog.cpp
   app/statusbarlabel.cpp
   app/sysinfo.cpp
-  app/sandboxnotice.cpp
   app/track.cpp
   app/reveal_in_filemanager.cpp
   app/move_to_trash.cpp
@@ -174,7 +173,7 @@ if (ENABLE_UPDATE_CHECK)
 endif()
 
 if (ENABLE_DBUS)
-  list(APPEND PROJECT_SOURCES app/dbus/mpris.cpp)
+  list(APPEND PROJECT_SOURCES app/dbus/mpris.cpp app/dbus/taskbarprogress.cpp)
   qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.xml dbus/mpris.h Mpris)
   qt_add_dbus_adaptor(PROJECT_SOURCES app/dbus/org.mpris.MediaPlayer2.Player.xml dbus/mpris.h Mpris)
 endif()

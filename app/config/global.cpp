@@ -128,20 +128,8 @@ namespace Config {
     storage.set("minimize_to_tray", Config::Value(arg));
   }
 
-  bool Global::disableDockIconAnimation() const {
-    return storage.get("disable_dock_icon_animation").get<bool>();
-  }
-
-  void Global::saveDisableDockIconAnimation(bool arg) {
-    storage.set("disable_dock_icon_animation", Config::Value(arg));
-  }
-
   QString Global::language() const {
     return storage.get("language").get<QString>();
-  }
-
-  void Global::saveLanguage(const QString &arg) {
-    storage.set("language", Config::Value(arg));
   }
 
   bool Global::singleInstance() const {

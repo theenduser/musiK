@@ -43,8 +43,6 @@ public:
   void setCue(bool is_cue = true);
   void setAlbumArtist(const QString &aa);
   void setDiscNumber(const QString &disc);
-  void generateUidByHashing(const QString &prefix);
-  void setPlaylistName(const QString &pln);
 
   QString path() const;
   QUrl url() const;
@@ -62,7 +60,6 @@ public:
   quint16 track_number() const;
   QString disc_number() const;
   quint32 begin() const;
-  QString playlist_name() const;
 
   bool isCue() const;
   QString formattedDuration() const;
@@ -80,7 +77,6 @@ public:
   QString streamNowPlaying() const;
 
   void setStreamMeta(const StreamMetaData& meta);
-  void clearStreamMeta();
 
   const StreamMetaData &streamMeta() const;
 
@@ -108,7 +104,6 @@ private:
   QString _disc_number;
   QUrl _stream_url;
   quint64 _begin;
-  QString _playlist_name;
 
   quint64 _uid;
 

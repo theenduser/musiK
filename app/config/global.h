@@ -51,12 +51,8 @@ namespace Config {
     bool minimizeToTray() const;
     void saveMinimizeToTray(bool arg);
 
-    bool disableDockIconAnimation() const;
-    void saveDisableDockIconAnimation(bool arg);
-
 
     QString language() const;
-    void saveLanguage(const QString &arg);
 
     bool singleInstance() const;
     void saveSingleInstance(bool arg);

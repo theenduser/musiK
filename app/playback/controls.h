@@ -17,7 +17,6 @@ namespace Playback {
     QToolButton *prev = nullptr;
     QToolButton *next = nullptr;
     Seekbar *seekbar = nullptr;
-    QLabel *time = nullptr;
   };
 }
 

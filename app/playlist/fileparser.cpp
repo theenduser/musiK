@@ -40,12 +40,6 @@ namespace Playlist {
       }
     }
 
-    if (result.contains(".pls", Qt::CaseInsensitive)) { // bullshit format - link to a pls file instead of stream itself
-      qDebug() << "TODO: bullshit pls format" << result;
-      // TODO
-      // also maybe better to move this into player itself and fetch every time before playing
-    }
-
     return result;
   }
 

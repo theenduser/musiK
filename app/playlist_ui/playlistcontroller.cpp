@@ -70,7 +70,6 @@ namespace PlaylistUi {
     });
 
     connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this, &Controller::on_currentSelectionChanged);
-    connect(view->selectionModel(), &QItemSelectionModel::selectionChanged, this, &Controller::on_selectionChanged);
 
     connect(search, &QLineEdit::textChanged, this, &Controller::on_search);
     search->setClearButtonEnabled(true);
@@ -488,19 +487,5 @@ namespace PlaylistUi {
     if (index.isValid() && source_index.isValid() && source_index.row() < proxy->activeModel()->rowCount()) {
       emit selected(proxy->activeModel()->itemAt(source_index));
     }
-  }
-
-  void Controller::on_selectionChanged(const QItemSelection &selected, const QItemSelection &deselected) {
-    Q_UNUSED(deselected)
-    Q_UNUSED(selected)
-
-    quint32 selection_time = 0;
-    for (const auto &i : view->selectionModel()->selectedRows()) {
-      auto source_index = proxy->mapToSource(i);
-      if (i.isValid() && source_index.isValid() && source_index.row() < proxy->activeModel()->rowCount()) {
-        selection_time += proxy->activeModel()->itemAt(source_index).duration();
-      }
-    }
-    emit durationOfSelectedChanged(selection_time);
   }
 }

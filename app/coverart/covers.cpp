@@ -95,6 +95,11 @@ namespace CoverArt {
     return found;
   }
 
+  QString Covers::folderImage(const QString &dir) {
+    const auto own = bestImageIn(dir);
+    return own.score >= 0 ? own.file : QString();
+  }
+
   QString Covers::keyByFilepath(const QString &filepath) const {
     return QFileInfo(filepath).absoluteDir().absolutePath();
   }

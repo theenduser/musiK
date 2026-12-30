@@ -150,9 +150,7 @@ namespace Playback {
   }
 
   void MediaPlayer::unpause_workaround() {
-    //if (state() == MediaPlayer::PausedState) {
-      setPosition(position() -1); // in Qt6 unpausing after a long pause leads to no sound until you seek or stop/start or change output
-    //}
+    setPosition(position() - 1); // in Qt6 unpausing after a long pause leads to no sound until you seek or stop/start or change output
   }
 
   void MediaPlayer::emitStateChanged(State state) {

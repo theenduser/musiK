@@ -100,15 +100,6 @@ namespace PlaylistsUi {
     return list.at(index.row());
   }
 
-  std::shared_ptr<Playlist::Playlist> Model::itemBy(quint64 uid) const {
-    for (const auto &i : std::as_const(list)) {
-      if (i->uid() == uid) {
-        return i;
-      }
-    }
-    return nullptr;
-  }
-
   std::shared_ptr<Playlist::Playlist> Model::itemByTrack(quint64 track_uid) const {
     for (const auto &i : std::as_const(list)) {
       if (i->hasTrack(track_uid)) {

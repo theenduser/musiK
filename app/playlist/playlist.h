@@ -18,8 +18,7 @@ namespace Playlist {
       None = 0,
       Random,
       Sequential,
-      SequentialNoLoop,
-      RepeatOne
+      SequentialNoLoop
     };
 
     explicit Playlist();

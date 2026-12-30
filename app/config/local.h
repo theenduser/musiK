@@ -41,7 +41,9 @@ namespace Config {
     int currentPlaylist() const;
     bool saveCurrentPlaylist(int idx);
 
+    // Music folders on a network share are not supported, so they are left out here.
     QStringList libraryPaths() const;
+    static bool isNetworkPath(const QString &path);
     bool saveLibraryPaths(const QStringList &arg);
 
     int currentLibraryPath() const;
@@ -56,7 +58,6 @@ namespace Config {
     bool savePlaylistViewScrollPosition(int val);
 
     int volume() const;
-    bool saveVolume(int arg);
 
     int totalPlaybackTime() const;
     bool saveTotalPlaybackTime(int arg);

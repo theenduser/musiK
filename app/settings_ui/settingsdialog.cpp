@@ -308,9 +308,14 @@ QWidget *SettingsDialog::buildGeneralTab() {
   auto *add_folder = new QPushButton(tr("Add folder…"));
   connect(add_folder, &QPushButton::clicked, this, [this]() {
     const QString dir = QFileDialog::getExistingDirectory(this, tr("Select music folder"));
-    if (!dir.isEmpty()) {
-      list_folders->addItem(dir);
+    if (dir.isEmpty()) {
+      return;
     }
+    if (Config::Local::isNetworkPath(dir)) {
+      QMessageBox::information(this, tr("Select music folder"), tr("Folders on a network share are not supported."));
+      return;
+    }
+    list_folders->addItem(dir);
   });
   auto *remove_folder = new QPushButton(tr("Remove"));
   connect(remove_folder, &QPushButton::clicked, this, [this]() {
@@ -323,7 +328,9 @@ QWidget *SettingsDialog::buildGeneralTab() {
   auto *folders_row = new QHBoxLayout;
   folders_row->addWidget(list_folders, 1);
   folders_row->addLayout(folder_buttons);
-  lv->addWidget(new QLabel(tr("Music folders (each one gets a tab, drag to reorder):")));
+  auto *folders_label = new QLabel(tr("Music folders (each one gets a tab, drag to reorder). Network shares are not supported:"));
+  folders_label->setWordWrap(true);
+  lv->addWidget(folders_label);
   lv->addLayout(folders_row);
 
   combo_library_filter_scope = new QComboBox;

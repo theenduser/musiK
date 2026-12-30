@@ -18,6 +18,9 @@ namespace CoverArt {
     // what lets a later download, or a cover file dropped into the directory, be picked up by the next call.
     QString get(const QString& filepath, const QString &artist, const QString &album);
 
+    // The cover image lying in the directory itself (not embedded, not downloaded), empty if there is none.
+    static QString folderImage(const QString &dir);
+
   private:
     Covers() = default;
 

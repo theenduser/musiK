@@ -35,7 +35,6 @@ namespace PlaylistUi {
     void selected(const Track &track);
     void cursorRestored(const Track &track);
     void changed(const std::shared_ptr<Playlist::Playlist> pl);
-    void durationOfSelectedChanged(quint32 total_duration);
     void createPlaylistRequested(const QList<QDir> &filepaths, const QString &libraryDir);
     void createPlaylistFromTracksRequested(const QVector<Track> &tracks, const QString &name);
     void trackInfoRequested(const Track &track);
@@ -62,7 +61,6 @@ namespace PlaylistUi {
     void on_appendAsyncFinished(std::shared_ptr<Playlist::Playlist> pl);
     void on_search(const QString &term);
     void on_currentSelectionChanged(const QModelIndex &index, const QModelIndex &prev);
-    void on_selectionChanged(const QItemSelection &selected, const QItemSelection &deselected);
 
   private:
     QTableView *view;

@@ -244,15 +244,6 @@ bool Track::reload() {
   return readMetadata();
 }
 
-void Track::generateUidByHashing(const QString &prefix) {
-  QByteArray utf8 = (prefix + filepath).toUtf8();
-  _uid = qHashBits(utf8.constData(), utf8.size());
-}
-
-void Track::setPlaylistName(const QString &pln) {
-  _playlist_name = pln;
-}
-
 void Track::setDuration(quint64 dur) {
   _duration = dur;
 }
@@ -395,10 +386,6 @@ void Track::setStreamMeta(const StreamMetaData &meta) {
   _stream_meta = meta;
 }
 
-void Track::clearStreamMeta() {
-  _stream_meta.clear();
-}
-
 const StreamMetaData &Track::streamMeta() const {
   return _stream_meta;
 }
@@ -458,10 +445,6 @@ QString Track::disc_number() const {
 
 quint32 Track::begin() const {
   return _begin;
-}
-
-QString Track::playlist_name() const {
-  return _playlist_name;
 }
 
 bool Track::isCue() const {

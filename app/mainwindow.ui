@@ -47,16 +47,6 @@
        <widget class="Playback::Seekbar" name="seekBar"/>
       </item>
       <item>
-       <widget class="QLabel" name="timeLabel">
-        <property name="toolTip">
-         <string>Track duration</string>
-        </property>
-        <property name="text">
-         <string/>
-        </property>
-       </widget>
-      </item>
-      <item>
        <widget class="QToolButton" name="prevButton">
         <property name="toolTip">
          <string>Previous track</string>

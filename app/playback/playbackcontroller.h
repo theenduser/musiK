@@ -84,7 +84,6 @@ namespace Playback {
   private:
     void on_seek(int position);
     void updateWaveform(const Track &track);
-    QString time_text(quint64 pos) const;
     void setup_monotonic_timer();
     void applyStreamMeta();
     MediaPlayer &player();

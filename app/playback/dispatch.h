@@ -15,9 +15,6 @@ namespace Playback {
   public:
     explicit Dispatch(Config::Global &conf, PlaylistsUi::Controller *playlists_ui);
     PlayerState &state();
-    QString playbackOrder(const std::shared_ptr<Playlist::Playlist> &plst) const;
-    bool repeatOne() const;
-    bool stopAfterCurrent() const;
 
   signals:
     void play(const Track &track);
@@ -32,8 +29,6 @@ namespace Playback {
   public slots:
     void on_nextRequested(bool no_progress = false);
     void on_trackFinished();
-    void on_repeatOneEnabled();
-    void on_repeatOneDisabled();
     void setStopAfterCurrent(bool on);
     void on_aboutToFinish();
     void on_prevRequested();

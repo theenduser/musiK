@@ -1,5 +1,6 @@
 #include "mainmenu.h"
 #include "about_ui/aboutdialog.h"
+#include "icons.h"
 
 #include <QDebug>
 #include <QMenu>
@@ -16,12 +17,12 @@ void MainMenu::setViewActions(const QList<QAction *> &actions) {
 void MainMenu::on_open() {
   QMenu menu;
 
-  QAction settings(tr("Settings"));
-  QAction equalizer(tr("Equalizer"));
-  QAction replaygain(tr("ReplayGain"));
-  QAction lpog(tr("Playback log"));
-  QAction about(tr("About musiK"));
-  QAction quit(tr("Quit"));
+  QAction settings(Icons::get(Icons::Icon::Settings), tr("Settings"));
+  QAction equalizer(Icons::get(Icons::Icon::Equalizer), tr("Equalizer"));
+  QAction replaygain(Icons::get(Icons::Icon::VolumeHigh), tr("ReplayGain"));
+  QAction lpog(Icons::get(Icons::Icon::PlaybackLog), tr("Playback log"));
+  QAction about(Icons::get(Icons::Icon::About), tr("About musiK"));
+  QAction quit(Icons::get(Icons::Icon::Quit), tr("Quit"));
 
   connect(&settings, &QAction::triggered, this, &MainMenu::openSettings);
   connect(&about, &QAction::triggered, [=]() {

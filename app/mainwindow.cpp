@@ -101,10 +101,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->verticalLayout_3->insertLayout(0, playlist_row);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlists->setMultiple(local_conf.playlistsEnabled());
-  playlist_tabs->setMinimumHeight(library_tabs->sizeHint().height());
-  auto retain = playlist_tabs->sizePolicy();
-  retain.setRetainSizeWhenHidden(true);
-  playlist_tabs->setSizePolicy(retain);
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
@@ -124,8 +120,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   pc.play = ui->playButton;
   pc.pause = ui->pauseButton;
   pc.seekbar = ui->seekBar;
-  pc.time = ui->timeLabel;
-  ui->timeLabel->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
   int gapless_mb = global_conf.gaplessCacheSizeMb();
   if (gapless_mb <= 0) {
     gapless_mb = 100;
@@ -315,7 +309,6 @@ void MainWindow::setupOrderButtons() {
     b->setCheckable(true);
   }
   for (QToolButton *b : { ui->orderRandomButton, ui->orderNoLoopButton }) {
-    b->setIconSize(QSize(24, 24));
     b->setToolButtonStyle(Qt::ToolButtonIconOnly);
   }
   consume_button = new QToolButton(this);
@@ -341,7 +334,6 @@ void MainWindow::setupOrderButtons() {
       return;
     }
     const auto order = static_cast<Playlist::Playlist::PlaylistRandom>(id);
-    const bool was_repeat_one = dispatch->repeatOne();
     current_playlist->setRandom(order);
     playlists->on_playlistChanged(current_playlist);
     showPlaylistOrder(current_playlist);
@@ -350,19 +342,14 @@ void MainWindow::setupOrderButtons() {
       mpris->on_shuffleChanged(order == Playlist::Playlist::Random);
     }
 #endif
-    applyRepeatOneChange(was_repeat_one);
   });
 }
 
 void MainWindow::setupBottomBar() {
-  const QList<QToolButton *> buttons = { ui->toolButtonLibrarySort, consume_button, ui->orderNoLoopButton, ui->orderRandomButton };
-  for (QToolButton *button : buttons) {
-    button->setIconSize(QSize(16, 16));
-  }
+  ui->toolButtonLibrarySort->setIconSize(QSize(16, 16));
 
-  // Status bar: the playback info on the left, the order buttons on the right.
-
-  // middle column: technical info | ReplayGain (the bar only shows while both are there)
+  // Status bar: on the left the technical info | ReplayGain (the bar only shows while both are there),
+  // on the right the order buttons.
   status_separator = new QLabel(QStringLiteral("|"), this);
   status_separator->hide();
   auto *center = new QWidget(this);
@@ -382,14 +369,11 @@ void MainWindow::setupBottomBar() {
   auto *right_layout = new QHBoxLayout(right);
   right_layout->setContentsMargins(0, 0, 0, 0);
   right_layout->addStretch(1);
-  right_layout->addWidget(consume_button);
   for (QToolButton *b : { consume_button, ui->orderNoLoopButton, ui->orderRandomButton }) {
     b->setIconSize(QSize(22, 22));
     b->setAutoRaise(true);
+    right_layout->addWidget(b);
   }
-  right_layout->addWidget(ui->orderNoLoopButton);
-  right_layout->addWidget(ui->orderRandomButton);
-
 
   auto *bar = new QWidget(this);
   auto *bar_layout = new QHBoxLayout(bar);
@@ -445,11 +429,12 @@ void MainWindow::showSelectedWaveform() {
 void MainWindow::setupPlayPauseButton() {
   // one button for Play and Pause: Pause takes Play's place while a track is playing
   ui->pauseButton->hide();
-  // the progress bar and the time only show while a track is loaded; the stretch keeps the buttons on the right
+  // the progress bar only shows while a track is loaded; the stretch keeps the menu button on the right
   ui->horizontalLayout->setStretchFactor(ui->seekBar, 1);
-  ui->horizontalLayout->insertStretch(1, 0);
+  ui->horizontalLayout->insertStretch(0, 0);
+  ui->horizontalLayout->removeWidget(ui->menuButton);
+  ui->horizontalLayout->addWidget(ui->menuButton);
   ui->seekBar->hide();
-  ui->timeLabel->hide();
   connect(player, &Playback::Controller::started, this, [=]() {
     ui->playButton->hide();
     ui->pauseButton->show();
@@ -463,7 +448,6 @@ void MainWindow::setupPlayPauseButton() {
       ui->seekBar->setVisible(present);
     }
   });
-  connect(player, &Playback::Controller::stopped, ui->timeLabel, &QLabel::hide);
   const auto show_play = [=]() {
     ui->pauseButton->hide();
     ui->playButton->show();
@@ -563,18 +547,6 @@ void MainWindow::showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &pl
   ui->orderNoLoopButton->setChecked(!shuffle);
 }
 
-void MainWindow::applyRepeatOneChange(bool was_repeat_one) {
-  const bool repeat_one = dispatch->repeatOne();
-  if (repeat_one == was_repeat_one) {
-    return;
-  }
-  if (repeat_one) {
-    dispatch->on_repeatOneEnabled();
-  } else {
-    dispatch->on_repeatOneDisabled();
-  }
-}
-
 #if defined(MPRIS_ENABLE)
 void MainWindow::setupMpris() {
   mpris = new Mpris(player, global_conf, this);
@@ -587,20 +559,15 @@ void MainWindow::setupMpris() {
       showPlaylistOrder(selected);
     }
   });
+
+  auto *taskbar = new TaskbarProgress(this);
+  connect(player, &Playback::Controller::progress, taskbar, [=](const Track &track, int seconds) {
+    taskbar->setPosition(seconds, track.duration());
+  });
+  connect(player, &Playback::Controller::stopped, taskbar, &TaskbarProgress::hide);
+  connect(qApp, &QCoreApplication::aboutToQuit, taskbar, &TaskbarProgress::hide);
 }
 #endif
-
-
-
-
-QAction *MainWindow::createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button) {
-  auto *action = new QAction(Icons::get(icon), text, this);
-  action->setCheckable(true);
-  action->setIconVisibleInMenu(false);
-  button->setDefaultAction(action);
-  button->setToolButtonStyle(Qt::ToolButtonIconOnly);
-  return action;
-}
 
 void MainWindow::setupStopAfterCurrentButton() {
   stop_after_current_action = new QAction(tr("Stop after current track"), this);

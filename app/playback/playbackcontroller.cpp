@@ -223,13 +223,8 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     emit seeked(seek_value);
   }
 
-  QString Controller::time_text(quint64 pos) const {
-    return QString("%1 / %2").arg(Track::formattedTime(static_cast<quint64>(pos))).arg(_current_track.formattedDuration());
-  }
-
   void Controller::on_positionChanged(quint64 pos) {
     int v = static_cast<int>(pos / 1000);
-    _controls.time->setText(time_text(pos));
     if (!_current_track.isStream()) {
       _controls.seekbar->setValue(v);
     }
@@ -246,7 +241,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
         } else {
           player().clearTrack();
         }
-        _controls.time->clear();
         setCurrentTrack(Track());
         emit stopped();
         break;

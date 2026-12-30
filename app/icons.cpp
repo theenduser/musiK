@@ -26,7 +26,7 @@ namespace {
       case Icons::Icon::Save:          return QStringLiteral("document-save");
       case Icons::Icon::Info:          return QStringLiteral("dialog-information");
       case Icons::Icon::Details:       return QStringLiteral("documentinfo");
-      case Icons::Icon::Help:          return QStringLiteral("help-contents");
+      case Icons::Icon::About:         return QStringLiteral("help-about");
       case Icons::Icon::Cancel:        return QStringLiteral("dialog-cancel");
       case Icons::Icon::Copy:          return QStringLiteral("edit-copy");
       case Icons::Icon::Edit:          return QStringLiteral("document-edit");
@@ -41,6 +41,9 @@ namespace {
       case Icons::Icon::OrderNoLoop:   return QStringLiteral("media-playlist-normal");
       case Icons::Icon::SortAscending: return QStringLiteral("view-sort-ascending");
       case Icons::Icon::SortDescending:return QStringLiteral("view-sort-descending");
+      case Icons::Icon::Equalizer:     return QStringLiteral("view-media-equalizer");
+      case Icons::Icon::PlaybackLog:   return QStringLiteral("view-history");
+      case Icons::Icon::Quit:          return QStringLiteral("application-exit");
     }
     return QString();
   }

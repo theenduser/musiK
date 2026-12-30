@@ -25,7 +25,6 @@ namespace PlaylistsUi {
     virtual void remove(const QModelIndex &index);
     void move(int from, int to);
     std::shared_ptr<Playlist::Playlist> itemAt(const QModelIndex &index) const;
-    std::shared_ptr<Playlist::Playlist> itemBy(quint64 uid) const;
     std::shared_ptr<Playlist::Playlist> itemByTrack(quint64 track_uid) const;
     int listSize() const;
     QModelIndex itemIndex(std::shared_ptr<Playlist::Playlist> playlist) const;

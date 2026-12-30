@@ -41,7 +41,7 @@ namespace DirectoryUi {
     view->setSelectionMode(QTreeView::ExtendedSelection);
     view->setDragDropMode(QTreeView::DragOnly);
     view->setDefaultDropAction(Qt::CopyAction);
-    view->setIconSize(QSize(24, 24));
+    view->setIconSize(QSize(32, 32));
 
     restore_scroll_once = true;
     expanded_paths = local_conf.libraryExpandedPaths();

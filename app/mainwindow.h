@@ -42,6 +42,7 @@
 
 #if defined(MPRIS_ENABLE)
   #include "dbus/mpris.h"
+  #include "dbus/taskbarprogress.h"
 #endif
 
 
@@ -138,8 +139,6 @@ private:
   void showSelectedWaveform();
   void showFilter(QLineEdit *edit);
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);
-  void applyRepeatOneChange(bool was_repeat_one);
-  QAction *createToggleAction(const QString &text, Icons::Icon icon, QToolButton *button);
   void setupStopAfterCurrentButton();
   void setupControlsToolBar();
   void setupDockWidgets();

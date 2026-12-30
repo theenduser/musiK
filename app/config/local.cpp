@@ -2,6 +2,8 @@
 
 #include <QDebug>
 #include <QApplication>
+#include <QSet>
+#include <QStorageInfo>
 
 namespace Config {
   namespace {
@@ -129,9 +131,20 @@ namespace Config {
     }
     auto list = raw.get<QList<Config::Value> >();
     for (const auto &i : std::as_const(list)) {
-      result << i.get<QString>();
+      const QString path = i.get<QString>();
+      if (!isNetworkPath(path)) {
+        result << path;
+      }
     }
     return result;
+  }
+
+  bool Local::isNetworkPath(const QString &path) {
+    static const QSet<QByteArray> network = {
+      "nfs", "nfs4", "cifs", "smb3", "smbfs", "sshfs", "fuse.sshfs", "davfs", "fuse.davfs",
+      "fuse.rclone", "fuse.gvfsd-fuse", "afs", "9p", "ceph", "glusterfs", "fuse.glusterfs"
+    };
+    return network.contains(QStorageInfo(path).fileSystemType());
   }
 
   bool Local::saveLibraryPaths(const QStringList &arg) {
@@ -189,10 +202,6 @@ namespace Config {
 
   int Local::volume() const {
     return storage.get("playback_volume").get<int>();
-  }
-
-  bool Local::saveVolume(int arg) {
-    return storage.set("playback_volume", Config::Value(arg));
   }
 
   int Local::totalPlaybackTime() const {
