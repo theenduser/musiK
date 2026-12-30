@@ -135,6 +135,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
+  connect(library, &DirectoryUi::Controller::replaceCurrentPlaylist, playlist, &PlaylistUi::Controller::on_replacePlaylist);
   connect(library, &DirectoryUi::Controller::createNewPlaylistFromTracks, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
   connect(library, &DirectoryUi::Controller::appendTracksToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendTracks);
   connect(playlist, &PlaylistUi::Controller::createPlaylistRequested, playlists, &PlaylistsUi::Controller::on_createPlaylist);
@@ -262,7 +263,7 @@ void MainWindow::closeEvent(QCloseEvent *event) {
   if (!player->isStopped() && !progress_path.isEmpty()) {
     local_conf.saveResumeTrackPath(progress_path);
     local_conf.saveResumeTrackSeconds(progress_seconds);
-  } else {
+  } else if (!(player->isStopped() && !resume_path.isEmpty())) { // nothing was played since the start: keep what was remembered
     local_conf.saveResumeTrackPath(QString());
     local_conf.saveResumeTrackSeconds(0);
   }
@@ -453,7 +454,6 @@ void MainWindow::setupPlayPauseButton() {
     ui->playButton->hide();
     ui->pauseButton->show();
     ui->seekBar->show();
-    ui->timeLabel->show();
   });
   // while stopped the bar shows the selected track's waveform, and only when there is one
   connect(player, &Playback::Controller::stopped, ui->seekBar, &QWidget::hide);
@@ -505,9 +505,10 @@ void MainWindow::setupResume() {
           resume_armed = true;
           QTimer::singleShot(0, this, [=]() {
             playlist->on_scrollTo(t);
-            // load the track as if it were playing again; it is paused at once below, at the saved position
-            QTimer::singleShot(100, this, [=]() {
-              ui->playButton->click();
+            // show where the track was left; Play then starts it and jumps to that position
+            QTimer::singleShot(400, this, [=]() {
+              ui->seekBar->setMaximum(static_cast<int>(t.duration() / 1000));
+              ui->seekBar->setValue(resume_seconds);
             });
           });
           return;
@@ -523,16 +524,30 @@ void MainWindow::setupResume() {
       return;
     }
     resume_armed = false;
-    if (track.path() == resume_path) {
-      QTimer::singleShot(0, this, [=]() {
-        ui->pauseButton->click(); // leave it paused: Play then carries on from the saved position
-      });
+    if (track.path() == resume_path && resume_seconds > 0) {
       const int seconds = resume_seconds;
-      if (seconds > 0) {
-        QTimer::singleShot(300, this, [=]() {
+      ui->seekBar->setValue(seconds);
+      // jump as soon as the engine reports its first position, and keep the bar at the saved position
+      // until the engine has caught up with it (it reports the old position until then)
+      auto hold = std::make_shared<QMetaObject::Connection>();
+      auto sought = std::make_shared<bool>(false);
+      *hold = connect(player, &Playback::Controller::progress, this, [=](const Track &, int position) {
+        if (!*sought) {
+          *sought = true;
           player->seek(seconds);
-        });
-      }
+        }
+        if (position < seconds - 1) { // the engine still sends a stale position now and then
+          ui->seekBar->setValue(seconds);
+        }
+      });
+      QTimer::singleShot(1500, this, [=]() {
+        if (progress_seconds < seconds - 1) {
+          player->seek(seconds); // the first jump did not take
+        }
+      });
+      QTimer::singleShot(2000, this, [=]() {
+        disconnect(*hold);
+      });
     }
     resume_path.clear();
   });
@@ -904,7 +919,11 @@ void MainWindow::setupWindowTitle() {
   qApp->setApplicationDisplayName(QString());
   setWindowTitle(app_name);
   connect(player, &Playback::Controller::started, this, [=](const Track &track) {
-    setWindowTitle(Text::elide(track.shortText(), kWindowTitleTrackLimit));
+    auto title = Text::elide(track.shortText(), kWindowTitleTrackLimit);
+    if (!track.isStream() && track.duration() > 0) {
+      title += QStringLiteral(" (%1)").arg(track.formattedDuration());
+    }
+    setWindowTitle(title);
   });
   connect(player, &Playback::Controller::stopped, this, [=]() {
     setWindowTitle(app_name);

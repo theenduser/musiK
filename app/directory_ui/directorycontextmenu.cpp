@@ -146,6 +146,8 @@ namespace DirectoryUi {
 
     QAction append_to_playlist(tr("Append to current playlist"));
     append_to_playlist.setIcon(Icons::get(Icons::Icon::AddToPlaylist));
+    QAction replace_playlist(tr("Replace current playlist"));
+    replace_playlist.setIcon(Icons::get(Icons::Icon::MoveToPlaylist));
     QAction open_in_filemanager(tr("Open in file manager"));
     open_in_filemanager.setIcon(Icons::get(Icons::Icon::FolderReveal));
     QAction rename(tr("Rename…"));
@@ -160,6 +162,9 @@ namespace DirectoryUi {
     });
     connect(&append_to_playlist, &QAction::triggered, this, [&]() {
       emit appendToCurrentPlaylist(selected_dirs);
+    });
+    connect(&replace_playlist, &QAction::triggered, this, [&]() {
+      emit replaceCurrentPlaylist(selected_dirs);
     });
     connect(&open_in_filemanager, &QAction::triggered, [&]() {
       QDesktopServices::openUrl(QUrl::fromLocalFile(filepath.absolutePath()));
@@ -180,6 +185,7 @@ namespace DirectoryUi {
 
     menu.addAction(&create_playlist);
     menu.addAction(&append_to_playlist);
+    menu.addAction(&replace_playlist);
     menu.addAction(&open_in_filemanager);
     if (model->fileOperationsAvailable() && !selected_paths.isEmpty()) {
       menu.addSeparator();

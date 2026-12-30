@@ -1,6 +1,7 @@
 #include "proxy.h"
 #include "dropdirs.h"
 #include "tracksmimedata.h"
+#include "playlist/loader.h"
 
 #include <QDebug>
 
@@ -86,6 +87,12 @@ namespace DirectoryUi {
     }
 
     bool Proxy::filterAcceptsRow(int source_row, const QModelIndex &source_parent) const {
+      if (sourceModel() == localfs) { // the library only shows folders and audio files
+        const auto file = localfs->index(source_row, 0, source_parent);
+        if (!localfs->isDir(file) && !Playlist::Loader::is_supported_file(localfs->fileName(file))) {
+          return false;
+        }
+      }
       if (filter_term.isEmpty()) {
         return true;
       }

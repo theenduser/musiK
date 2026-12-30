@@ -132,6 +132,7 @@ namespace DirectoryUi {
     context_menu = new DirectoryContextMenu(model, view, search, global_conf, this);
     connect(context_menu, &DirectoryContextMenu::createNewPlaylist, this, &Controller::on_createNewPlaylist);
     connect(context_menu, &DirectoryContextMenu::appendToCurrentPlaylist, this, &Controller::appendToCurrentPlaylist);
+    connect(context_menu, &DirectoryContextMenu::replaceCurrentPlaylist, this, &Controller::replaceCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::createNewPlaylistFromTracks, this, &Controller::createNewPlaylistFromTracks);
     connect(context_menu, &DirectoryContextMenu::appendTracksToCurrentPlaylist, this, &Controller::appendTracksToCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::editStations, this, &Controller::editStations);
@@ -252,7 +253,7 @@ namespace DirectoryUi {
         auto index = view->indexAt(me->pos());
         if (index.isValid() && !emitRadioTracks({index}, false)) {
           auto filepath = QDir(model->filePath(index));
-          on_createNewPlaylist({filepath});
+          emit replaceCurrentPlaylist({filepath});
         }
       }
       if (me->button() == Qt::BackButton) {

@@ -193,6 +193,14 @@ namespace PlaylistUi {
     }
   }
 
+  void Controller::on_replacePlaylist(const QList<QDir> &filepaths) {
+    const auto pl = proxy->activeModel()->playlist();
+    if (pl != nullptr) {
+      on_removeTracks(pl->uid(), pl->tracks());
+      on_appendToPlaylist(filepaths);
+    }
+  }
+
   void Controller::on_appendTracks(const QVector<Track> &tracks) {
     if (proxy->activeModel()->playlist() != nullptr) {
       proxy->activeModel()->appendTracks(tracks);
