@@ -3,7 +3,10 @@
 #include "coverart/online/downloader.h"
 #include "icons.h"
 
+#include <QLayout>
 #include <QResizeEvent>
+#include <QShowEvent>
+#include <QTimer>
 #include <QMenu>
 #include <QAction>
 #include <QDesktopServices>
@@ -13,7 +16,7 @@
 
 namespace CoverArt {
   Widget::Widget(QWidget *parent) : QLabel(parent) {
-    setAlignment(Qt::AlignCenter);
+    setAlignment(Qt::AlignHCenter | Qt::AlignTop);
     setWordWrap(true);
     setMinimumSize(80, 80);
     // muted, small placeholder text (not the cover pixmap)
@@ -110,6 +113,36 @@ namespace CoverArt {
     menu.exec(mapToGlobal(pos));
   }
 
+  void Widget::alignTopWith(QWidget *anchor) {
+    _anchor = anchor;
+  }
+
+  void Widget::showEvent(QShowEvent *event) {
+    QLabel::showEvent(event);
+    // The layout may not have reached its final place yet.
+    QTimer::singleShot(0, this, &Widget::align);
+  }
+
+  void Widget::align() {
+    // The dock spans more than the panels beside it (it starts next to the tab row), so inset the
+    // whole cover area until its top and bottom edges meet theirs.
+    QWidget *area = parentWidget();
+    if (!area || !area->layout()) {
+      return;
+    }
+    int top = 0;
+    int bottom = 0;
+    if (_anchor && _anchor->window() == window()) {
+      top = qMax(0, _anchor->mapTo(window(), QPoint(0, 0)).y() - area->mapTo(window(), QPoint(0, 0)).y());
+      bottom = qMax(0, area->mapTo(window(), QPoint(0, area->height())).y()
+                       - _anchor->mapTo(window(), QPoint(0, _anchor->height())).y());
+    }
+    const QMargins margins(0, top, 0, bottom);
+    if (area->layout()->contentsMargins() != margins) {
+      area->layout()->setContentsMargins(margins);
+    }
+  }
+
   void Widget::resizeEvent(QResizeEvent *event) {
     QLabel::resizeEvent(event);
     if (!source.isNull()) {
@@ -121,6 +154,6 @@ namespace CoverArt {
     if (source.isNull()) {
       return;
     }
-    setPixmap(source.scaled(size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    setPixmap(source.scaled(contentsRect().size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
   }
 }

@@ -11,6 +11,7 @@
 #include <QThread>
 #include <QTimer>
 #include <QMouseEvent>
+#include <QResizeEvent>
 #include <QDropEvent>
 #include <QMimeData>
 
@@ -106,6 +107,11 @@ namespace PlaylistUi {
     connect(proxy, &QAbstractItemModel::rowsInserted, this, &Controller::updateStreamSpans);
     connect(proxy, &QAbstractItemModel::rowsRemoved, this, &Controller::updateStreamSpans);
     connect(proxy, &QAbstractItemModel::rowsMoved, this, &Controller::updateStreamSpans);
+
+    connect(proxy, &QAbstractItemModel::modelReset, this, &Controller::scheduleFitColumns);
+    connect(proxy, &QAbstractItemModel::layoutChanged, this, &Controller::scheduleFitColumns);
+    connect(proxy, &QAbstractItemModel::rowsInserted, this, &Controller::scheduleFitColumns);
+    connect(proxy, &QAbstractItemModel::rowsRemoved, this, &Controller::scheduleFitColumns);
   }
 
   void Controller::updateStreamSpans() {
@@ -363,22 +369,65 @@ namespace PlaylistUi {
     }
   }
 
+  void Controller::scheduleFitColumns() {
+    if (fit_pending) {
+      return;
+    }
+    fit_pending = true;
+    QTimer::singleShot(0, this, [this]() {
+      fit_pending = false;
+      measureColumns();
+      fitColumns(view->viewport()->width());
+    });
+  }
+
+  void Controller::measureColumns() {
+    constexpr int kRowsToMeasure = 300; // the top of the list is enough, and keeps big playlists cheap
+    auto *header = view->horizontalHeader();
+    const int rows = qMin(proxy->rowCount(), kRowsToMeasure);
+    wanted_widths = QVector<int>(columns_config.count() + 1, 0);
+    for (int col = 1; col <= columns_config.count(); ++col) {
+      int wanted = header->sectionSizeHint(col);
+      for (int row = 0; row < rows; ++row) {
+        const QModelIndex index = proxy->index(row, col);
+        if (index.data(Model::IsStreamRole).toBool()) { // a stream's title spans the columns, it says nothing about this one
+          continue;
+        }
+        wanted = qMax(wanted, view->sizeHintForIndex(index).width());
+      }
+      wanted_widths[col] = wanted;
+    }
+  }
+
+  void Controller::fitColumns(int total_width) {
+    // Each column gets the room its content asks for. What is left over (or missing) is shared out in
+    // proportion, so the longer a column's content the more of the width it gets.
+    constexpr int kStateColumn = 20;
+    view->horizontalHeader()->setMinimumSectionSize(kStateColumn);
+    view->setColumnWidth(0, kStateColumn);
+
+    const int count = columns_config.count();
+    if (wanted_widths.size() != count + 1) {
+      measureColumns();
+    }
+    qint64 wanted_sum = 0;
+    for (int col = 1; col <= count; ++col) {
+      wanted_sum += wanted_widths.at(col);
+    }
+    if (wanted_sum <= 0) {
+      return;
+    }
+    int left = qMax(0, total_width - kStateColumn);
+    for (int col = 1; col <= count; ++col) {
+      const int width = (col == count) ? left : static_cast<int>(wanted_widths.at(col) * static_cast<qint64>(qMax(0, total_width - kStateColumn)) / wanted_sum);
+      view->setColumnWidth(col, width);
+      left -= width;
+    }
+  }
+
   void Controller::eventFilterViewport(QEvent *event) {
     if (event->type() == QEvent::Resize) {
-      int total_width = view->width();
-      view->horizontalHeader()->setMinimumSectionSize(20);
-      view->setColumnWidth(0, 20);
-
-      for (int col = 1; col <= columns_config.count(); col++) {
-        auto rel_width = columns_config.width(col);
-        if (rel_width > 0) {
-          view->setColumnWidth(col, static_cast<int>(total_width * rel_width));
-        }
-        if (columns_config.stretch(col)) {
-          view->horizontalHeader()->setSectionResizeMode(col, QHeaderView::Stretch);
-        }
-      }
-
+      fitColumns(static_cast<QResizeEvent *>(event)->size().width());
     } else if (event->type() == QEvent::WindowActivate) {
       if (restore_scroll_once) {
         restore_scroll_once = false;

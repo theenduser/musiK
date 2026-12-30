@@ -2,18 +2,6 @@
 
 namespace PlaylistUi {
   ColumnsConfig::ColumnsConfig() {
-    widths.append(0.28);
-    widths.append(0.28);
-    widths.append(0.28);
-    widths.append(0.05);
-    widths.append(0);
-
-    stretches.append(false);
-    stretches.append(false);
-    stretches.append(false);
-    stretches.append(false);
-    stretches.append(true);
-
     fields.append("artist");
     fields.append("album");
     fields.append("title");
@@ -30,23 +18,17 @@ namespace PlaylistUi {
   }
 
   ColumnsConfig ColumnsConfig::deserialize(const Config::Value &v) {
-    QVector<double> widths;
-    QVector<bool> stretches;
     QVector<QString> fields;
     QVector<Qt::Alignment> aligns;
 
     for (const auto &i : v.get<QList<Config::Value>>()) {
       auto map = i.get<QMap<QString, Config::Value>>();
 
-      widths << map["width_percent"].get<int>() / 100.0;
-      stretches << map["stretch"].get<bool>();
       fields << map["field"].get<QString>();
-      aligns << (map["align"].get<QString>() == "right" ? (Qt::AlignVCenter | Qt::AlignRight) : Qt::AlignVCenter);
+      aligns << alignFromName(map["align"].get<QString>());
     }
 
     ColumnsConfig result;
-    result.setWidths(widths);
-    result.setStretches(stretches);
     result.setFields(fields);
     result.setAligns(aligns);
     result.vaidate();
@@ -55,11 +37,9 @@ namespace PlaylistUi {
 
   Config::Value ColumnsConfig::serialize() const {
     QList<Config::Value> r;
-    for (int i = 0; i < widths.size(); i++) {
+    for (int i = 0; i < fields.size(); i++) {
       QMap<QString, Config::Value> v;
-      v["width_percent"] = static_cast<int>(widths.at(i) * 100);
-      v["align"] = QString((aligns.at(i) & Qt::AlignRight) == Qt::AlignRight ? "right" : "left");
-      v["stretch"] = stretches.at(i);
+      v["align"] = alignName(aligns.at(i));
       v["field"] = fields.at(i);
       r << v;
     }
@@ -67,22 +47,14 @@ namespace PlaylistUi {
   }
 
   void ColumnsConfig::vaidate() {
-    if (widths.size() == stretches.size() && stretches.size() == aligns.size() && aligns.size() == fields.size()) {
+    if (fields.size() == aligns.size()) {
       return;
     }
     throw "invalid columns config";
   }
 
   int ColumnsConfig::count() const {
-    return widths.size();
-  }
-
-  double ColumnsConfig::width(int col) const {
-    return widths.at(col - 1);
-  }
-
-  bool ColumnsConfig::stretch(int col) const {
-    return stretches.at(col - 1);
+    return fields.size();
   }
 
   QString ColumnsConfig::field(int col) const {
@@ -91,6 +63,26 @@ namespace PlaylistUi {
 
   Qt::Alignment ColumnsConfig::align(int col) const {
     return aligns.at(col - 1);
+  }
+
+  QString ColumnsConfig::alignName(Qt::Alignment a) {
+    if ((a & Qt::AlignRight) == Qt::AlignRight) {
+      return "right";
+    }
+    if ((a & Qt::AlignHCenter) == Qt::AlignHCenter) {
+      return "center";
+    }
+    return "left";
+  }
+
+  Qt::Alignment ColumnsConfig::alignFromName(const QString &name) {
+    if (name == "right") {
+      return Qt::AlignVCenter | Qt::AlignRight;
+    }
+    if (name == "center") {
+      return Qt::AlignVCenter | Qt::AlignHCenter;
+    }
+    return Qt::AlignVCenter;
   }
 
   QString ColumnsConfig::value(int col, const Track &track) const {
@@ -127,20 +119,6 @@ namespace PlaylistUi {
       return track.filename();
     }
     return QString();
-  }
-
-  void ColumnsConfig::setWidths(const QVector<double> &arr) {
-    widths.clear();
-    for (const auto &i : std::as_const(arr)) {
-      widths.append(i);
-    }
-  }
-
-  void ColumnsConfig::setStretches(const QVector<bool> &arr) {
-    stretches.clear();
-    for (const auto &i : std::as_const(arr)) {
-      stretches.append(i);
-    }
   }
 
   void ColumnsConfig::setFields(const QVector<QString> &arr) {

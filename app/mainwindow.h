@@ -25,10 +25,9 @@
   #include "replaygain/manager.h"
 #endif
 #include "coverart/coverartwidget.h"
-#include "lyrics/lyricswidget.h"
 
 #include <QAction>
-#include <QDockWidget>
+#include <QHBoxLayout>
 #include <QMainWindow>
 #include <QMenu>
 #include <QButtonGroup>
@@ -115,15 +114,16 @@ private:
   QButtonGroup *order_group = nullptr;
   QToolButton *consume_button = nullptr;
   QTabBar *playlist_tabs = nullptr;
+  QHBoxLayout *playlist_row = nullptr;
+  QWidget *transport_box = nullptr;
+  QWidget *transport_slot = nullptr;
   QString progress_path;
   int progress_seconds = 0;
   QString resume_path;
   int resume_seconds = 0;
   bool resume_armed = false;
-  QDockWidget *cover_dock = nullptr;
-  QDockWidget *lyrics_dock = nullptr;
+  QWidget *cover_pane = nullptr;
   CoverArt::Widget *cover_widget = nullptr;
-  Lyrics::Widget *lyrics_widget = nullptr;
   bool quitting = false;
   bool autoplay_created_playlist = false;
   QMetaObject::Connection preload_conn;
@@ -136,12 +136,13 @@ private:
   void setupBottomBar();
   void setupFilters();
   void setupPlayPauseButton();
-  void showSelectedWaveform();
+  void showSelectedTrack();
   void showFilter(QLineEdit *edit);
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);
   void setupStopAfterCurrentButton();
   void setupControlsToolBar();
-  void setupDockWidgets();
+  void setupCoverArt();
+  void placeTransport(bool above_cover);
   void openTrackInfo(const Track &track);
   void setupTrayIcon();
   void setupPlaybackDispatch();

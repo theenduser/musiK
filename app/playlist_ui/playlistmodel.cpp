@@ -54,7 +54,8 @@ namespace PlaylistUi {
     if (orientation != Qt::Horizontal || role != Qt::DisplayRole || section < 1) {
       return QVariant();
     }
-    return columns_config.field(section);
+    const QString field = columns_config.field(section);
+    return field == QLatin1String("track_number") ? QStringLiteral("track") : field;
   }
 
   QVariant Model::data(const QModelIndex &index, int role) const {

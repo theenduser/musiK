@@ -73,7 +73,6 @@ private:
   void setup_context_menu(QTableView *view);
   void setup_cover_art();
   void render_cover_art();
-  void setup_lyrics();
 
   void add_general_rows();
   void add_tags_rows();
@@ -89,11 +88,6 @@ private:
 
   QString yes_no(bool v) const;
   QString value_at(const QTableView *view, const QPoint &pos) const;
-
-  QString fetch_embedded_lyrics() const;
-  QString fetch_sidecar_lyrics() const;
-  void render_lyrics(const QString &source, const QString &raw);
-  void render_lyrics_state(const QString &message);
 };
 
 #endif // TRACKINFODIALOG_H

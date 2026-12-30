@@ -1,5 +1,5 @@
 #include "coverart/online/cache.h"
-#include "lyrics/textmatch.h"
+#include "textmatch.h"
 
 namespace CoverArt {
   namespace Online {
@@ -17,8 +17,8 @@ namespace CoverArt {
     }
 
     QString Cache::key(const AlbumQuery &query) {
-      return DiskCache::Store::hash(Lyrics::TextMatch::normalizeArtist(query.artist),
-                                    Lyrics::TextMatch::normalizeTitle(query.album));
+      return DiskCache::Store::hash(TextMatch::normalizeArtist(query.artist),
+                                    TextMatch::normalizeTitle(query.album));
     }
 
     QString Cache::lookup(const AlbumQuery &query) const {

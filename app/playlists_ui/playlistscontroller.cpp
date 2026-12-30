@@ -148,6 +148,10 @@ namespace PlaylistsUi {
     return proxy->activeModel()->itemAt(proxy->activeModel()->currentPlaylistIndex());
   }
 
+  QList<std::shared_ptr<Playlist::Playlist>> Controller::allPlaylists() const {
+    return proxy->activeModel()->itemList();
+  }
+
   int Controller::playlistsCount() const {
     return proxy->activeModel()->listSize();
   }

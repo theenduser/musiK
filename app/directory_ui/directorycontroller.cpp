@@ -133,6 +133,7 @@ namespace DirectoryUi {
     connect(context_menu, &DirectoryContextMenu::createNewPlaylist, this, &Controller::on_createNewPlaylist);
     connect(context_menu, &DirectoryContextMenu::appendToCurrentPlaylist, this, &Controller::appendToCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::replaceCurrentPlaylist, this, &Controller::replaceCurrentPlaylist);
+    connect(context_menu, &DirectoryContextMenu::entriesRemoved, this, &Controller::entriesRemoved);
     connect(context_menu, &DirectoryContextMenu::createNewPlaylistFromTracks, this, &Controller::createNewPlaylistFromTracks);
     connect(context_menu, &DirectoryContextMenu::appendTracksToCurrentPlaylist, this, &Controller::appendTracksToCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::editStations, this, &Controller::editStations);

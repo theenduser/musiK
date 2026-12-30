@@ -3,8 +3,6 @@
 #include "config/storage.h"
 #include "coverart/online/cache.h"
 #include "coverart/online/providerchain.h"
-#include "lyrics/cache.h"
-#include "lyrics/providerchain.h"
 #include "move_to_trash.h"
 #ifdef ENABLE_GAPLESS
   #include "playback/gapless/crossfade.h"
@@ -62,8 +60,7 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
   auto *tabs = new QTabWidget(this);
   tabs->addTab(buildGeneralTab(),  tr("General"));
   tabs->addTab(buildPlaybackTab(), tr("Playback"));
-  // "&&" so the ampersand renders instead of being eaten as a mnemonic.
-  tabs->addTab(buildOnlineTab(),   tr("Online lyrics && covers"));
+  tabs->addTab(buildOnlineTab(),   tr("Online covers"));
   tabs->addTab(shortcuts_editor,   tr("Keyboard shortcuts"));
   tabs->addTab(buildAdvancedTab(), tr("Advanced"));
 
@@ -93,7 +90,6 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
   root->addWidget(button_box);
 
   populateColumns();
-  populateLyrics();
   populateCovers();
   populateMprisBlacklist();
   fitColumnsTableHeight();
@@ -370,15 +366,12 @@ QWidget *SettingsDialog::buildGeneralTab() {
   cv->addWidget(check_show_headers);
 
   table_columns = new QTableWidget;
-  table_columns->setColumnCount(4);
-  table_columns->setHorizontalHeaderLabels(
-    {tr("Field"), tr("Width %"), tr("Alignment"), tr("Stretch")});
+  table_columns->setColumnCount(2);
+  table_columns->setHorizontalHeaderLabels({tr("Field"), tr("Alignment")});
   table_columns->verticalHeader()->setVisible(false);
   auto *cols_header = table_columns->horizontalHeader();
   cols_header->setSectionResizeMode(0, QHeaderView::Stretch);          // Field — take slack
-  cols_header->setSectionResizeMode(1, QHeaderView::ResizeToContents); // Width %
-  cols_header->setSectionResizeMode(2, QHeaderView::ResizeToContents); // Alignment
-  cols_header->setSectionResizeMode(3, QHeaderView::ResizeToContents); // Stretch (checkbox)
+  cols_header->setSectionResizeMode(1, QHeaderView::ResizeToContents); // Alignment
   table_columns->setSelectionBehavior(QAbstractItemView::SelectRows);
   table_columns->setSelectionMode(QAbstractItemView::SingleSelection);
   table_columns->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
@@ -402,8 +395,7 @@ QWidget *SettingsDialog::buildGeneralTab() {
   cols_hint->setStyleSheet("color: gray;");
   cv->addWidget(cols_hint);
 
-  auto add_column_row = [this](const QString &field, int width_pct,
-                               const QString &align, bool stretch) {
+  auto add_column_row = [this](const QString &field, const QString &align) {
     int r = table_columns->rowCount();
     table_columns->insertRow(r);
 
@@ -417,25 +409,16 @@ QWidget *SettingsDialog::buildGeneralTab() {
     field_combo->setCurrentIndex(idx);
     table_columns->setCellWidget(r, 0, field_combo);
 
-    auto *width_spin = new QSpinBox;
-    width_spin->setRange(0, 100);
-    width_spin->setValue(width_pct);
-    table_columns->setCellWidget(r, 1, width_spin);
-
     auto *align_combo = new QComboBox;
-    align_combo->addItem(tr("Left"),  "left");
-    align_combo->addItem(tr("Right"), "right");
-    align_combo->setCurrentIndex(align == "right" ? 1 : 0);
-    table_columns->setCellWidget(r, 2, align_combo);
-
-    auto *stretch_item = new QTableWidgetItem;
-    stretch_item->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-    stretch_item->setCheckState(stretch ? Qt::Checked : Qt::Unchecked);
-    table_columns->setItem(r, 3, stretch_item);
+    align_combo->addItem(tr("Left"),   "left");
+    align_combo->addItem(tr("Center"), "center");
+    align_combo->addItem(tr("Right"),  "right");
+    align_combo->setCurrentIndex(qMax(0, align_combo->findData(align)));
+    table_columns->setCellWidget(r, 1, align_combo);
   };
 
   connect(btn_add, &QPushButton::clicked, this, [this, add_column_row]() {
-    add_column_row("artist", 20, "left", false);
+    add_column_row("artist", "left");
     fitColumnsTableHeight();
   });
   connect(btn_rem, &QPushButton::clicked, this, [this]() {
@@ -451,32 +434,24 @@ QWidget *SettingsDialog::buildGeneralTab() {
     if (r < 0 || nr < 0 || nr >= table_columns->rowCount()) return;
     // Move by reading values and re-creating, since cell widgets don't survive swap_rows cleanly.
     auto read = [this](int row) {
-      auto *f  = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
-      auto *w  = qobject_cast<QSpinBox*>(table_columns->cellWidget(row, 1));
-      auto *a  = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 2));
-      auto *s  = table_columns->item(row, 3);
-      return std::make_tuple(
+      auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
+      auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 1));
+      return std::make_pair(
         f ? f->currentText() : QString(),
-        w ? w->value() : 0,
-        a ? a->currentData().toString() : QString("left"),
-        s ? (s->checkState() == Qt::Checked) : false);
+        a ? a->currentData().toString() : QString("left"));
     };
     auto a_vals = read(r);
     auto b_vals = read(nr);
 
-    auto write = [this](int row, const std::tuple<QString,int,QString,bool> &v) {
-      auto *f  = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
-      auto *w  = qobject_cast<QSpinBox*>(table_columns->cellWidget(row, 1));
-      auto *a  = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 2));
-      auto *s  = table_columns->item(row, 3);
+    auto write = [this](int row, const std::pair<QString, QString> &v) {
+      auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
+      auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 1));
       if (f) {
-        int idx = f->findText(std::get<0>(v));
-        if (idx < 0) { f->addItem(std::get<0>(v)); idx = f->count() - 1; }
+        int idx = f->findText(v.first);
+        if (idx < 0) { f->addItem(v.first); idx = f->count() - 1; }
         f->setCurrentIndex(idx);
       }
-      if (w) w->setValue(std::get<1>(v));
-      if (a) a->setCurrentIndex(std::get<2>(v) == "right" ? 1 : 0);
-      if (s) s->setCheckState(std::get<3>(v) ? Qt::Checked : Qt::Unchecked);
+      if (a) a->setCurrentIndex(qMax(0, a->findData(v.second)));
     };
     write(r, b_vals);
     write(nr, a_vals);
@@ -488,11 +463,7 @@ QWidget *SettingsDialog::buildGeneralTab() {
     table_columns->setRowCount(0);
     PlaylistUi::ColumnsConfig defaults;
     for (int i = 1; i <= defaults.count(); ++i) {
-      const bool right = (defaults.align(i) & Qt::AlignRight) == Qt::AlignRight;
-      add_column_row(defaults.field(i),
-                     static_cast<int>(defaults.width(i) * 100),
-                     right ? "right" : "left",
-                     defaults.stretch(i));
+      add_column_row(defaults.field(i), PlaylistUi::ColumnsConfig::alignName(defaults.align(i)));
     }
     fitColumnsTableHeight();
   });
@@ -513,19 +484,6 @@ QWidget *SettingsDialog::buildOnlineTab() {
   hint->setWordWrap(true);
   hint->setForegroundRole(QPalette::PlaceholderText);
   vbox->addWidget(hint);
-
-  auto *gb_lyrics = new QGroupBox(tr("Lyrics"));
-  auto *lv = new QVBoxLayout(gb_lyrics);
-  lv->addWidget(new QLabel(tr("Drag to reorder, uncheck to disable:")));
-  list_lyrics = new QListWidget;
-  list_lyrics->setDragDropMode(QAbstractItemView::InternalMove);
-  list_lyrics->setSelectionMode(QAbstractItemView::SingleSelection);
-  lv->addWidget(list_lyrics);
-  lv->addLayout(buildCacheButtons(tr("Open lyrics folder"), tr("Clear downloaded lyrics"),
-                                  tr("Delete all lyrics downloaded from online providers?"),
-                                  []() { return Lyrics::Cache::instance().dir(); },
-                                  []() { return Lyrics::Cache::instance().clear(); }));
-  vbox->addWidget(gb_lyrics);
 
   auto *gb_covers = new QGroupBox(tr("Album covers"));
   auto *cv = new QVBoxLayout(gb_covers);
@@ -654,7 +612,7 @@ QWidget *SettingsDialog::buildAdvancedTab() {
 
 void SettingsDialog::populateColumns() {
   auto cfg = global_conf.columnsConfig();
-  // ColumnsConfig::field/width/etc. use 1-based indexing.
+  // ColumnsConfig::field/align use 1-based indexing.
   for (int i = 1; i <= cfg.count(); ++i) {
     int r = table_columns->rowCount();
     table_columns->insertRow(r);
@@ -670,28 +628,13 @@ void SettingsDialog::populateColumns() {
     field_combo->setCurrentIndex(idx);
     table_columns->setCellWidget(r, 0, field_combo);
 
-    auto *width_spin = new QSpinBox;
-    width_spin->setRange(0, 100);
-    width_spin->setValue(static_cast<int>(cfg.width(i) * 100));
-    table_columns->setCellWidget(r, 1, width_spin);
-
     auto *align_combo = new QComboBox;
-    align_combo->addItem(tr("Left"),  "left");
-    align_combo->addItem(tr("Right"), "right");
-    const bool right = (cfg.align(i) & Qt::AlignRight) == Qt::AlignRight;
-    align_combo->setCurrentIndex(right ? 1 : 0);
-    table_columns->setCellWidget(r, 2, align_combo);
-
-    auto *stretch_item = new QTableWidgetItem;
-    stretch_item->setFlags(Qt::ItemIsUserCheckable | Qt::ItemIsEnabled | Qt::ItemIsSelectable);
-    stretch_item->setCheckState(cfg.stretch(i) ? Qt::Checked : Qt::Unchecked);
-    table_columns->setItem(r, 3, stretch_item);
+    align_combo->addItem(tr("Left"),   "left");
+    align_combo->addItem(tr("Center"), "center");
+    align_combo->addItem(tr("Right"),  "right");
+    align_combo->setCurrentIndex(qMax(0, align_combo->findData(PlaylistUi::ColumnsConfig::alignName(cfg.align(i)))));
+    table_columns->setCellWidget(r, 1, align_combo);
   }
-}
-
-void SettingsDialog::populateLyrics() {
-  populateProviders(list_lyrics, Lyrics::ProviderChain::knownProviders(),
-                    global_conf.lyricsProviders(), &Lyrics::ProviderChain::displayName);
 }
 
 void SettingsDialog::populateCovers() {
@@ -739,30 +682,20 @@ void SettingsDialog::populateMprisBlacklist() {
 }
 
 PlaylistUi::ColumnsConfig SettingsDialog::collectColumns() const {
-  QVector<double> widths;
-  QVector<bool> stretches;
   QVector<QString> fields;
   QVector<Qt::Alignment> aligns;
 
   for (int r = 0; r < table_columns->rowCount(); ++r) {
     auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(r, 0));
-    auto *w = qobject_cast<QSpinBox*>(table_columns->cellWidget(r, 1));
-    auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(r, 2));
-    auto *s = table_columns->item(r, 3);
+    auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(r, 1));
 
-    fields    << (f ? f->currentText() : QString("title"));
-    widths    << (w ? w->value() / 100.0 : 0.0);
-    aligns    << ((a && a->currentData().toString() == "right")
-                  ? (Qt::AlignVCenter | Qt::AlignRight)
-                  : Qt::Alignment(Qt::AlignVCenter));
-    stretches << (s && s->checkState() == Qt::Checked);
+    fields << (f ? f->currentText() : QString("title"));
+    aligns << PlaylistUi::ColumnsConfig::alignFromName(a ? a->currentData().toString() : QString());
   }
 
   PlaylistUi::ColumnsConfig result;
   result.setFields(fields);
-  result.setWidths(widths);
   result.setAligns(aligns);
-  result.setStretches(stretches);
   result.vaidate();
   return result;
 }
@@ -838,8 +771,7 @@ void SettingsDialog::apply() {
   global_conf.saveColumnsConfig(collectColumns());
   global_conf.saveShowPlaylistHeaders(check_show_headers->isChecked());
 
-  // Lyrics
-  global_conf.saveLyricsProviders(collectProviders(list_lyrics));
+  // Online covers
   global_conf.saveCoverProviders(collectProviders(list_covers));
 
   // Advanced

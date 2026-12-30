@@ -317,7 +317,7 @@ QString Track::formattedDuration() const {
 }
 
 QString Track::formattedAudioInfo(quint16 bits_per_sample) const {
-  QString c = format();
+  QString c; // everything that follows the format
   if (channels() == 1) {
     c.append(" Mono");
   } else if (channels() == 2) {
@@ -344,7 +344,8 @@ QString Track::formattedAudioInfo(quint16 bits_per_sample) const {
   if (!quality.isEmpty()) {
     c.append(" " + quality.join("/"));
   }
-  return c;
+  const QString f = format();
+  return (f.isEmpty() || c.isEmpty()) ? f + c : f + ":" + c;
 }
 
 QString Track::shortText() const {

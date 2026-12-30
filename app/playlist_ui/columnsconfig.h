@@ -16,15 +16,13 @@ namespace PlaylistUi {
     explicit ColumnsConfig();
 
     int count() const;
-    double width(int col) const;
-    bool stretch(int col) const;
     QString field(int col) const;
     Qt::Alignment align(int col) const;
+    static QString alignName(Qt::Alignment a);
+    static Qt::Alignment alignFromName(const QString &name);
 
     QString value(int col, const Track& track) const;
 
-    void setWidths(const QVector<double> &arr);
-    void setStretches(const QVector<bool> &arr);
     void setFields(const QVector<QString> &arr);
     void setAligns(const QVector<Qt::Alignment> &arr);
 
@@ -33,8 +31,6 @@ namespace PlaylistUi {
     void vaidate();
 
   private:
-    QVector<double> widths;
-    QVector<bool> stretches;
     QVector<QString> fields;
     QVector<Qt::Alignment> aligns;
   };

@@ -15,6 +15,7 @@ namespace Playback {
   public:
     explicit Dispatch(Config::Global &conf, PlaylistsUi::Controller *playlists_ui);
     PlayerState &state();
+    void playAfterRemoval(const std::shared_ptr<Playlist::Playlist> &plst, const QVector<Track> &gone);
 
   signals:
     void play(const Track &track);

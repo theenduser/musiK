@@ -81,9 +81,6 @@ namespace Config {
     QStringList mprisBlacklist() const;
     bool saveMprisBlacklist(const QStringList &arg);
 
-    QStringList lyricsProviders() const;
-    bool saveLyricsProviders(const QStringList &arg);
-
     QStringList coverProviders() const;
     bool saveCoverProviders(const QStringList &arg);
 

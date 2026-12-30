@@ -218,14 +218,6 @@ namespace Config {
     return storage.set("mpris_blacklist", Config::Value(list));
   }
 
-  QStringList Global::lyricsProviders() const {
-    return providersUnder("lyrics");
-  }
-
-  bool Global::saveLyricsProviders(const QStringList &arg) {
-    return saveProvidersUnder("lyrics", arg);
-  }
-
   QStringList Global::coverProviders() const {
     return providersUnder("covers");
   }

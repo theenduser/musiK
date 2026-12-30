@@ -3,7 +3,6 @@
 #include "coverart/covers.h"
 #include "coverart/coverartwidget.h"
 #include "coverart/online/downloader.h"
-#include "lyrics/lyricswidget.h"
 #include "playlist_ui/trackinfodialog.h"
 #include "icons.h"
 #include "musikapplication.h"
@@ -19,8 +18,8 @@
 #include <QTableWidgetItem>
 #include <QHash>
 #include <QHBoxLayout>
+#include <QVBoxLayout>
 #include <QTimer>
-#include <QDockWidget>
 #include <QToolBar>
 #include <QAction>
 #include <QFileInfo>
@@ -42,6 +41,8 @@
 
 namespace {
   constexpr int kWindowTitleTrackLimit = 96;
+  constexpr int kCoverWidth = 250;
+  constexpr int kTransportSize = 36;
 
 }
 
@@ -85,19 +86,21 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
   playlist_tabs = new QTabBar(this);
-  auto *playlist_row = new QHBoxLayout;
+  playlist_row = new QHBoxLayout;
   playlist_row->setContentsMargins(0, 0, 0, 0);
   playlist_row->setSpacing(0);
   playlist_row->addWidget(playlist_tabs, 1);
   playlist_row->addSpacing(8);
-  auto *transport = new QHBoxLayout;
+  // One box, so the buttons can move to the cover column and back (see placeTransport()).
+  transport_box = new QWidget(this);
+  auto *transport = new QHBoxLayout(transport_box);
   transport->setContentsMargins(0, 0, 0, 0);
   for (QToolButton *b : { ui->prevButton, ui->nextButton, ui->stopButton, ui->pauseButton, ui->playButton }) {
     b->setAutoRaise(true);
-    b->setFixedSize(36, 36);
+    b->setFixedSize(kTransportSize, kTransportSize);
     transport->addWidget(b);
   }
-  playlist_row->addLayout(transport);
+  playlist_row->addWidget(transport_box);
   ui->verticalLayout_3->insertLayout(0, playlist_row);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlists->setMultiple(local_conf.playlistsEnabled());
@@ -130,6 +133,36 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
   connect(library, &DirectoryUi::Controller::replaceCurrentPlaylist, playlist, &PlaylistUi::Controller::on_replacePlaylist);
+  connect(library, &DirectoryUi::Controller::entriesRemoved, this, [this](const QStringList &paths) {
+    // files that were trashed or deleted leave every playlist; if the playing track was one of them, the next one takes over
+    const quint64 playing = dispatch->state().playingTrack();
+    for (const auto &pl : playlists->allPlaylists()) {
+      QVector<Track> gone;
+      bool playing_gone = false;
+      for (const auto &track : pl->tracks()) {
+        for (const auto &path : paths) {
+          if (track.path() == path || track.path().startsWith(path + QLatin1Char('/'))) {
+            gone << track;
+            playing_gone = playing_gone || track.uid() == playing;
+            break;
+          }
+        }
+      }
+      if (gone.isEmpty()) {
+        continue;
+      }
+      if (playing_gone) {
+        dispatch->playAfterRemoval(pl, gone); // first, so the removal does not find the playing track missing
+      }
+      if (pl == playlists->currentPlaylist()) {
+        playlist->on_removeTracks(pl->uid(), gone);
+      } else {
+        for (const auto &track : std::as_const(gone)) {
+          playlist->on_consume(pl, track);
+        }
+      }
+    }
+  });
   connect(library, &DirectoryUi::Controller::createNewPlaylistFromTracks, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
   connect(library, &DirectoryUi::Controller::appendTracksToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendTracks);
   connect(playlist, &PlaylistUi::Controller::createPlaylistRequested, playlists, &PlaylistsUi::Controller::on_createPlaylist);
@@ -148,7 +181,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   connect(player, &Playback::Controller::stopped, playlists, &PlaylistsUi::Controller::on_stop);
 
   setupControlsToolBar();
-  setupDockWidgets();
+  setupCoverArt();
   setupUiSettings();
 
   setupPlaybackDispatch();
@@ -419,10 +452,15 @@ void MainWindow::showFilter(QLineEdit *edit) {
   edit->selectAll();
 }
 
-void MainWindow::showSelectedWaveform() {
+void MainWindow::showSelectedTrack() {
   auto selected_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
   if (selected_playlist != nullptr) {
-    player->previewWaveform(selected_playlist->trackBy(dispatch->state().selectedTrack()));
+    const Track track = selected_playlist->trackBy(dispatch->state().selectedTrack());
+    player->previewWaveform(track);
+    // while stopped, the cover shows the selected track too
+    if (player->isStopped()) {
+      cover_widget->setTrack(track);
+    }
   }
 }
 
@@ -442,7 +480,7 @@ void MainWindow::setupPlayPauseButton() {
   });
   // while stopped the bar shows the selected track's waveform, and only when there is one
   connect(player, &Playback::Controller::stopped, ui->seekBar, &QWidget::hide);
-  connect(player, &Playback::Controller::stopped, this, &MainWindow::showSelectedWaveform);
+  connect(player, &Playback::Controller::stopped, this, &MainWindow::showSelectedTrack);
   connect(ui->seekBar, &Playback::Seekbar::peaksChanged, this, [=](bool present) {
     if (player->isStopped()) {
       ui->seekBar->setVisible(present);
@@ -606,26 +644,44 @@ QMenu *MainWindow::createPopupMenu() {
   return nullptr;
 }
 
-void MainWindow::setupDockWidgets() {
-  setDockNestingEnabled(true);
+void MainWindow::placeTransport(bool above_cover) {
+  // With the cover shown the buttons sit above it, at the far right of the window; otherwise at the end of the playlist row.
+  auto *slot = static_cast<QBoxLayout *>(transport_slot->layout());
+  QBoxLayout *from = above_cover ? playlist_row : slot;
+  QBoxLayout *to = above_cover ? slot : playlist_row;
+  from->removeWidget(transport_box);
+  if (to->indexOf(transport_box) < 0) {
+    to->addWidget(transport_box);
+  }
+  transport_box->show();
+}
 
+void MainWindow::setupCoverArt() {
   cover_widget = new CoverArt::Widget(this);
-  cover_dock = new QDockWidget(tr("Album cover"), this);
-  cover_dock->setObjectName("coverArtDock");
-  cover_dock->setWidget(cover_widget);
-  addDockWidget(Qt::RightDockWidgetArea, cover_dock);
 
-  lyrics_widget = new Lyrics::Widget(global_conf, this);
-  lyrics_dock = new QDockWidget(tr("Lyrics"), this);
-  lyrics_dock->setObjectName("lyricsDock");
-  lyrics_dock->setWidget(lyrics_widget);
-  addDockWidget(Qt::RightDockWidgetArea, lyrics_dock);
+  // A pane next to the panels rather than a dock: a dock draws its own outline and always runs the full
+  // height. alignTopWith() insets the cover until its top and bottom meet the library tree and the track table.
+  cover_pane = new QWidget(this);
+  cover_pane->setFixedWidth(kCoverWidth);
+  auto *cover_layout = new QVBoxLayout(cover_pane);
+  cover_layout->setContentsMargins(0, 0, 0, 0);
+  cover_layout->addWidget(cover_widget);
+  cover_widget->alignTopWith(ui->tableView);
 
-  splitDockWidget(cover_dock, lyrics_dock, Qt::Vertical);
+  ui->verticalLayout_4->removeWidget(ui->splitter);
+  auto *panels = new QHBoxLayout;
+  panels->addWidget(ui->splitter, 1);
+  panels->addWidget(cover_pane);
+  ui->verticalLayout_4->addLayout(panels, 1);
+  cover_pane->setVisible(local_conf.coverEnabled());
 
-  // first run: hidden; later, restoreState() restores visibility
-  cover_dock->hide();
-  lyrics_dock->hide();
+  // Top right of the window, above the cover: the transport buttons stay at the edge while the cover is shown.
+  transport_slot = new QWidget(cover_pane);
+  transport_slot->setGeometry(0, 0, kCoverWidth, kTransportSize);
+  auto *slot_layout = new QHBoxLayout(transport_slot);
+  slot_layout->setContentsMargins(0, 0, 0, 0);
+  slot_layout->addStretch();
+  placeTransport(local_conf.coverEnabled());
 
   connect(player, &Playback::Controller::started, cover_widget, &CoverArt::Widget::setTrack);
   connect(player, &Playback::Controller::trackChanged, cover_widget, &CoverArt::Widget::setTrack);
@@ -639,12 +695,7 @@ void MainWindow::setupDockWidgets() {
   connect(player, &Playback::Controller::trackChanged, &CoverArt::Online::Downloader::instance(),
           &CoverArt::Online::Downloader::request);
 
-  connect(player, &Playback::Controller::started, lyrics_widget, &Lyrics::Widget::setTrack);
-  connect(player, &Playback::Controller::trackChanged, lyrics_widget, &Lyrics::Widget::setTrack);
-  connect(player, &Playback::Controller::stopped, lyrics_widget, &Lyrics::Widget::clear);
-
   connect(cover_widget, &CoverArt::Widget::trackInfoRequested, this, &MainWindow::openTrackInfo);
-  connect(lyrics_widget, &Lyrics::Widget::trackInfoRequested, this, &MainWindow::openTrackInfo);
   connect(playlist, &PlaylistUi::Controller::trackInfoRequested, this, &MainWindow::openTrackInfo);
 }
 
@@ -685,7 +736,16 @@ void MainWindow::setupMainMenu() {
     local_conf.sync();
     playlists->setMultiple(on);
   });
-  main_menu->setViewActions({ cover_dock->toggleViewAction(), lyrics_dock->toggleViewAction(), playlists_action, radio_action });
+  auto *cover_action = new QAction(tr("Album cover"), this);
+  cover_action->setCheckable(true);
+  cover_action->setChecked(local_conf.coverEnabled());
+  connect(cover_action, &QAction::toggled, this, [this](bool on) {
+    local_conf.saveCoverEnabled(on);
+    local_conf.sync();
+    cover_pane->setVisible(on);
+    placeTransport(on);
+  });
+  main_menu->setViewActions({ cover_action, playlists_action, radio_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -734,12 +794,12 @@ void MainWindow::setupPlaybackDispatch() {
 
   connect(playlist, &PlaylistUi::Controller::selected, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    showSelectedWaveform();
+    showSelectedTrack();
   });
 
   connect(playlist, &PlaylistUi::Controller::cursorRestored, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    showSelectedWaveform();
+    showSelectedTrack();
   });
 
   connect(player, &Playback::Controller::started, dispatch, &Playback::Dispatch::on_started);

@@ -34,6 +34,7 @@ namespace DirectoryUi {
     void createNewPlaylistFromTracks(const QVector<Track> &tracks, const QString &name);
     void appendTracksToCurrentPlaylist(const QVector<Track> &tracks);
     void editStations();
+    void entriesRemoved(const QStringList &paths);
 
   private:
     void showRadioMenu(const QPoint &pos, const QModelIndex &index);

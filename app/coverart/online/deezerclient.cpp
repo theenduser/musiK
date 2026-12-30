@@ -1,6 +1,6 @@
 #include "coverart/online/deezerclient.h"
 #include "coverart/online/albummatch.h"
-#include "lyrics/textmatch.h"
+#include "textmatch.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -15,8 +15,8 @@ namespace CoverArt {
 
     void DeezerClient::fetch(const AlbumQuery &q) {
       query = q;
-      const QString artist = Lyrics::TextMatch::normalizeArtist(q.artist);
-      const QString album = Lyrics::TextMatch::normalizeTitle(q.album);
+      const QString artist = TextMatch::normalizeArtist(q.artist);
+      const QString album = TextMatch::normalizeTitle(q.album);
       if (artist.isEmpty() || album.isEmpty()) {
         emitNotFound();
         return;

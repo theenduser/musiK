@@ -5,8 +5,6 @@
 #include "tageditordialog.h"
 #include "config/global.h"
 #include "coverart/online/downloader.h"
-#include "lyrics/lrcparser.h"
-#include "lyrics/providerchain.h"
 #include "reveal_in_filemanager.h"
 #include "taglib_compat.h"
 #include "textelide.h"
@@ -66,8 +64,7 @@ namespace {
   constexpr int FullValueRole = Qt::UserRole + 1;
   constexpr int kValueLimit = 160;
   constexpr int kTooltipLimit = 600;
-  constexpr int kMetadataShare = 75;
-  constexpr int kTabsShare = 45;
+  constexpr int kTabsShare = 55;
 
   bool has_local_file(const Track &t) {
     return !t.isStream() && !t.path().isEmpty() && QFile::exists(t.path());
@@ -192,15 +189,10 @@ TrackInfoDialog::TrackInfoDialog(const Track &track, Config::Global &global, std
   }
   setup_table();
   setup_cover_art();
-  setup_lyrics();
   // Splitters only honour absolute sizes, so derive them from the dialog's own width instead
   // of fixed pixel counts. Stretch factors keep the proportions once the user resizes.
-  const int metadata_width = width() * kMetadataShare / 100;
-  ui->splitter->setSizes({metadata_width, width() - metadata_width});
-  ui->splitter->setStretchFactor(0, kMetadataShare);
-  ui->splitter->setStretchFactor(1, 100 - kMetadataShare);
-  ui->metadataSplitter->setSizes({metadata_width * kTabsShare / 100,
-                                  metadata_width * (100 - kTabsShare) / 100});
+  ui->metadataSplitter->setSizes({width() * kTabsShare / 100,
+                                  width() * (100 - kTabsShare) / 100});
   ui->metadataSplitter->setStretchFactor(0, kTabsShare);
   ui->metadataSplitter->setStretchFactor(1, 100 - kTabsShare);
   track_path = track.path();
@@ -670,88 +662,6 @@ void TrackInfoDialog::refresh_track(const QList<quint64> &uids) {
   _track = t;
   setup_table();
   setWindowTitle(base_title + ": " + _track.formattedTitle());
-}
-
-void TrackInfoDialog::setup_lyrics() {
-  if (_track.isStream()) {
-    ui->lyricsWidget->setVisible(false);
-    return;
-  }
-
-  QString embedded = fetch_embedded_lyrics();
-  if (Lyrics::LrcParser::hasLyricContent(embedded)) {
-    render_lyrics("embedded", embedded);
-    return;
-  }
-  QString sidecar = fetch_sidecar_lyrics();
-  if (Lyrics::LrcParser::hasLyricContent(sidecar)) {
-    render_lyrics("sidecar", sidecar);
-    return;
-  }
-
-  const auto online = Lyrics::ProviderChain::filterKnown(global_conf.lyricsProviders());
-  if (!online.isEmpty() && !_track.artist().isEmpty() && !_track.title().isEmpty()) {
-    render_lyrics_state(tr("Searching lyrics..."));
-    auto *chain = new Lyrics::ProviderChain(this);
-    connect(chain, &Lyrics::ProviderChain::found, this, [this, chain](const QString &provider, const QString &lyrics) {
-      render_lyrics(Lyrics::ProviderChain::displayName(provider), lyrics);
-      chain->deleteLater();
-    });
-    connect(chain, &Lyrics::ProviderChain::notFound, this, [this, chain]() {
-      render_lyrics_state(tr("No lyrics found."));
-      chain->deleteLater();
-    });
-    chain->fetch(online, Lyrics::TrackQuery{_track.artist(), _track.title(), _track.album(),
-                                            static_cast<int>(_track.duration() / 1000)});
-    return;
-  }
-
-  render_lyrics_state(tr("No lyrics found."));
-}
-
-QString TrackInfoDialog::fetch_embedded_lyrics() const {
-  if (_track.isCue() || _track.path().isEmpty() || !QFile::exists(_track.path())) {
-    return QString();
-  }
-  TagLib::FileRef f(_track.path().toUtf8().constData());
-  if (f.isNull() || !f.tag()) {
-    return QString();
-  }
-  auto props = f.tag()->properties();
-  auto it = props.find("LYRICS");
-  if (it == props.end() || it->second.isEmpty()) {
-    return QString();
-  }
-  return QString::fromUtf8(it->second.front().toCString(true));
-}
-
-QString TrackInfoDialog::fetch_sidecar_lyrics() const {
-  if (_track.path().isEmpty()) {
-    return QString();
-  }
-  QFileInfo fi(_track.path());
-  for (const QString &ext : { QStringLiteral("lrc"), QStringLiteral("txt") }) {
-    QString candidate = fi.path() + "/" + fi.completeBaseName() + "." + ext;
-    if (!QFile::exists(candidate)) {
-      continue;
-    }
-    QFile f(candidate);
-    if (f.open(QIODevice::ReadOnly | QIODevice::Text)) {
-      return QString::fromUtf8(f.readAll());
-    }
-  }
-  return QString();
-}
-
-void TrackInfoDialog::render_lyrics(const QString &source, const QString &raw) {
-  ui->labelLyricsSource->setText(QString("(%1)").arg(source));
-  ui->plainTextLyrics->setPlainText(Lyrics::LrcParser::toPlainLyrics(raw));
-}
-
-void TrackInfoDialog::render_lyrics_state(const QString &message) {
-  ui->labelLyricsSource->setText(QString());
-  ui->plainTextLyrics->clear();
-  ui->plainTextLyrics->setPlaceholderText(message);
 }
 
 void TrackInfoDialog::on_labelCoverArt_customContextMenuRequested(const QPoint &pos) {

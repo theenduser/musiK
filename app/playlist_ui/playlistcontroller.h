@@ -76,12 +76,17 @@ namespace PlaylistUi {
     ColumnsConfig columns_config;
     quint64 live_stream_uid = 0;
     bool restoring_cursor = false;
+    bool fit_pending = false;
+    QVector<int> wanted_widths; // what each column's content asks for, index 0 is the state column
 
     QString dirsLabel(const QList<QDir> &dirs) const;
     void updateStreamSpans();
     void restoreCursor(quint64 cursor_uid, int fallback_row);
     void eventFilterTableView(QEvent *event);
     void eventFilterViewport(QEvent *event);
+    void scheduleFitColumns();
+    void measureColumns();
+    void fitColumns(int total_width);
     bool handleDnd(QEvent *event);
     void onDrop(QDropEvent *event);
     const TracksMimeData *droppedTracks(QDropEvent *event) const;

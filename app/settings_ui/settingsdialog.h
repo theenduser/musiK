@@ -60,7 +60,6 @@ private:
   QCheckBox *check_library_delete_permanently = nullptr;
 
   QTableWidget *table_columns = nullptr;
-  QListWidget *list_lyrics = nullptr;
   QListWidget *list_covers = nullptr;
 
   QCheckBox *check_single_instance = nullptr;
@@ -89,7 +88,6 @@ private:
                              std::function<QString()> dir, std::function<int()> clear);
 
   void populateColumns();
-  void populateLyrics();
   void populateCovers();
   void populateProviders(QListWidget *list, const QStringList &known,
                          const QStringList &configured,

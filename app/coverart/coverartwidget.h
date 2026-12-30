@@ -5,6 +5,7 @@
 
 #include <QLabel>
 #include <QPixmap>
+#include <QPointer>
 #include <QString>
 
 namespace CoverArt {
@@ -12,6 +13,9 @@ namespace CoverArt {
     Q_OBJECT
   public:
     explicit Widget(QWidget *parent = nullptr);
+
+    // Keep the cover's top and bottom edges level with `anchor` (a panel next to the dock). The cover must sit in a parent with a layout.
+    void alignTopWith(QWidget *anchor);
 
   public slots:
     void setTrack(const Track &track);
@@ -22,6 +26,7 @@ namespace CoverArt {
 
   protected:
     void resizeEvent(QResizeEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
   private slots:
     void showContextMenu(const QPoint &pos);
@@ -31,10 +36,12 @@ namespace CoverArt {
 
   private:
     void render();
+    void align();
     void render_cover();
     bool isCurrent(const QString &artist, const QString &album) const;
 
     QPixmap source;
+    QPointer<QWidget> _anchor;
     Track _track;
     QString _cover_path;
   };

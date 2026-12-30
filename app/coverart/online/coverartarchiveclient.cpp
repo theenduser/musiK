@@ -1,6 +1,6 @@
 #include "coverart/online/coverartarchiveclient.h"
 #include "coverart/online/albummatch.h"
-#include "lyrics/textmatch.h"
+#include "textmatch.h"
 
 #include <QElapsedTimer>
 #include <QJsonArray>
@@ -39,8 +39,8 @@ namespace CoverArt {
 
     void CoverArtArchiveClient::fetch(const AlbumQuery &q) {
       query = q;
-      if (Lyrics::TextMatch::normalizeArtist(q.artist).isEmpty() ||
-          Lyrics::TextMatch::normalizeTitle(q.album).isEmpty()) {
+      if (TextMatch::normalizeArtist(q.artist).isEmpty() ||
+          TextMatch::normalizeTitle(q.album).isEmpty()) {
         emitNotFound();
         return;
       }
@@ -50,8 +50,8 @@ namespace CoverArt {
     }
 
     void CoverArtArchiveClient::searchMusicBrainz() {
-      const QString artist = Lyrics::TextMatch::normalizeArtist(query.artist);
-      const QString album = Lyrics::TextMatch::normalizeTitle(query.album);
+      const QString artist = TextMatch::normalizeArtist(query.artist);
+      const QString album = TextMatch::normalizeTitle(query.album);
 
       QUrl url(QStringLiteral("https://musicbrainz.org/ws/2/release/"));
       QUrlQuery params;

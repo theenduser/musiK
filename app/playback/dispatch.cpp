@@ -2,6 +2,7 @@
 #include "rnjesus.h"
 
 #include <QEventLoop>
+#include <QSet>
 #include <QTimer>
 
 namespace Playback {
@@ -15,6 +16,34 @@ namespace Playback {
 
   PlayerState &Dispatch::state() {
     return player_state;
+  }
+
+  void Dispatch::playAfterRemoval(const std::shared_ptr<Playlist::Playlist> &plst, const QVector<Track> &gone) {
+    // the playing track is about to leave its playlist (trashed): carry on with the next one that stays
+    QSet<quint64> doomed;
+    for (const auto &track : gone) {
+      doomed.insert(track.uid());
+    }
+    const quint64 playing = player_state.playingTrack();
+    QVector<Track> remaining;
+    int next_at = -1; // in `remaining`: the first track after the playing one
+    bool passed = false;
+    for (const auto &track : plst->tracks()) {
+      passed = passed || track.uid() == playing;
+      if (doomed.contains(track.uid())) {
+        continue;
+      }
+      if (passed && next_at < 0) {
+        next_at = remaining.size();
+      }
+      remaining << track;
+    }
+    const bool random = isRandomMode(plst);
+    if (remaining.isEmpty() || (!random && next_at < 0)) {
+      emit stop();
+      return;
+    }
+    playTrack(random ? remaining.at(RNJesus::generate(remaining.size())) : remaining.at(next_at));
   }
 
   bool Dispatch::isRandomMode(const std::shared_ptr<Playlist::Playlist> &plst) const {

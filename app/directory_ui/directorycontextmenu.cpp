@@ -275,11 +275,13 @@ namespace DirectoryUi {
       return;
     }
     QStringList failed;
+    QStringList removed;
     for (const auto &path : targets) {
       const bool ok = permanent ? model->removeFile(path) : moveToTrash(path);
-      if (!ok) {
-        failed << path;
-      }
+      (ok ? removed : failed) << path;
+    }
+    if (!removed.isEmpty()) {
+      emit entriesRemoved(removed);
     }
     if (failed.isEmpty()) {
       return;

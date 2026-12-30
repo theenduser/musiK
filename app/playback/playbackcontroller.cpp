@@ -157,13 +157,13 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
   }
 
   void Controller::on_controlsNext() {
-    if (_current_track.isValid()) {
+    if (_current_track.uid() != 0) { // the file may be gone (trashed while playing): skipping must still work
       player().next();
     }
   }
 
   void Controller::on_controlsPrev() {
-    if (_current_track.isValid()) {
+    if (_current_track.uid() != 0) {
       player().prev();
     }
   }

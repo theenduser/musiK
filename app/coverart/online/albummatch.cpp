@@ -1,5 +1,5 @@
 #include "coverart/online/albummatch.h"
-#include "lyrics/textmatch.h"
+#include "textmatch.h"
 
 namespace CoverArt {
   namespace Online {
@@ -14,24 +14,24 @@ namespace CoverArt {
 
     double AlbumMatch::score(const AlbumCandidate &candidate,
                              const QString &artist, const QString &album) {
-      const QString want_album = Lyrics::TextMatch::normalizeTitle(album);
-      const QString got_album = Lyrics::TextMatch::normalizeTitle(candidate.album);
+      const QString want_album = TextMatch::normalizeTitle(album);
+      const QString got_album = TextMatch::normalizeTitle(candidate.album);
       if (want_album.isEmpty() || got_album.isEmpty()) {
         return 0.0;
       }
-      const double album_score = Lyrics::TextMatch::similarity(want_album, got_album);
+      const double album_score = TextMatch::similarity(want_album, got_album);
       if (album_score < MIN_ALBUM_SCORE) {
         return 0.0;
       }
 
-      const QString want_artist = Lyrics::TextMatch::normalizeArtist(artist);
-      const QString got_artist = Lyrics::TextMatch::normalizeArtist(candidate.artist);
-      double artist_score = Lyrics::TextMatch::similarity(want_artist, got_artist);
+      const QString want_artist = TextMatch::normalizeArtist(artist);
+      const QString got_artist = TextMatch::normalizeArtist(candidate.artist);
+      double artist_score = TextMatch::similarity(want_artist, got_artist);
       // "A feat. B" on our side vs plain "A" upstream is a match, not a miss.
       const QString want_primary =
-        Lyrics::TextMatch::normalizeArtist(Lyrics::TextMatch::primaryArtist(artist));
+        TextMatch::normalizeArtist(TextMatch::primaryArtist(artist));
       if (want_primary != want_artist) {
-        artist_score = qMax(artist_score, Lyrics::TextMatch::similarity(want_primary, got_artist));
+        artist_score = qMax(artist_score, TextMatch::similarity(want_primary, got_artist));
       }
       if (artist_score < MIN_ARTIST_SCORE) {
         return 0.0;

@@ -54,16 +54,7 @@ set(PROJECT_SOURCES
   app/coverart/online/downloader.cpp
   app/coverart/online/provider.cpp
   app/coverart/online/providerchain.cpp
-  app/lyrics/lyricswidget.cpp
-  app/lyrics/cache.cpp
-  app/lyrics/lrclibclient.cpp
-  app/lyrics/lrcparser.cpp
-  app/lyrics/lyricsovhclient.cpp
-  app/lyrics/neteaseclient.cpp
-  app/lyrics/provider.cpp
-  app/lyrics/providerchain.cpp
-  app/lyrics/qqmusicclient.cpp
-  app/lyrics/textmatch.cpp
+  app/textmatch.cpp
   app/directory_ui/directorycontroller.cpp
   app/cli.cpp
   app/ipc/instance.cpp
