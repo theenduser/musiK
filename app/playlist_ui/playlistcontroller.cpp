@@ -12,8 +12,31 @@
 #include <QTimer>
 #include <QMouseEvent>
 #include <QResizeEvent>
+#include <QPainter>
 #include <QDropEvent>
 #include <QMimeData>
+
+namespace {
+  // The header draws a divider at the end of every section. The last one would sit at the right edge of the
+  // table, where nothing marks the left edge, so it is pushed out of sight.
+  class EdgelessHeader : public QHeaderView {
+  public:
+    explicit EdgelessHeader(QWidget *parent) : QHeaderView(Qt::Horizontal, parent) {
+    }
+
+  protected:
+    void paintSection(QPainter *painter, const QRect &rect, int logicalIndex) const override {
+      if (visualIndex(logicalIndex) != count() - 1) {
+        QHeaderView::paintSection(painter, rect, logicalIndex);
+        return;
+      }
+      painter->save();
+      painter->setClipRect(rect);
+      QHeaderView::paintSection(painter, rect.adjusted(0, 0, 16, 0), logicalIndex);
+      painter->restore();
+    }
+  };
+}
 
 namespace PlaylistUi {
   QString Controller::dirsLabel(const QList<QDir> &dirs) const {
@@ -29,6 +52,10 @@ namespace PlaylistUi {
     scroll_positions.clear();
 
     loadColumnsConfig();
+
+    auto *header = new EdgelessHeader(view);
+    header->setHighlightSections(true); // as the table's own header has it
+    view->setHorizontalHeader(header);
 
     proxy = new ProxyFilterModel(view->style(), columns_config, this);
     view->setModel(proxy);
@@ -53,9 +80,6 @@ namespace PlaylistUi {
 
     auto row_height = view->verticalHeader()->minimumSectionSize(); //broken in Plasma 5.27
     view->verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
-    if (global_conf.playlistRowHeight() != 0) {
-      row_height = global_conf.playlistRowHeight();
-    }
     view->verticalHeader()->setMinimumSectionSize(row_height);
     view->verticalHeader()->setDefaultSectionSize(row_height);
 
@@ -116,14 +140,14 @@ namespace PlaylistUi {
 
   void Controller::updateStreamSpans() {
     view->clearSpans();
-    const int cols = proxy->columnCount();
-    if (cols <= 1) {
+    const int cols = columns_config.count(); // the content columns, not the state one or the empty one at the end
+    if (cols < 1) {
       return;
     }
     const int rows = proxy->rowCount();
     for (int r = 0; r < rows; r++) {
       if (proxy->index(r, 0).data(Model::IsStreamRole).toBool()) {
-        view->setSpan(r, 1, 1, cols - 1);
+        view->setSpan(r, 1, 1, cols);
       }
     }
   }
@@ -405,6 +429,7 @@ namespace PlaylistUi {
     constexpr int kStateColumn = 20;
     view->horizontalHeader()->setMinimumSectionSize(kStateColumn);
     view->setColumnWidth(0, kStateColumn);
+    view->setColumnWidth(columns_config.count() + 1, kStateColumn); // the empty column at the end, twin of the state column
 
     const int count = columns_config.count();
     if (wanted_widths.size() != count + 1) {
@@ -417,9 +442,10 @@ namespace PlaylistUi {
     if (wanted_sum <= 0) {
       return;
     }
-    int left = qMax(0, total_width - kStateColumn);
+    const int room = qMax(0, total_width - 2 * kStateColumn);
+    int left = room;
     for (int col = 1; col <= count; ++col) {
-      const int width = (col == count) ? left : static_cast<int>(wanted_widths.at(col) * static_cast<qint64>(qMax(0, total_width - kStateColumn)) / wanted_sum);
+      const int width = (col == count) ? left : static_cast<int>(wanted_widths.at(col) * static_cast<qint64>(room) / wanted_sum);
       view->setColumnWidth(col, width);
       left -= width;
     }
@@ -497,6 +523,11 @@ namespace PlaylistUi {
     }
     const quint64 cursor_uid = proxy->activeModel()->itemAt(proxy->mapToSource(view->currentIndex())).uid();
 
+    QVector<Track> gone;
+    for (const auto &i : source_rows) {
+      gone << proxy->activeModel()->itemAt(i);
+    }
+    emit removing(proxy->activeModel()->playlist(), gone);
     proxy->activeModel()->remove(source_rows);
     emit changed(proxy->activeModel()->playlist());
     restoreCursor(cursor_uid, fallback_row);

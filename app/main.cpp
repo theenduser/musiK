@@ -116,7 +116,7 @@ int main(int argc, char *argv[]) {
   load_locale(a, global_conf.language());
 
   IPC::Instance instance;
-  switch (Cli::claimInstance(instance, global_conf.singleInstance(), arguments)) {
+  switch (Cli::claimInstance(instance, arguments)) {
     case Cli::Startup::HandedOff:
       return 0;
     case Cli::Startup::HandOffFailed:

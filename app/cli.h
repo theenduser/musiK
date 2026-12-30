@@ -15,7 +15,7 @@ namespace Cli {
     HandOffFailed
   };
 
-  Startup claimInstance(IPC::Instance &instance, bool single_instance, const QStringList &args);
+  Startup claimInstance(IPC::Instance &instance, const QStringList &args);
 }
 
 #endif // CLI_H

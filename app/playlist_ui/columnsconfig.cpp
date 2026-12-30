@@ -2,22 +2,25 @@
 
 namespace PlaylistUi {
   ColumnsConfig::ColumnsConfig() {
+    fields.append("track_number");
     fields.append("artist");
     fields.append("album");
     fields.append("title");
-    fields.append("year");
     fields.append("length");
 
     aligns.append(Qt::AlignVCenter);
-    aligns.append(Qt::AlignVCenter);
-    aligns.append(Qt::AlignVCenter);
-    aligns.append(Qt::AlignVCenter | Qt::AlignRight);
+    aligns.append(Qt::AlignVCenter | Qt::AlignHCenter);
+    aligns.append(Qt::AlignVCenter | Qt::AlignHCenter);
+    aligns.append(Qt::AlignVCenter | Qt::AlignHCenter);
     aligns.append(Qt::AlignVCenter | Qt::AlignRight);
 
     vaidate();
   }
 
   ColumnsConfig ColumnsConfig::deserialize(const Config::Value &v) {
+    if (v.get<QList<Config::Value>>().isEmpty()) {
+      return ColumnsConfig(); // nothing saved: the default columns
+    }
     QVector<QString> fields;
     QVector<Qt::Alignment> aligns;
 

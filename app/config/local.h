@@ -30,8 +30,8 @@ namespace Config {
     bool saveRadioEnabled(bool v);
     bool playlistsEnabled() const;
     bool savePlaylistsEnabled(bool v);
-    bool coverEnabled() const;
-    bool saveCoverEnabled(bool v);
+    bool statusBarMode() const;
+    bool saveStatusBarMode(bool v);
 
     bool disableQhotkey() const;
     bool saveDisableQhotkey(bool v);

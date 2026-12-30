@@ -132,14 +132,6 @@ namespace Config {
     return storage.get("language").get<QString>();
   }
 
-  bool Global::singleInstance() const {
-    return storage.get("single_instance").get<bool>();
-  }
-
-  void Global::saveSingleInstance(bool arg) {
-    storage.set("single_instance", Config::Value(arg));
-  }
-
   int Global::playbackLogSize() const {
     return storage.get("playback_log_size").get<int>();
   }
@@ -165,36 +157,12 @@ namespace Config {
     storage.set("inhibit_sleep_while_playing", Config::Value(arg));
   }
 
-  bool Global::stopWhenTrackRemoved() const {
-    return storage.get("stop_when_track_removed").get<bool>();
-  }
-
-  void Global::saveStopWhenTrackRemoved(bool arg) {
-    storage.set("stop_when_track_removed", Config::Value(arg));
-  }
-
-  int Global::playlistRowHeight() const {
-    return storage.get("playlist_row_height").get<int>();
-  }
-
-  void Global::savePlaylistRowHeight(int arg) {
-    storage.set("playlist_row_height", Config::Value(arg));
-  }
-
   bool Global::showPlaylistHeaders() const {
     return storage.get("show_playlist_headers").get<bool>();
   }
 
   void Global::saveShowPlaylistHeaders(bool arg) {
     storage.set("show_playlist_headers", Config::Value(arg));
-  }
-
-  bool Global::waveformDisabled() const {
-    return storage.get("waveform_disabled").get<bool>();
-  }
-
-  void Global::saveWaveformDisabled(bool arg) {
-    storage.set("waveform_disabled", Config::Value(arg));
   }
 
   QStringList Global::mprisBlacklist() const {

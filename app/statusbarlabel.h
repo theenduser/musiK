@@ -15,11 +15,13 @@ public:
 
   QSize minimumSizeHint() const override;
 
+  // The selected track, while nothing plays.
+  void showTrack(const Track &track);
+
 public slots:
   void on_playerStopped();
   void on_playerStarted(const Track &track);
   void on_playerPaused(const Track &track);
-  void on_streamBufferFill(const Track &track, quint32 bytes);
   void on_progress(const Track &track, int current_seconds);
 
 signals:
@@ -38,9 +40,7 @@ private:
   QString trackInfo(const Track &t) const;
 
   QString _state;
-  quint32 _stream_buffer;
   quint16 _bits_per_sample = 0;
-  QString humanized_bytes(quint32 bytes) const;
   QString trackTitle() const;
 };
 

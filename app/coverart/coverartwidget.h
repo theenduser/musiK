@@ -17,12 +17,16 @@ namespace CoverArt {
     // Keep the cover's top and bottom edges level with `anchor` (a panel next to the dock). The cover must sit in a parent with a layout.
     void alignTopWith(QWidget *anchor);
 
+    // False while the track has no cover (nothing selected, or none found).
+    bool hasCover() const;
+
   public slots:
     void setTrack(const Track &track);
     void clear();
 
   signals:
     void trackInfoRequested(const Track &track);
+    void coverChanged();
 
   protected:
     void resizeEvent(QResizeEvent *event) override;

@@ -387,11 +387,7 @@ namespace Playback {
       return;
     }
     if (playlists->playlistByTrackUid(uid) == nullptr) {
-      if (global_conf.stopWhenTrackRemoved()) {
-        emit stop();
-        emit unloadPlaylistView();
-      }
-      return;
+      return; // the track left the playlist, but it keeps playing
     }
     if (was_prepared && !prepared_survived) {
       // the engine is already past aboutToFinish and will not ask again: re-arm the

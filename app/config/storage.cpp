@@ -2,11 +2,51 @@
 
 #include <QDebug>
 #include <QFile>
+#include <QFileInfo>
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QDir>
 
 namespace Config {
+  namespace {
+    // What a setting is when the config file does not mention it. The user's own file always wins,
+    // and nothing here is ever written into it.
+    QByteArray builtinDefaults(const QString &filename) {
+      if (filename == "global.yml") {
+        return R"yaml(
+crossfade_seconds: 0
+crossfade_skip_album: false
+gapless_cache_size_mb: 100
+inhibit_sleep_while_playing: false
+library_delete_permanently: false
+library_filter_scope: all_levels
+minimize_to_tray: false
+mixramp: false
+mixramp_db: -17
+playback_log_size: 100
+replay_gain_allow_clipping: false
+replay_gain_dynamics_pct: 0
+replay_gain_fallback_db: -3
+replay_gain_mode: album
+replay_gain_preamp_db: 0
+replay_gain_storage: sidecar
+show_playlist_headers: true
+stream_buffer_size: 262144
+tray_icon_enabled: false
+)yaml";
+      }
+      if (filename == "local.yml") {
+        return R"yaml(
+color_scheme: auto
+playlists_enabled: false
+radio_enabled: false
+status_bar_mode: true
+)yaml";
+      }
+      return QByteArray();
+    }
+  }
+
   Storage::Storage(const QString &filename) : changed(false) {
     auto default_filedir = configPath();
     auto default_filepath = QString("%1/%2").arg(default_filedir).arg(filename);
@@ -22,6 +62,15 @@ namespace Config {
     }
 
     reload();
+
+    try {
+      const QByteArray text = builtinDefaults(QFileInfo(filename).fileName());
+      if (!text.isEmpty()) {
+        defaults = parse(YAML::Load(text.toStdString()));
+      }
+    } catch (const std::exception &e) {
+      qWarning() << "built-in defaults for" << filename << "are broken:" << e.what();
+    }
   }
 
   Storage::~Storage() {
@@ -40,6 +89,12 @@ namespace Config {
   Value Storage::get(const QString &key, bool *ok) const {
     QMutexLocker lock(&mutex);
     if (!data.contains(key)) {
+      if (defaults.contains(key)) {
+        if (ok) {
+          *ok = true;
+        }
+        return defaults.value(key);
+      }
       if (ok) {
         *ok = false;
       }

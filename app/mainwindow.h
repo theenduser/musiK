@@ -13,6 +13,7 @@
 #include "volumecontrol.h"
 #include "mainmenu.h"
 #include "statusbarlabel.h"
+#include "elidedlabel.h"
 #include "shortcuts.h"
 #include "playback_log_ui/playbackloguicontroller.h"
 #include "ipc/instance.h"
@@ -87,7 +88,7 @@ private:
   TrayIcon *trayicon = nullptr;
   MainMenu *main_menu = nullptr;
   StatusBarLabel *status_label = nullptr;
-  QLabel *status_separator = nullptr;
+  ElidedLabel *stream_info = nullptr; // station, genre and now playing, where the seek bar sits for files
 #if defined(ENABLE_UPDATE_CHECK)
   QLabel *status_label_update = nullptr;
   UpdateChecker *update_checker = nullptr;
@@ -99,8 +100,9 @@ private:
 #ifdef ENABLE_GAPLESS
   ReplayGain::Manager *replay_gain = nullptr;
   QLabel *status_label_replaygain = nullptr;
+  QLabel *info_separator = nullptr; // the "|" between the audio info and ReplayGain in the bottom bar
   ReplayGainUi::StatusMenu *rg_status_menu = nullptr;
-  Track playing_track;
+  Track info_track; // what the ReplayGain line is about: the playing track, or the selected one while stopped
   quint64 rg_task = 0;
 #endif
   PlaybackLogUi::Controller *playback_log = nullptr;
@@ -114,15 +116,20 @@ private:
   QButtonGroup *order_group = nullptr;
   QToolButton *consume_button = nullptr;
   QTabBar *playlist_tabs = nullptr;
-  QHBoxLayout *playlist_row = nullptr;
-  QWidget *transport_box = nullptr;
-  QWidget *transport_slot = nullptr;
   QString progress_path;
   int progress_seconds = 0;
   QString resume_path;
   int resume_seconds = 0;
   bool resume_armed = false;
   QWidget *cover_pane = nullptr;
+  QWidget *info_box = nullptr;
+  QWidget *order_box = nullptr;
+  QBoxLayout *info_layout = nullptr;
+  QWidget *bottom_bar = nullptr;
+  QWidget *tab_transport = nullptr;
+  QBoxLayout *tab_transport_layout = nullptr;
+  QBoxLayout *side_transport_layout = nullptr;
+  bool side_bar = true;
   CoverArt::Widget *cover_widget = nullptr;
   bool quitting = false;
   bool autoplay_created_playlist = false;
@@ -142,7 +149,8 @@ private:
   void setupStopAfterCurrentButton();
   void setupControlsToolBar();
   void setupCoverArt();
-  void placeTransport(bool above_cover);
+  void placeInfo();
+  void setSideBar(bool on);
   void openTrackInfo(const Track &track);
   void setupTrayIcon();
   void setupPlaybackDispatch();
@@ -174,7 +182,6 @@ private:
 
 protected:
   void closeEvent(QCloseEvent *event) override;
-  bool eventFilter(QObject *watched, QEvent *event) override;
   QMenu *createPopupMenu() override;
 };
 #endif // MAINWINDOW_H

@@ -27,7 +27,7 @@ namespace DirectoryUi {
     codec_edit->setPlaceholderText(tr("mp3, aac, ..."));
     bitrate_spin = new QSpinBox;
     bitrate_spin->setRange(0, 2048);
-    bitrate_spin->setSuffix(" " + tr("kbps"));
+    bitrate_spin->setSuffix(" " + tr("kb/s"));
     bitrate_spin->setSpecialValueText(tr("unspecified"));
     bitrate_spin->setValue(_station.bitrate);
 

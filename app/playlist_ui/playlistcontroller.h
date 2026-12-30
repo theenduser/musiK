@@ -35,6 +35,7 @@ namespace PlaylistUi {
     void selected(const Track &track);
     void cursorRestored(const Track &track);
     void changed(const std::shared_ptr<Playlist::Playlist> pl);
+    void removing(const std::shared_ptr<Playlist::Playlist> &pl, const QVector<Track> &tracks);
     void createPlaylistRequested(const QList<QDir> &filepaths, const QString &libraryDir);
     void createPlaylistFromTracksRequested(const QVector<Track> &tracks, const QString &name);
     void trackInfoRequested(const Track &track);

@@ -140,10 +140,16 @@ namespace ReplayGain {
     }
 
     const Resolved resolved = resolver_.resolve(track);
-    return QStringLiteral("ReplayGain: %1 %2 dB (%3)")
-        .arg(appliedName(appliedKind(resolved.gain, settings_)),
-             QString::number(effectiveGainDb(resolved.gain, settings_), 'f', 2),
-             sourceName(resolved.source));
+    const Applied applied = appliedKind(resolved.gain, settings_);
+    const QString db = QString::number(effectiveGainDb(resolved.gain, settings_), 'f', 2);
+    QString text = applied == Applied::Fallback
+        ? QStringLiteral("ReplayGain: Fallback (%1 dB)").arg(db)
+        : QStringLiteral("ReplayGain: %1 %2 dB").arg(appliedName(applied), db);
+    // "(none)" and "(tags)" say nothing the line does not already say
+    if (resolved.source == Source::Sidecar || resolved.source == Source::Cue) {
+      text += QStringLiteral(" (%1)").arg(sourceName(resolved.source));
+    }
+    return text;
   }
 
   QString Manager::statusText(const Track &track) {

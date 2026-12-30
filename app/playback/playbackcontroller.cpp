@@ -292,7 +292,7 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
       _waveform_path = track.path();
       _controls.seekbar->setPeaks(Waveform::Peaks());
     }
-    if (_waveform_enabled && !track.isStream() && QFileInfo::exists(track.path())) {
+    if (!track.isStream() && QFileInfo::exists(track.path())) {
       waveform.request(track.path());
     } else {
       waveform.cancel();
@@ -307,25 +307,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     if (isStopped()) {
       updateWaveform(track);
     }
-  }
-
-  void Controller::setWaveformEnabled(bool enabled) {
-#ifdef ENABLE_GAPLESS
-    if (_waveform_enabled == enabled) {
-      return;
-    }
-    _waveform_enabled = enabled;
-    if (!enabled) {
-      waveform.cancel();
-      _controls.seekbar->setPeaks(Waveform::Peaks());
-      _waveform_path.clear();
-      return;
-    }
-    _waveform_path.clear();
-    updateWaveform(_current_track);
-#else
-    Q_UNUSED(enabled)
-#endif
   }
 
   void Controller::applyStreamMeta() {

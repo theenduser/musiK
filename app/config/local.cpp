@@ -52,14 +52,12 @@ namespace Config {
     return storage.set("playlists_enabled", Config::Value(v));
   }
 
-  bool Local::coverEnabled() const {
-    bool ok = false;
-    const auto v = storage.get("cover_enabled", &ok);
-    return ok ? v.get<bool>() : true; // shown unless switched off
+  bool Local::statusBarMode() const {
+    return storage.get("status_bar_mode").get<bool>();
   }
 
-  bool Local::saveCoverEnabled(bool v) {
-    return storage.set("cover_enabled", Config::Value(v));
+  bool Local::saveStatusBarMode(bool v) {
+    return storage.set("status_bar_mode", Config::Value(v));
   }
 
   bool Local::radioEnabled() const {

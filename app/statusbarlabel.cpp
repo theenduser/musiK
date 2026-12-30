@@ -11,7 +11,7 @@
 #include <QStyle>
 
 StatusBarLabel::StatusBarLabel(QWidget *parent) : QLabel(parent) {
-  setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+  setAlignment(Qt::AlignCenter);
   on_playerStopped();
   setContextMenuPolicy(Qt::CustomContextMenu);
   connect(this, &QLabel::customContextMenuRequested, this, &StatusBarLabel::on_contextMenu);
@@ -19,7 +19,6 @@ StatusBarLabel::StatusBarLabel(QWidget *parent) : QLabel(parent) {
 
 void StatusBarLabel::on_playerStopped() {
   _state = tr("Stopped");
-  _stream_buffer = 0;
   showText(QString()); // nothing to say while nothing plays
 }
 
@@ -27,7 +26,6 @@ void StatusBarLabel::on_playerStarted(const Track &track) {
   _state.clear(); // playing is the default and needs no label
   _bits_per_sample = track.isStream() ? 0 : Track::audioPropertiesOf(track.path()).bits_per_sample;
   auto t = _state + trackInfo(track);
-  _stream_buffer = 0;
   showText(t);
 }
 
@@ -37,20 +35,25 @@ void StatusBarLabel::on_playerPaused(const Track &track) {
   showText(t);
 }
 
-void StatusBarLabel::on_streamBufferFill(const Track &track, quint32 bytes) {
-  _stream_buffer = bytes;
-  if (_state != tr("Stopped")) {
-    showText(_state + trackInfo(track));
-  }
-}
-
 void StatusBarLabel::on_progress(const Track &track, int current_seconds) {
   Q_UNUSED(current_seconds)
   showText(_state + trackInfo(track));
 }
 
+void StatusBarLabel::showTrack(const Track &track) {
+  if (!track.isValid()) {
+    showText(QString());
+    return;
+  }
+  _bits_per_sample = track.isStream() ? 0 : Track::audioPropertiesOf(track.path()).bits_per_sample;
+  const QString state = _state;
+  _state.clear(); // no "Stopped:" in front, this is just what the track is
+  showText(trackInfo(track));
+  _state = state;
+}
+
 QSize StatusBarLabel::minimumSizeHint() const {
-  return QSize(fontMetrics().averageCharWidth() * 16, QLabel::minimumSizeHint().height());
+  return QSize(qMin(fontMetrics().averageCharWidth() * 16, sizeHint().width()), QLabel::minimumSizeHint().height());
 }
 
 void StatusBarLabel::showText(const QString &text) {
@@ -98,25 +101,7 @@ void StatusBarLabel::on_contextMenu(const QPoint &pos) {
 }
 
 QString StatusBarLabel::trackInfo(const Track &t) const {
-  auto c = (_state.isEmpty() ? QString() : QStringLiteral(": ")) + t.formattedAudioInfo(_bits_per_sample);
-  if (_stream_buffer > 0) {
-    c += QString(" | %1 %2").arg(tr("stream buffer")).arg(humanized_bytes(_stream_buffer));
-  }
-  return c;
-}
-
-QString StatusBarLabel::humanized_bytes(quint32 bytes) const {
-    QStringList list;
-    list << tr("KB") << tr("MB") << tr("GB") << tr("TB");
-
-    QStringListIterator i(list);
-    QString unit(tr("bytes"));
-
-    while(bytes >= 1024 && i.hasNext()) {
-      unit = i.next();
-      bytes /= 1024;
-    }
-    return QString().setNum(bytes, 10) + " " + unit;
+  return (_state.isEmpty() ? QString() : QStringLiteral(": ")) + t.formattedAudioInfo(_bits_per_sample);
 }
 
 QString StatusBarLabel::trackTitle() const {

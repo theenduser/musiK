@@ -42,6 +42,7 @@ namespace Config {
   private:
     QString filepath;
     QMap<QString, Config::Value> data;
+    QMap<QString, Config::Value> defaults; // built in, see builtinDefaults()
     mutable QMutex mutex;
 
     Config::Value castScalar(const QString& str) const;

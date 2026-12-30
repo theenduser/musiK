@@ -54,9 +54,6 @@ namespace Config {
 
     QString language() const;
 
-    bool singleInstance() const;
-    void saveSingleInstance(bool arg);
-
     int playbackLogSize() const;
     void savePlaybackLogSize(int arg);
 
@@ -66,17 +63,8 @@ namespace Config {
     bool inhibitSleepWhilePlaying() const;
     void saveInhibitSleepWhilePlaying(bool arg);
 
-    bool stopWhenTrackRemoved() const;
-    void saveStopWhenTrackRemoved(bool arg);
-
-    int playlistRowHeight() const;
-    void savePlaylistRowHeight(int arg);
-
     bool showPlaylistHeaders() const;
     void saveShowPlaylistHeaders(bool arg);
-
-    bool waveformDisabled() const;
-    void saveWaveformDisabled(bool arg);
 
     QStringList mprisBlacklist() const;
     bool saveMprisBlacklist(const QStringList &arg);

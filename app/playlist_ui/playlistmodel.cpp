@@ -47,11 +47,11 @@ namespace PlaylistUi {
     if (parent.isValid()) {
       return 0;
     }
-    return columns_config.count() + 1;
+    return columns_config.count() + 2; // the state column, the content columns, and an empty one that keeps the text off the right edge
   }
 
   QVariant Model::headerData(int section, Qt::Orientation orientation, int role) const {
-    if (orientation != Qt::Horizontal || role != Qt::DisplayRole || section < 1) {
+    if (orientation != Qt::Horizontal || role != Qt::DisplayRole || section < 1 || section > columns_config.count()) {
       return QVariant();
     }
     const QString field = columns_config.field(section);
@@ -66,7 +66,7 @@ namespace PlaylistUi {
     }
 
     if (role == Qt::TextAlignmentRole) {
-      if (index.column() == 0) {
+      if (index.column() == 0 || index.column() > columns_config.count()) {
         return Qt::AlignVCenter;
       } else {
         return QVariant(columns_config.align(index.column()));
@@ -103,7 +103,7 @@ namespace PlaylistUi {
        }
     }
 
-    if (role == Qt::DisplayRole && index.column() > 0) {
+    if (role == Qt::DisplayRole && index.column() > 0 && index.column() <= columns_config.count()) {
       return columns_config.value(index.column(), t);
     }
     return none;

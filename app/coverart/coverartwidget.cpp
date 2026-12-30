@@ -72,11 +72,17 @@ namespace CoverArt {
       // request() may not have run yet, so ask rather than assume.
       const bool searching = Online::Downloader::instance().isSearching(_track.artist(), _track.album());
       setText(searching ? tr("Searching cover art...") : tr("No cover art"));
+      emit coverChanged();
       return;
     }
     _cover_path = path;
     source = cover;
     render();
+    emit coverChanged();
+  }
+
+  bool Widget::hasCover() const {
+    return !source.isNull();
   }
 
   void Widget::clear() {
@@ -84,6 +90,7 @@ namespace CoverArt {
     _cover_path.clear();
     source = QPixmap();
     setText(tr("Nothing playing"));
+    emit coverChanged();
   }
 
   void Widget::showContextMenu(const QPoint &pos) {

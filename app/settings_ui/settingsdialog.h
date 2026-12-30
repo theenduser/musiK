@@ -27,7 +27,6 @@ public:
 
 signals:
   void trayIconToggled();
-  void waveformToggled(bool enabled);
   void colorSchemeChanged(const QString &scheme);
   void crossfadeChanged();
   void libraryFoldersChanged();
@@ -36,7 +35,6 @@ private:
   Config::Global &global_conf;
   Config::Local &local_conf;
 
-  QCheckBox *check_stop_when_track_removed = nullptr;
   QCheckBox *check_inhibit_sleep = nullptr;
 #ifdef ENABLE_GAPLESS
   QSpinBox *spin_crossfade = nullptr;
@@ -48,12 +46,9 @@ private:
 
   QListWidget *list_folders = nullptr;
   QCheckBox *check_tray_icon = nullptr;
-  QCheckBox *check_waveform = nullptr;
   QCheckBox *check_minimize_to_tray = nullptr;
   QCheckBox *check_auto_update = nullptr;
-  QCheckBox *check_row_height = nullptr;
   QCheckBox *check_show_headers = nullptr;
-  QSpinBox *spin_row_height = nullptr;
   QComboBox *combo_color_scheme = nullptr;
 
   QComboBox *combo_library_filter_scope = nullptr;
@@ -62,7 +57,6 @@ private:
   QTableWidget *table_columns = nullptr;
   QListWidget *list_covers = nullptr;
 
-  QCheckBox *check_single_instance = nullptr;
 #if defined(ENABLE_QHOTKEY)
   QCheckBox *check_global_hotkeys = nullptr;
 #endif
@@ -81,7 +75,8 @@ private:
 
   QWidget *buildGeneralTab();
   QWidget *buildPlaybackTab();
-  QWidget *buildOnlineTab();
+  QWidget *buildLibraryTab();
+  QWidget *buildPlaylistTab();
   QWidget *buildAdvancedTab();
   QLayout *buildCacheButtons(const QString &open_text, const QString &clear_text,
                              const QString &confirm_text,

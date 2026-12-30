@@ -31,9 +31,13 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPalette>
+#include <QPair>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSpinBox>
+#include <QStyledItemDelegate>
 #include <QSystemTrayIcon>
+#include <QTimer>
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QUrl>
@@ -41,11 +45,89 @@
 
 namespace {
   constexpr int BUFFER_BYTES_PER_KIB = 1024;
+}
 
-  const QStringList kColumnFields = {
-    "artist", "album_artist", "album", "title", "year", "length",
-    "track_number", "disc_number",
-    "path", "url", "filename", "format", "bitrate", "channels", "sample_rate",
+namespace {
+  constexpr int kIndent = 20; // a dependent option sits this far in under the one it depends on
+
+  // A gray note, in the theme's placeholder color rather than a hard-coded one.
+  QLabel *hintLabel(const QString &text) {
+    auto *label = new QLabel(text);
+    label->setWordWrap(true);
+    label->setForegroundRole(QPalette::PlaceholderText);
+    return label;
+  }
+
+  // Labels on the left, fields at their natural size, so the rows of a group line up.
+  QFormLayout *newForm() {
+    auto *form = new QFormLayout;
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    form->setLabelAlignment(Qt::AlignLeft);
+    return form;
+  }
+
+  // A tab page that scrolls when it is too tall, instead of stretching the dialog.
+  QScrollArea *scrollable(QWidget *page) {
+    auto *area = new QScrollArea;
+    area->setWidget(page);
+    area->setWidgetResizable(true);
+    area->setFrameShape(QFrame::NoFrame);
+    area->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    return area;
+  }
+
+  // A table cell that shows plain text and turns into a drop-down only while it is edited.
+  // The model holds the key ("track_number"); the delegate shows the label ("Track number").
+  class ChoiceDelegate : public QStyledItemDelegate {
+  public:
+    using Choices = QList<QPair<QString, QString>>; // key, label
+
+    ChoiceDelegate(const Choices &choices, QObject *parent) : QStyledItemDelegate(parent), choices(choices) {}
+
+    QString displayText(const QVariant &value, const QLocale &) const override {
+      for (const auto &choice : choices) {
+        if (choice.first == value.toString()) {
+          return choice.second;
+        }
+      }
+      return value.toString();
+    }
+
+    QWidget *createEditor(QWidget *parent, const QStyleOptionViewItem &, const QModelIndex &) const override {
+      auto *combo = new QComboBox(parent);
+      for (const auto &choice : choices) {
+        combo->addItem(choice.second, choice.first);
+      }
+      auto *self = const_cast<ChoiceDelegate *>(this);
+      QObject::connect(combo, QOverload<int>::of(&QComboBox::activated), self, [self, combo]() {
+        emit self->commitData(combo);
+        emit self->closeEditor(combo);
+      });
+      QTimer::singleShot(0, combo, &QComboBox::showPopup);
+      return combo;
+    }
+
+    void setEditorData(QWidget *editor, const QModelIndex &index) const override {
+      auto *combo = static_cast<QComboBox *>(editor);
+      const QString key = index.data(Qt::EditRole).toString();
+      int at = combo->findData(key);
+      if (at < 0) {
+        combo->addItem(key, key);
+        at = combo->count() - 1;
+      }
+      combo->setCurrentIndex(at);
+    }
+
+    void setModelData(QWidget *editor, QAbstractItemModel *model, const QModelIndex &index) const override {
+      model->setData(index, static_cast<QComboBox *>(editor)->currentData(), Qt::EditRole);
+    }
+
+    void updateEditorGeometry(QWidget *editor, const QStyleOptionViewItem &option, const QModelIndex &) const override {
+      editor->setGeometry(option.rect);
+    }
+
+  private:
+    Choices choices;
   };
 }
 
@@ -53,40 +135,24 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
   QDialog(parent), global_conf(global_c), local_conf(local_c)
 {
   setWindowTitle(tr("Settings"));
-  resize(640, 480);
+  resize(640, 520);
 
   shortcuts_editor = new ShortcutsEditor(shortcuts);
 
   auto *tabs = new QTabWidget(this);
-  tabs->addTab(buildGeneralTab(),  tr("General"));
-  tabs->addTab(buildPlaybackTab(), tr("Playback"));
-  tabs->addTab(buildOnlineTab(),   tr("Online covers"));
-  tabs->addTab(shortcuts_editor,   tr("Keyboard shortcuts"));
-  tabs->addTab(buildAdvancedTab(), tr("Advanced"));
+  tabs->addTab(scrollable(buildGeneralTab()),  tr("General"));
+  tabs->addTab(scrollable(buildLibraryTab()),  tr("Library"));
+  tabs->addTab(scrollable(buildPlaylistTab()), tr("Playlist"));
+  tabs->addTab(scrollable(buildPlaybackTab()), tr("Playback"));
+  tabs->addTab(shortcuts_editor,               tr("Keyboard shortcuts"));
+  tabs->addTab(scrollable(buildAdvancedTab()), tr("Advanced"));
 
   button_box = new QDialogButtonBox(
     QDialogButtonBox::Ok | QDialogButtonBox::Apply | QDialogButtonBox::Cancel,
     this);
 
-  auto *folder_buttons = new QHBoxLayout;
-  auto *open_config_dir_btn = new QPushButton(tr("Open config directory"), this);
-  connect(open_config_dir_btn, &QPushButton::clicked, this, []() {
-    QDesktopServices::openUrl(QUrl::fromLocalFile(Config::Storage::configPath()));
-  });
-  folder_buttons->addWidget(open_config_dir_btn);
-#ifdef ENABLE_CRASH_HANDLER
-  auto *open_crash_log_dir_btn = new QPushButton(tr("Open crash log directory"), this);
-  connect(open_crash_log_dir_btn, &QPushButton::clicked, this, []() {
-    const QString dir = QFileInfo(QString::fromStdString(musik::crash_log_path())).absolutePath();
-    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
-  });
-  folder_buttons->addWidget(open_crash_log_dir_btn);
-#endif
-  folder_buttons->addStretch();
-
   auto *root = new QVBoxLayout(this);
   root->addWidget(tabs);
-  root->addLayout(folder_buttons);
   root->addWidget(button_box);
 
   populateColumns();
@@ -108,196 +174,72 @@ SettingsDialog::SettingsDialog(Config::Global &global_c, Config::Local &local_c,
           this, &SettingsDialog::onButtonBoxClicked);
 }
 
-QWidget *SettingsDialog::buildPlaybackTab() {
-  auto *page = new QWidget;
-  auto *pv = new QVBoxLayout(page);
-
-  check_stop_when_track_removed = new QCheckBox(
-    tr("Stop playback when current track or playlist is removed"));
-  check_stop_when_track_removed->setChecked(global_conf.stopWhenTrackRemoved());
-  pv->addWidget(check_stop_when_track_removed);
-
-  check_inhibit_sleep = new QCheckBox(tr("Prevent system sleep while playing"));
-  check_inhibit_sleep->setChecked(global_conf.inhibitSleepWhilePlaying());
-  pv->addWidget(check_inhibit_sleep);
-
-
-#ifdef ENABLE_GAPLESS
-  namespace Crossfade = Playback::Gapless::Crossfade;
-  auto *gb_crossfade = new QGroupBox(tr("Crossfade"));
-  auto *xv = new QVBoxLayout(gb_crossfade);
-  auto *xfade_row = new QHBoxLayout;
-  xfade_row->addWidget(new QLabel(tr("Duration:")));
-  spin_crossfade = new QSpinBox;
-  spin_crossfade->setRange(0, Crossfade::kMaxSeconds);
-  spin_crossfade->setSuffix(" " + tr("s"));
-  spin_crossfade->setSpecialValueText(tr("Off"));
-  spin_crossfade->setValue(std::clamp(global_conf.crossfadeSeconds(), 0, Crossfade::kMaxSeconds));
-  xfade_row->addWidget(spin_crossfade);
-  xfade_row->addStretch();
-  xv->addLayout(xfade_row);
-
-  check_crossfade_skip_album = new QCheckBox(tr("Skip crossfade within albums"));
-  check_crossfade_skip_album->setChecked(global_conf.crossfadeSkipAlbum());
-  xv->addWidget(check_crossfade_skip_album);
-
-  check_mixramp = new QCheckBox(tr("MixRamp (overlap by loudness)"));
-  check_mixramp->setChecked(global_conf.mixRamp());
-  xv->addWidget(check_mixramp);
-
-  auto *mixramp_row = new QHBoxLayout;
-  auto *mixramp_label = new QLabel(tr("MixRamp level:"));
-  mixramp_row->addWidget(mixramp_label);
-  spin_mixramp_db = new QSpinBox;
-  spin_mixramp_db->setRange(Crossfade::kMixRampMinDb, Crossfade::kMixRampMaxDb);
-  spin_mixramp_db->setSuffix(" " + tr("dB"));
-  spin_mixramp_db->setValue(std::clamp(global_conf.mixRampDb().value_or(Crossfade::kMixRampDefaultDb),
-                                       Crossfade::kMixRampMinDb, Crossfade::kMixRampMaxDb));
-  spin_mixramp_db->setToolTip(tr("Loudness where the two songs meet, relative to the ReplayGain reference. "
-                                 "A higher level gives a longer overlap."));
-  mixramp_row->addWidget(spin_mixramp_db);
-  mixramp_row->addStretch();
-  xv->addLayout(mixramp_row);
-  pv->addWidget(gb_crossfade);
-
-  auto sync_crossfade_rows = [this, mixramp_label]() {
-    const bool on = spin_crossfade->value() > 0;
-    check_crossfade_skip_album->setEnabled(on);
-    check_mixramp->setEnabled(on);
-    const bool level = on && check_mixramp->isChecked();
-    mixramp_label->setEnabled(level);
-    spin_mixramp_db->setEnabled(level);
-  };
-  connect(spin_crossfade, qOverload<int>(&QSpinBox::valueChanged), this, sync_crossfade_rows);
-  connect(check_mixramp, &QCheckBox::toggled, this, sync_crossfade_rows);
-  sync_crossfade_rows();
-#endif
-
-  auto *buf_row = new QHBoxLayout;
-  buf_row->addWidget(new QLabel(tr("Stream buffer size:")));
-  spin_buffer_kib = new QSpinBox;
-  spin_buffer_kib->setRange(16, 4096);
-  spin_buffer_kib->setSuffix(" " + tr("KiB"));
-  int bytes = global_conf.streamBufferSize();
-  if (bytes <= 0) bytes = 128 * BUFFER_BYTES_PER_KIB;
-  spin_buffer_kib->setValue(bytes / BUFFER_BYTES_PER_KIB);
-  buf_row->addWidget(spin_buffer_kib);
-  buf_row->addStretch();
-  pv->addLayout(buf_row);
-
-#ifdef ENABLE_GAPLESS
-  auto *gcache_row = new QHBoxLayout;
-  gcache_row->addWidget(new QLabel(tr("Gapless memory buffer:")));
-  spin_gapless_cache_mb = new QSpinBox;
-  spin_gapless_cache_mb->setRange(1, 8192);
-  spin_gapless_cache_mb->setSuffix(" " + tr("MB"));
-  int gcache_mb = global_conf.gaplessCacheSizeMb();
-  spin_gapless_cache_mb->setValue(gcache_mb > 0 ? gcache_mb : 100);
-  gcache_row->addWidget(spin_gapless_cache_mb);
-  auto *gcache_hint = new QLabel(tr("(requires restart)"));
-  gcache_hint->setStyleSheet("color: gray;");
-  gcache_row->addWidget(gcache_hint);
-  gcache_row->addStretch();
-  pv->addLayout(gcache_row);
-
-  auto *gcache_desc = new QLabel(tr(
-    "Decoded audio kept in memory so track transitions are gapless and seeking "
-    "within a track is instant. A larger buffer caches more (or longer) tracks; "
-    "100 MB suits most libraries."));
-  gcache_desc->setWordWrap(true);
-  gcache_desc->setStyleSheet("color: gray;");
-  pv->addWidget(gcache_desc);
-#endif
-
-  pv->addStretch();
-  return page;
-}
-
 QWidget *SettingsDialog::buildGeneralTab() {
   auto *page = new QWidget;
   auto *vbox = new QVBoxLayout(page);
 
-  // Interface
-  auto *gb_iface = new QGroupBox(tr("Interface"));
-  auto *iv = new QVBoxLayout(gb_iface);
-
-  check_tray_icon = new QCheckBox(tr("Show system tray icon"));
-  check_tray_icon->setChecked(global_conf.trayIconEnabled());
-  iv->addWidget(check_tray_icon);
-
-
-  if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-    auto *tray_warning = new QLabel(
-      tr("No system tray detected. On GNOME, install the "
-         "\"AppIndicator and KStatusNotifierItem Support\" extension "
-         "for the tray icon to appear."));
-    tray_warning->setWordWrap(true);
-    tray_warning->setStyleSheet("color: #d35400;");
-    iv->addWidget(tray_warning);
-  }
-
-  check_minimize_to_tray = new QCheckBox(tr("Close to tray instead of quitting"));
-  check_minimize_to_tray->setChecked(global_conf.minimizeToTray());
-  iv->addWidget(check_minimize_to_tray);
-
-#if defined(ENABLE_UPDATE_CHECK)
-  check_auto_update = new QCheckBox(tr("Check for updates on startup"));
-  check_auto_update->setChecked(!global_conf.disableAutoUpdateCheck());
-  iv->addWidget(check_auto_update);
-#endif
-
-#ifdef ENABLE_GAPLESS
-  check_waveform = new QCheckBox(tr("Show waveform in the seekbar"));
-  check_waveform->setChecked(!global_conf.waveformDisabled());
-  auto *wf_hint = new QLabel(tr("(local files only)"));
-  wf_hint->setStyleSheet("color: gray;");
-  auto *wf_row = new QHBoxLayout;
-  wf_row->addWidget(check_waveform);
-  wf_row->addWidget(wf_hint);
-  wf_row->addStretch();
-  iv->addLayout(wf_row);
-#endif
-
-  check_row_height = new QCheckBox(tr("Override theme's playlist row height:"));
-  spin_row_height = new QSpinBox;
-  spin_row_height->setRange(8, 48);
-  spin_row_height->setSuffix(" " + tr("px"));
-
-  const int saved_row_height = global_conf.playlistRowHeight();
-  const bool override_row_height = saved_row_height != 0;
-  check_row_height->setChecked(override_row_height);
-  spin_row_height->setEnabled(override_row_height);
-  spin_row_height->setValue(override_row_height ? std::clamp(saved_row_height, 8, 48) : 24);
-
-  connect(check_row_height, &QCheckBox::toggled, spin_row_height, &QSpinBox::setEnabled);
-
-  auto *rh_row = new QHBoxLayout;
-  rh_row->addWidget(check_row_height);
-  rh_row->addWidget(spin_row_height);
-  rh_row->addStretch();
-  iv->addLayout(rh_row);
+  // Appearance
+  auto *gb_look = new QGroupBox(tr("Appearance"));
+  auto *look = newForm();
+  gb_look->setLayout(look);
 
   combo_color_scheme = new QComboBox;
   combo_color_scheme->addItem(tr("Follow system"), "auto");
   combo_color_scheme->addItem(tr("Light"), "light");
   combo_color_scheme->addItem(tr("Dark"), "dark");
   combo_color_scheme->setCurrentIndex(std::max(0, combo_color_scheme->findData(local_conf.colorScheme())));
-  auto *scheme_row = new QHBoxLayout;
-  scheme_row->addWidget(new QLabel(tr("Theme:")));
-  scheme_row->addWidget(combo_color_scheme);
-  scheme_row->addStretch();
-  iv->addLayout(scheme_row);
+  look->addRow(tr("Theme:"), combo_color_scheme);
+  vbox->addWidget(gb_look);
 
+  // System
+  auto *gb_system = new QGroupBox(tr("System"));
+  auto *sv = new QVBoxLayout(gb_system);
 
-  vbox->addWidget(gb_iface);
+  check_tray_icon = new QCheckBox(tr("Show system tray icon"));
+  check_tray_icon->setChecked(global_conf.trayIconEnabled());
+  sv->addWidget(check_tray_icon);
 
-  // Library
-  auto *gb_library = new QGroupBox(tr("Library"));
-  auto *lv = new QVBoxLayout(gb_library);
+  if (!QSystemTrayIcon::isSystemTrayAvailable()) {
+    sv->addWidget(hintLabel(
+      tr("No system tray detected. On GNOME, install the "
+         "\"AppIndicator and KStatusNotifierItem Support\" extension "
+         "for the tray icon to appear.")));
+  }
+
+  check_minimize_to_tray = new QCheckBox(tr("Close to tray instead of quitting"));
+  check_minimize_to_tray->setChecked(global_conf.minimizeToTray());
+  auto *tray_child = new QHBoxLayout;
+  tray_child->addSpacing(kIndent);
+  tray_child->addWidget(check_minimize_to_tray);
+  tray_child->addStretch();
+  sv->addLayout(tray_child);
+
+#if defined(ENABLE_UPDATE_CHECK)
+  check_auto_update = new QCheckBox(tr("Check for updates on startup"));
+  check_auto_update->setChecked(!global_conf.disableAutoUpdateCheck());
+  sv->addWidget(check_auto_update);
+#endif
+
+  check_inhibit_sleep = new QCheckBox(tr("Prevent system sleep while playing"));
+  check_inhibit_sleep->setChecked(global_conf.inhibitSleepWhilePlaying());
+  sv->addWidget(check_inhibit_sleep);
+  vbox->addWidget(gb_system);
+
+  vbox->addStretch();
+  return page;
+}
+
+QWidget *SettingsDialog::buildLibraryTab() {
+  auto *page = new QWidget;
+  auto *vbox = new QVBoxLayout(page);
+
+  // Music folders
+  auto *gb_folders = new QGroupBox(tr("Music folders"));
+  auto *fv = new QVBoxLayout(gb_folders);
 
   list_folders = new QListWidget;
   list_folders->setDragDropMode(QAbstractItemView::InternalMove);
-  list_folders->setMaximumHeight(110);
+  list_folders->setMaximumHeight(90);
   for (const QString &path : local_conf.libraryPaths()) {
     list_folders->addItem(path);
   }
@@ -324,10 +266,14 @@ QWidget *SettingsDialog::buildGeneralTab() {
   auto *folders_row = new QHBoxLayout;
   folders_row->addWidget(list_folders, 1);
   folders_row->addLayout(folder_buttons);
-  auto *folders_label = new QLabel(tr("Music folders (each one gets a tab, drag to reorder). Network shares are not supported:"));
-  folders_label->setWordWrap(true);
-  lv->addWidget(folders_label);
-  lv->addLayout(folders_row);
+  fv->addWidget(hintLabel(tr("Each folder gets a tab; drag to reorder. Network shares are not supported.")));
+  fv->addLayout(folders_row);
+  vbox->addWidget(gb_folders);
+
+  // Options
+  auto *gb_options = new QGroupBox(tr("Options"));
+  auto *options = newForm();
+  gb_options->setLayout(options);
 
   combo_library_filter_scope = new QComboBox;
   combo_library_filter_scope->addItem(tr("All levels (default)"), "all_levels");
@@ -343,33 +289,72 @@ QWidget *SettingsDialog::buildGeneralTab() {
     }
     combo_library_filter_scope->setCurrentIndex(idx);
   }
-  auto *lfs_row = new QHBoxLayout;
-  lfs_row->addWidget(new QLabel(tr("Filter scope:")));
-  lfs_row->addWidget(combo_library_filter_scope);
-  lfs_row->addStretch();
-  lv->addLayout(lfs_row);
+  options->addRow(tr("Filter scope:"), combo_library_filter_scope);
 
   if (trashSupported()) {
     check_library_delete_permanently = new QCheckBox(tr("Delete files permanently instead of moving to trash"));
     check_library_delete_permanently->setChecked(global_conf.libraryDeletePermanently());
-    lv->addWidget(check_library_delete_permanently);
+    options->addRow(check_library_delete_permanently);
   }
+  vbox->addWidget(gb_options);
 
-  vbox->addWidget(gb_library);
+  // Album covers
+  auto *gb_covers = new QGroupBox(tr("Album covers"));
+  auto *cv = new QVBoxLayout(gb_covers);
+  cv->addWidget(hintLabel(
+    tr("Embedded tags and files next to the music are always used first. "
+       "These online sources are tried when nothing is found locally.")));
+  auto *covers_label = new QLabel(tr("Download missing covers from (drag to reorder, uncheck to disable):"));
+  covers_label->setWordWrap(true);
+  cv->addWidget(covers_label);
+  list_covers = new QListWidget;
+  list_covers->setDragDropMode(QAbstractItemView::InternalMove);
+  list_covers->setSelectionMode(QAbstractItemView::SingleSelection);
+  list_covers->setMaximumHeight(100);
+  cv->addWidget(list_covers);
+  cv->addLayout(buildCacheButtons(tr("Open covers folder"), tr("Clear downloaded covers"),
+                                  tr("Delete all covers downloaded from online providers?"),
+                                  []() { return CoverArt::Online::Cache::instance().dir(); },
+                                  []() { return CoverArt::Online::Cache::instance().clear(); }));
+  vbox->addWidget(gb_covers);
 
-  // Playlist columns
-  auto *gb_cols = new QGroupBox(tr("Playlist columns"));
-  auto *cv = new QVBoxLayout(gb_cols);
+  vbox->addStretch();
+  return page;
+}
+
+QWidget *SettingsDialog::buildPlaylistTab() {
+  auto *page = new QWidget;
+  auto *cv = new QVBoxLayout(page);
 
   check_show_headers = new QCheckBox(tr("Show column headers"));
   check_show_headers->setChecked(global_conf.showPlaylistHeaders());
   cv->addWidget(check_show_headers);
 
+  const ChoiceDelegate::Choices fields = {
+    { "artist", tr("Artist") }, { "album_artist", tr("Album artist") }, { "album", tr("Album") },
+    { "title", tr("Title") }, { "year", tr("Year") }, { "length", tr("Length") },
+    { "track_number", tr("Track number") }, { "disc_number", tr("Disc number") },
+    { "path", tr("Path") }, { "url", tr("URL") }, { "filename", tr("File name") },
+    { "format", tr("Format") }, { "bitrate", tr("Bitrate") }, { "channels", tr("Channels") },
+    { "sample_rate", tr("Sample rate") },
+  };
+  const ChoiceDelegate::Choices alignments = {
+    { "left", tr("Left") }, { "center", tr("Center") }, { "right", tr("Right") },
+  };
+
   table_columns = new QTableWidget;
   table_columns->setColumnCount(2);
   table_columns->setHorizontalHeaderLabels({tr("Field"), tr("Alignment")});
+  table_columns->setItemDelegateForColumn(0, new ChoiceDelegate(fields, table_columns));
+  table_columns->setItemDelegateForColumn(1, new ChoiceDelegate(alignments, table_columns));
+  table_columns->setEditTriggers(QAbstractItemView::DoubleClicked | QAbstractItemView::SelectedClicked |
+                                 QAbstractItemView::EditKeyPressed);
   table_columns->verticalHeader()->setVisible(false);
+  table_columns->setShowGrid(false);
+  table_columns->setAlternatingRowColors(true);
   auto *cols_header = table_columns->horizontalHeader();
+  cols_header->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+  cols_header->setHighlightSections(false);
   cols_header->setSectionResizeMode(0, QHeaderView::Stretch);          // Field — take slack
   cols_header->setSectionResizeMode(1, QHeaderView::ResizeToContents); // Alignment
   table_columns->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -391,30 +376,13 @@ QWidget *SettingsDialog::buildGeneralTab() {
   col_btns->addStretch();
   col_btns->addWidget(btn_reset_cols);
   cv->addLayout(col_btns);
-  auto *cols_hint = new QLabel(tr("(requires restart)"));
-  cols_hint->setStyleSheet("color: gray;");
-  cv->addWidget(cols_hint);
+  cv->addWidget(hintLabel(tr("Click a field or alignment to change it. Changes to the columns take effect after a restart.")));
 
   auto add_column_row = [this](const QString &field, const QString &align) {
-    int r = table_columns->rowCount();
+    const int r = table_columns->rowCount();
     table_columns->insertRow(r);
-
-    auto *field_combo = new QComboBox;
-    field_combo->addItems(kColumnFields);
-    int idx = kColumnFields.indexOf(field);
-    if (idx < 0) {
-      field_combo->addItem(field);
-      idx = field_combo->count() - 1;
-    }
-    field_combo->setCurrentIndex(idx);
-    table_columns->setCellWidget(r, 0, field_combo);
-
-    auto *align_combo = new QComboBox;
-    align_combo->addItem(tr("Left"),   "left");
-    align_combo->addItem(tr("Center"), "center");
-    align_combo->addItem(tr("Right"),  "right");
-    align_combo->setCurrentIndex(qMax(0, align_combo->findData(align)));
-    table_columns->setCellWidget(r, 1, align_combo);
+    table_columns->setItem(r, 0, new QTableWidgetItem(field));
+    table_columns->setItem(r, 1, new QTableWidgetItem(align));
   };
 
   connect(btn_add, &QPushButton::clicked, this, [this, add_column_row]() {
@@ -429,32 +397,16 @@ QWidget *SettingsDialog::buildGeneralTab() {
     }
   });
   auto move_row = [this](int delta) {
-    int r = table_columns->currentRow();
-    int nr = r + delta;
+    const int r = table_columns->currentRow();
+    const int nr = r + delta;
     if (r < 0 || nr < 0 || nr >= table_columns->rowCount()) return;
-    // Move by reading values and re-creating, since cell widgets don't survive swap_rows cleanly.
-    auto read = [this](int row) {
-      auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
-      auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 1));
-      return std::make_pair(
-        f ? f->currentText() : QString(),
-        a ? a->currentData().toString() : QString("left"));
-    };
-    auto a_vals = read(r);
-    auto b_vals = read(nr);
-
-    auto write = [this](int row, const std::pair<QString, QString> &v) {
-      auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 0));
-      auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(row, 1));
-      if (f) {
-        int idx = f->findText(v.first);
-        if (idx < 0) { f->addItem(v.first); idx = f->count() - 1; }
-        f->setCurrentIndex(idx);
-      }
-      if (a) a->setCurrentIndex(qMax(0, a->findData(v.second)));
-    };
-    write(r, b_vals);
-    write(nr, a_vals);
+    for (int column = 0; column < 2; ++column) {
+      auto *a = table_columns->item(r, column);
+      auto *b = table_columns->item(nr, column);
+      const QString text = a->text();
+      a->setText(b->text());
+      b->setText(text);
+    }
     table_columns->setCurrentCell(nr, 0);
   };
   connect(btn_up, &QPushButton::clicked, this, [move_row]() { move_row(-1); });
@@ -468,36 +420,87 @@ QWidget *SettingsDialog::buildGeneralTab() {
     fitColumnsTableHeight();
   });
 
-  vbox->addWidget(gb_cols);
-  vbox->addStretch();
-
+  cv->addStretch();
   return page;
 }
 
-QWidget *SettingsDialog::buildOnlineTab() {
+QWidget *SettingsDialog::buildPlaybackTab() {
   auto *page = new QWidget;
-  auto *vbox = new QVBoxLayout(page);
+  auto *pv = new QVBoxLayout(page);
 
-  auto *hint = new QLabel(
-    tr("Embedded tags and files next to the music are always used first. "
-       "These are the online sources tried when nothing is found locally."));
-  hint->setWordWrap(true);
-  hint->setForegroundRole(QPalette::PlaceholderText);
-  vbox->addWidget(hint);
+#ifdef ENABLE_GAPLESS
+  namespace Crossfade = Playback::Gapless::Crossfade;
+  auto *gb_crossfade = new QGroupBox(tr("Crossfade"));
+  auto *xform = newForm();
+  gb_crossfade->setLayout(xform);
 
-  auto *gb_covers = new QGroupBox(tr("Album covers"));
-  auto *cv = new QVBoxLayout(gb_covers);
-  cv->addWidget(new QLabel(tr("Download missing covers from (drag to reorder, uncheck to disable):")));
-  list_covers = new QListWidget;
-  list_covers->setDragDropMode(QAbstractItemView::InternalMove);
-  list_covers->setSelectionMode(QAbstractItemView::SingleSelection);
-  cv->addWidget(list_covers);
-  cv->addLayout(buildCacheButtons(tr("Open covers folder"), tr("Clear downloaded covers"),
-                                  tr("Delete all covers downloaded from online providers?"),
-                                  []() { return CoverArt::Online::Cache::instance().dir(); },
-                                  []() { return CoverArt::Online::Cache::instance().clear(); }));
-  vbox->addWidget(gb_covers);
+  spin_crossfade = new QSpinBox;
+  spin_crossfade->setRange(0, Crossfade::kMaxSeconds);
+  spin_crossfade->setSuffix(" " + tr("s"));
+  spin_crossfade->setSpecialValueText(tr("Off"));
+  spin_crossfade->setValue(std::clamp(global_conf.crossfadeSeconds(), 0, Crossfade::kMaxSeconds));
+  xform->addRow(tr("Duration:"), spin_crossfade);
 
+  check_crossfade_skip_album = new QCheckBox(tr("Skip crossfade within albums"));
+  check_crossfade_skip_album->setChecked(global_conf.crossfadeSkipAlbum());
+  xform->addRow(check_crossfade_skip_album);
+
+  check_mixramp = new QCheckBox(tr("MixRamp (overlap by loudness)"));
+  check_mixramp->setChecked(global_conf.mixRamp());
+  xform->addRow(check_mixramp);
+
+  auto *mixramp_label = new QLabel(tr("MixRamp level:"));
+  mixramp_label->setIndent(kIndent);
+  spin_mixramp_db = new QSpinBox;
+  spin_mixramp_db->setRange(Crossfade::kMixRampMinDb, Crossfade::kMixRampMaxDb);
+  spin_mixramp_db->setSuffix(" " + tr("dB"));
+  spin_mixramp_db->setValue(std::clamp(global_conf.mixRampDb().value_or(Crossfade::kMixRampDefaultDb),
+                                       Crossfade::kMixRampMinDb, Crossfade::kMixRampMaxDb));
+  spin_mixramp_db->setToolTip(tr("Loudness where the two songs meet, relative to the ReplayGain reference. "
+                                 "A higher level gives a longer overlap."));
+  xform->addRow(mixramp_label, spin_mixramp_db);
+  pv->addWidget(gb_crossfade);
+
+  auto sync_crossfade_rows = [this, mixramp_label]() {
+    const bool on = spin_crossfade->value() > 0;
+    check_crossfade_skip_album->setEnabled(on);
+    check_mixramp->setEnabled(on);
+    const bool level = on && check_mixramp->isChecked();
+    mixramp_label->setEnabled(level);
+    spin_mixramp_db->setEnabled(level);
+  };
+  connect(spin_crossfade, qOverload<int>(&QSpinBox::valueChanged), this, sync_crossfade_rows);
+  connect(check_mixramp, &QCheckBox::toggled, this, sync_crossfade_rows);
+  sync_crossfade_rows();
+#endif
+
+  auto *gb_buffer = new QGroupBox(tr("Buffering"));
+  auto *bform = newForm();
+  gb_buffer->setLayout(bform);
+
+  spin_buffer_kib = new QSpinBox;
+  spin_buffer_kib->setRange(16, 4096);
+  spin_buffer_kib->setSuffix(" " + tr("KiB"));
+  int bytes = global_conf.streamBufferSize();
+  if (bytes <= 0) bytes = 128 * BUFFER_BYTES_PER_KIB;
+  spin_buffer_kib->setValue(bytes / BUFFER_BYTES_PER_KIB);
+  bform->addRow(tr("Stream buffer size:"), spin_buffer_kib);
+
+#ifdef ENABLE_GAPLESS
+  spin_gapless_cache_mb = new QSpinBox;
+  spin_gapless_cache_mb->setRange(1, 8192);
+  spin_gapless_cache_mb->setSuffix(" " + tr("MB"));
+  int gcache_mb = global_conf.gaplessCacheSizeMb();
+  spin_gapless_cache_mb->setValue(gcache_mb > 0 ? gcache_mb : 100);
+  bform->addRow(tr("Gapless memory buffer:"), spin_gapless_cache_mb);
+  bform->addRow(hintLabel(tr(
+    "Decoded audio kept in memory so track transitions are gapless and seeking "
+    "within a track is instant. A larger buffer caches more (or longer) tracks; "
+    "100 MB suits most libraries. Takes effect after a restart.")));
+#endif
+  pv->addWidget(gb_buffer);
+
+  pv->addStretch();
   return page;
 }
 
@@ -529,60 +532,45 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   auto *page = new QWidget;
   auto *vbox = new QVBoxLayout(page);
 
-  // Single instance
-  auto *si_row = new QHBoxLayout;
-  check_single_instance = new QCheckBox(tr("Single instance mode"));
-  check_single_instance->setChecked(global_conf.singleInstance());
-  si_row->addWidget(check_single_instance);
-  auto *si_hint = new QLabel(tr("(requires restart)"));
-  si_hint->setStyleSheet("color: gray;");
-  si_row->addWidget(si_hint);
-  si_row->addStretch();
-  vbox->addLayout(si_row);
-
 #if defined(ENABLE_QHOTKEY)
   // Global media keys
   const bool wayland = QGuiApplication::platformName() == "wayland";
 
-  auto *hotkeys_row = new QHBoxLayout;
-  check_global_hotkeys = new QCheckBox(tr("Grab global media keys"));
-  check_global_hotkeys->setChecked(!wayland && !local_conf.disableQhotkey());
-  check_global_hotkeys->setEnabled(!wayland);
-  hotkeys_row->addWidget(check_global_hotkeys);
-  auto *hotkeys_hint = new QLabel(tr("(requires restart)"));
-  hotkeys_hint->setStyleSheet("color: gray;");
-  hotkeys_row->addWidget(hotkeys_hint);
-  hotkeys_row->addStretch();
-  vbox->addLayout(hotkeys_row);
-
+  auto *gb_keys = new QGroupBox(tr("Media keys"));
+  auto *kv = new QVBoxLayout(gb_keys);
   if (wayland) {
-    auto *hotkeys_note = new QLabel(tr(
+    // no checkbox: there is nothing to switch on a platform that does not allow it
+    kv->addWidget(hintLabel(tr(
       "Wayland does not let applications grab global keys. Assign the media keys "
-      "in your desktop environment's keyboard settings instead - they reach musiK over MPRIS."));
-    hotkeys_note->setWordWrap(true);
-    hotkeys_note->setStyleSheet("color: #d35400;");
-    vbox->addWidget(hotkeys_note);
+      "in your desktop environment's keyboard settings instead - they reach musiK over MPRIS.")));
+  } else {
+    check_global_hotkeys = new QCheckBox(tr("Grab global media keys"));
+    check_global_hotkeys->setChecked(!local_conf.disableQhotkey());
+    kv->addWidget(check_global_hotkeys);
+    kv->addWidget(hintLabel(tr("Takes effect after a restart.")));
   }
+  vbox->addWidget(gb_keys);
 #endif
 
-  // Playback log size
-  auto *plog_row = new QHBoxLayout;
-  plog_row->addWidget(new QLabel(tr("Playback log size:")));
+  // Playback log
+  auto *gb_log = new QGroupBox(tr("Playback log"));
+  auto *lform = newForm();
+  gb_log->setLayout(lform);
   spin_playback_log_size = new QSpinBox;
   spin_playback_log_size->setRange(10, 10000);
   spin_playback_log_size->setSuffix(" " + tr("entries"));
   int plog_default = global_conf.playbackLogSize();
   spin_playback_log_size->setValue(plog_default > 0 ? plog_default : 100);
-  plog_row->addWidget(spin_playback_log_size);
-  plog_row->addStretch();
-  vbox->addLayout(plog_row);
+  lform->addRow(tr("Keep the last:"), spin_playback_log_size);
+  vbox->addWidget(gb_log);
 
 #ifdef MPRIS_ENABLE
   auto *gb_mpris = new QGroupBox(tr("MPRIS blacklist"));
   auto *mv = new QVBoxLayout(gb_mpris);
-  mv->addWidget(new QLabel(
+  mv->addWidget(hintLabel(
     tr("Ignore MPRIS sender names (e.g. \"wireplumber\"):")));
   list_mpris_blacklist = new QListWidget;
+  list_mpris_blacklist->setMaximumHeight(100);
   mv->addWidget(list_mpris_blacklist);
   auto *mpris_btns = new QHBoxLayout;
   auto *mp_add = new QPushButton(tr("Add"));
@@ -606,6 +594,25 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   });
 #endif
 
+  // Files
+  auto *gb_files = new QGroupBox(tr("Files"));
+  auto *files = new QHBoxLayout(gb_files);
+  auto *open_config_dir_btn = new QPushButton(tr("Open config directory"));
+  connect(open_config_dir_btn, &QPushButton::clicked, this, []() {
+    QDesktopServices::openUrl(QUrl::fromLocalFile(Config::Storage::configPath()));
+  });
+  files->addWidget(open_config_dir_btn);
+#ifdef ENABLE_CRASH_HANDLER
+  auto *open_crash_log_dir_btn = new QPushButton(tr("Open crash log directory"));
+  connect(open_crash_log_dir_btn, &QPushButton::clicked, this, []() {
+    const QString dir = QFileInfo(QString::fromStdString(musik::crash_log_path())).absolutePath();
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dir));
+  });
+  files->addWidget(open_crash_log_dir_btn);
+#endif
+  files->addStretch();
+  vbox->addWidget(gb_files);
+
   vbox->addStretch();
   return page;
 }
@@ -614,26 +621,10 @@ void SettingsDialog::populateColumns() {
   auto cfg = global_conf.columnsConfig();
   // ColumnsConfig::field/align use 1-based indexing.
   for (int i = 1; i <= cfg.count(); ++i) {
-    int r = table_columns->rowCount();
+    const int r = table_columns->rowCount();
     table_columns->insertRow(r);
-
-    auto *field_combo = new QComboBox;
-    field_combo->addItems(kColumnFields);
-    QString fld = cfg.field(i);
-    int idx = kColumnFields.indexOf(fld);
-    if (idx < 0) {
-      field_combo->addItem(fld);
-      idx = field_combo->count() - 1;
-    }
-    field_combo->setCurrentIndex(idx);
-    table_columns->setCellWidget(r, 0, field_combo);
-
-    auto *align_combo = new QComboBox;
-    align_combo->addItem(tr("Left"),   "left");
-    align_combo->addItem(tr("Center"), "center");
-    align_combo->addItem(tr("Right"),  "right");
-    align_combo->setCurrentIndex(qMax(0, align_combo->findData(PlaylistUi::ColumnsConfig::alignName(cfg.align(i)))));
-    table_columns->setCellWidget(r, 1, align_combo);
+    table_columns->setItem(r, 0, new QTableWidgetItem(cfg.field(i)));
+    table_columns->setItem(r, 1, new QTableWidgetItem(QString(PlaylistUi::ColumnsConfig::alignName(cfg.align(i)))));
   }
 }
 
@@ -686,11 +677,11 @@ PlaylistUi::ColumnsConfig SettingsDialog::collectColumns() const {
   QVector<Qt::Alignment> aligns;
 
   for (int r = 0; r < table_columns->rowCount(); ++r) {
-    auto *f = qobject_cast<QComboBox*>(table_columns->cellWidget(r, 0));
-    auto *a = qobject_cast<QComboBox*>(table_columns->cellWidget(r, 1));
+    auto *f = table_columns->item(r, 0);
+    auto *a = table_columns->item(r, 1);
 
-    fields << (f ? f->currentText() : QString("title"));
-    aligns << PlaylistUi::ColumnsConfig::alignFromName(a ? a->currentData().toString() : QString());
+    fields << (f ? f->text() : QString("title"));
+    aligns << PlaylistUi::ColumnsConfig::alignFromName(a ? a->text() : QString());
   }
 
   PlaylistUi::ColumnsConfig result;
@@ -724,7 +715,6 @@ QStringList SettingsDialog::collectMprisBlacklist() const {
 
 void SettingsDialog::apply() {
   // Playback
-  global_conf.saveStopWhenTrackRemoved(check_stop_when_track_removed->isChecked());
   global_conf.saveInhibitSleepWhilePlaying(check_inhibit_sleep->isChecked());
 #ifdef ENABLE_GAPLESS
   const bool crossfade_changed =
@@ -749,14 +739,6 @@ void SettingsDialog::apply() {
   if (check_auto_update) {
     global_conf.saveDisableAutoUpdateCheck(!check_auto_update->isChecked());
   }
-#ifdef ENABLE_GAPLESS
-  if (global_conf.waveformDisabled() == check_waveform->isChecked()) {
-    global_conf.saveWaveformDisabled(!check_waveform->isChecked());
-    emit waveformToggled(check_waveform->isChecked());
-  }
-#endif
-  global_conf.savePlaylistRowHeight(
-      check_row_height->isChecked() ? spin_row_height->value() : 0);
   const QString color_scheme = combo_color_scheme->currentData().toString();
   const bool color_scheme_changed = color_scheme != local_conf.colorScheme();
   local_conf.saveColorScheme(color_scheme);
@@ -775,7 +757,6 @@ void SettingsDialog::apply() {
   global_conf.saveCoverProviders(collectProviders(list_covers));
 
   // Advanced
-  global_conf.saveSingleInstance(check_single_instance->isChecked());
 #if defined(ENABLE_QHOTKEY)
   // Disabled on wayland, where the checkbox reflects the platform, not the stored value.
   if (check_global_hotkeys && check_global_hotkeys->isEnabled()) {

@@ -20,7 +20,6 @@ namespace Playback {
   signals:
     void play(const Track &track);
     void stop();
-    void unloadPlaylistView();
     void trackChangedQueryComplete(const Track &track);
     void prepareNext(const Track &track);
     void noTrackToStart();

@@ -22,8 +22,8 @@ namespace PlaylistUi {
   }
 
   void StreamRowDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const {
-    // Files, and column 0 of a stream row (the play/pause icon slot), render normally.
-    if (index.column() == 0 || !isStreamRow(index)) {
+    // Files, and the first and last column of a stream row (the play/pause icon slot and the empty end column), render normally.
+    if (index.column() == 0 || index.column() == index.model()->columnCount() - 1 || !isStreamRow(index)) {
       QStyledItemDelegate::paint(painter, option, index);
       return;
     }

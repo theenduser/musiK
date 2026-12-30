@@ -22,9 +22,12 @@ public:
   QString title() const;
 
   QString format() const;
+  QString name() const;
+  QString genre() const;
+  QString url() const;
+  QString nowPlaying() const;
 
 private:
-  QString nowPlaying() const;
 
   QMap<QString, QString> _data;
 

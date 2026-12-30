@@ -78,7 +78,6 @@ namespace Playback {
 #endif
     void setCurrentTrack(const Track &track);
     void trackChangedQueryComplete(const Track &track);
-    void setWaveformEnabled(bool enabled);
     void previewWaveform(const Track &track);
 
   private:
@@ -98,7 +97,6 @@ namespace Playback {
 #ifdef ENABLE_GAPLESS
     Waveform::Analyzer waveform;
     QString _waveform_path;
-    bool _waveform_enabled = false;
 #endif
     QTimer monotonic_timer;
     StreamMetaData _inline_meta;

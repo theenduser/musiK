@@ -86,21 +86,14 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   library = new DirectoryUi::Controller(ui->treeView, ui->treeViewSearch, library_tabs, ui->toolButtonLibrarySort, local_conf, global_conf, this);
   connect(library, &DirectoryUi::Controller::openSettings, this, &MainWindow::openSettings);
   playlist_tabs = new QTabBar(this);
-  playlist_row = new QHBoxLayout;
+  auto *playlist_row = new QHBoxLayout;
   playlist_row->setContentsMargins(0, 0, 0, 0);
   playlist_row->setSpacing(0);
   playlist_row->addWidget(playlist_tabs, 1);
-  playlist_row->addSpacing(8);
-  // One box, so the buttons can move to the cover column and back (see placeTransport()).
-  transport_box = new QWidget(this);
-  auto *transport = new QHBoxLayout(transport_box);
-  transport->setContentsMargins(0, 0, 0, 0);
-  for (QToolButton *b : { ui->prevButton, ui->nextButton, ui->stopButton, ui->pauseButton, ui->playButton }) {
-    b->setAutoRaise(true);
-    b->setFixedSize(kTransportSize, kTransportSize);
-    transport->addWidget(b);
-  }
-  playlist_row->addWidget(transport_box);
+  tab_transport = new QWidget(this); // the transport buttons sit here while the side bar is off
+  tab_transport_layout = new QHBoxLayout(tab_transport);
+  tab_transport_layout->setContentsMargins(8, 0, 0, 0);
+  playlist_row->addWidget(tab_transport);
   ui->verticalLayout_3->insertLayout(0, playlist_row);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlists->setMultiple(local_conf.playlistsEnabled());
@@ -128,7 +121,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     gapless_mb = 100;
   }
   player = new Playback::Controller(pc, streamBuffer(), QByteArray(), gapless_mb, this);
-  player->setWaveformEnabled(!global_conf.waveformDisabled());
 
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
@@ -381,52 +373,115 @@ void MainWindow::setupOrderButtons() {
 void MainWindow::setupBottomBar() {
   ui->toolButtonLibrarySort->setIconSize(QSize(16, 16));
 
-  // Status bar: on the left the technical info | ReplayGain (the bar only shows while both are there),
-  // on the right the order buttons.
-  status_separator = new QLabel(QStringLiteral("|"), this);
-  status_separator->hide();
-  auto *center = new QWidget(this);
-  auto *center_layout = new QHBoxLayout(center);
-  center_layout->setContentsMargins(0, 0, 0, 0);
-  center_layout->addWidget(status_label);
-  center_layout->addWidget(status_separator);
-  status_label->installEventFilter(this);
+  // Under the cover: what is playing, ReplayGain, the update notice and the order buttons.
+  auto *column = static_cast<QBoxLayout *>(cover_pane->layout());
+  info_box = new QWidget(cover_pane);
+  auto *info = new QVBoxLayout(info_box);
+  info_layout = info;
+  info->setContentsMargins(0, 0, 0, 0);
+  info->addStretch(1);
+  info->addWidget(status_label);
 #ifdef ENABLE_GAPLESS
-  center_layout->addWidget(status_label_replaygain);
-  status_label_replaygain->installEventFilter(this);
+  info_separator = new QLabel(QStringLiteral("|"), info_box);
+  info_separator->hide(); // only in the bottom bar
+  info->addWidget(info_separator);
+  info->addWidget(status_label_replaygain);
 #endif
+#if defined(ENABLE_UPDATE_CHECK)
+  info->addWidget(status_label_update);
+#endif
+  info->addStretch(1);
+  column->addWidget(info_box);
 
-  center_layout->addStretch(1);
-
-  auto *right = new QWidget(this);
-  auto *right_layout = new QHBoxLayout(right);
-  right_layout->setContentsMargins(0, 0, 0, 0);
-  right_layout->addStretch(1);
+  order_box = new QWidget(cover_pane);
+  auto *order = new QHBoxLayout(order_box);
+  order->setContentsMargins(0, 0, 0, 0);
+  order->addStretch(1);
   for (QToolButton *b : { consume_button, ui->orderNoLoopButton, ui->orderRandomButton }) {
     b->setIconSize(QSize(22, 22));
     b->setAutoRaise(true);
-    right_layout->addWidget(b);
+    order->addWidget(b);
   }
+  column->addStretch(1);
+  column->addWidget(order_box);
 
-  auto *bar = new QWidget(this);
-  auto *bar_layout = new QHBoxLayout(bar);
-  bar_layout->setContentsMargins(8, 0, 8, 0);
-  bar_layout->addWidget(center, 1);
-  bar_layout->addWidget(right, 0);
-  ui->statusbar->addWidget(bar, 1);
+  // Without the side bar: info and order buttons in a bar along the bottom.
+  bottom_bar = new QWidget(this);
+  auto *bar = new QHBoxLayout(bottom_bar);
+  bar->setContentsMargins(0, 0, 0, 0);
+  ui->verticalLayout_4->addWidget(bottom_bar);
+  bottom_bar->hide();
+
+  connect(cover_widget, &CoverArt::Widget::coverChanged, this, &MainWindow::placeInfo);
+  placeInfo();
 
   // keep everything a little way off the window border
-  ui->centralwidget->layout()->setContentsMargins(8, 6, 8, 4);
+  ui->centralwidget->layout()->setContentsMargins(8, 6, 8, 8);
 }
 
-bool MainWindow::eventFilter(QObject *watched, QEvent *event) {
-#ifdef ENABLE_GAPLESS
-  const bool toggled = event->type() == QEvent::ShowToParent || event->type() == QEvent::HideToParent;
-  if (toggled && (watched == status_label || watched == status_label_replaygain)) {
-    status_separator->setVisible(!status_label->isHidden() && !status_label_replaygain->isHidden());
+void MainWindow::placeInfo() {
+  // With a cover the info sits in the middle of the room under it; without one it takes the cover's place.
+  // In the bottom bar it just fills the bar.
+  const bool cover = cover_widget->hasCover();
+  cover_widget->setFixedHeight(cover ? kCoverWidth : 0);
+  if (!side_bar) {
+    info_box->setMinimumHeight(0);
+    info_box->setMaximumHeight(QWIDGETSIZE_MAX);
+    return;
   }
+  info_box->setMinimumHeight(cover ? 0 : kCoverWidth);
+  info_box->setMaximumHeight(cover ? QWIDGETSIZE_MAX : kCoverWidth);
+  auto *column = static_cast<QBoxLayout *>(cover_pane->layout());
+  column->setStretch(column->indexOf(info_box) - 1, cover ? 1 : 0);
+}
+
+void MainWindow::setSideBar(bool on) {
+  side_bar = on;
+  cover_pane->setVisible(on);
+  bottom_bar->setVisible(!on);
+  tab_transport->setVisible(!on);
+
+  // info and order buttons: under the cover, or along the bottom
+  auto *column = static_cast<QBoxLayout *>(cover_pane->layout());
+  auto *bar = static_cast<QBoxLayout *>(bottom_bar->layout());
+  for (QWidget *w : { info_box, order_box }) {
+    column->removeWidget(w);
+    bar->removeWidget(w);
+  }
+  if (on) {
+    column->insertWidget(2, info_box);
+    column->addWidget(order_box);
+  } else {
+    bar->addWidget(info_box, 1);
+    bar->addWidget(order_box);
+  }
+  info_box->show();
+  order_box->show();
+
+  // transport buttons: top of the column, or beside the playlist tabs
+  for (QToolButton *b : { ui->prevButton, ui->nextButton, ui->stopButton, ui->pauseButton, ui->playButton }) {
+    side_transport_layout->removeWidget(b);
+    tab_transport_layout->removeWidget(b);
+    (on ? side_transport_layout : tab_transport_layout)->addWidget(b);
+  }
+
+  const Qt::Alignment align = on ? Qt::AlignCenter : (Qt::AlignLeft | Qt::AlignVCenter);
+  // bottom bar: the info lines sit next to each other, left-aligned; in the column they stack, centered
+  info_layout->setDirection(on ? QBoxLayout::TopToBottom : QBoxLayout::LeftToRight);
+  info_layout->setStretch(0, on ? 1 : 0);
+  status_label->setAlignment(align);
+#ifdef ENABLE_GAPLESS
+  status_label_replaygain->setAlignment(align);
+  status_label_replaygain->setWordWrap(on);
 #endif
-  return QMainWindow::eventFilter(watched, event);
+#if defined(ENABLE_UPDATE_CHECK)
+  status_label_update->setAlignment(align);
+  status_label_update->setWordWrap(on);
+#endif
+#ifdef ENABLE_GAPLESS
+  updateReplayGainStatus();
+#endif
+  placeInfo();
 }
 
 void MainWindow::setupFilters() {
@@ -454,13 +509,21 @@ void MainWindow::showFilter(QLineEdit *edit) {
 
 void MainWindow::showSelectedTrack() {
   auto selected_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
+  const Track track = selected_playlist != nullptr ? selected_playlist->trackBy(dispatch->state().selectedTrack()) : Track();
   if (selected_playlist != nullptr) {
-    const Track track = selected_playlist->trackBy(dispatch->state().selectedTrack());
     player->previewWaveform(track);
     // while stopped, the cover shows the selected track too
     if (player->isStopped()) {
       cover_widget->setTrack(track);
     }
+  }
+  // and so does the info under it
+  if (player->isStopped()) {
+    status_label->showTrack(track);
+#ifdef ENABLE_GAPLESS
+    info_track = track;
+    updateReplayGainStatus();
+#endif
   }
 }
 
@@ -473,11 +536,45 @@ void MainWindow::setupPlayPauseButton() {
   ui->horizontalLayout->removeWidget(ui->menuButton);
   ui->horizontalLayout->addWidget(ui->menuButton);
   ui->seekBar->hide();
-  connect(player, &Playback::Controller::started, this, [=]() {
+  // a stream has no position: what it sends goes where the bar would be
+  stream_info = new ElidedLabel(this);
+  stream_info->hide();
+  ui->horizontalLayout->insertWidget(ui->horizontalLayout->indexOf(ui->seekBar) + 1, stream_info, 1);
+  const auto show_stream_info = [=](const Track &track) {
+    if (!track.isStream()) {
+      stream_info->hide();
+      return;
+    }
+    const StreamMetaData &m = track.streamMeta();
+    QStringList parts;
+    for (const QString &part : { m.name(), m.genre(), m.nowPlaying() }) {
+      if (!part.isEmpty()) {
+        parts << part;
+      }
+    }
+    if (parts.isEmpty()) {
+      parts << track.title(); // the station's own name, or its address
+    }
+    QStringList tip = parts;
+    if (!m.url().isEmpty()) {
+      tip.prepend(m.url());
+    }
+    stream_info->setText(parts.join(QStringLiteral(" \u00b7 ")));
+    stream_info->setToolTip(tip.join('\n'));
+    stream_info->show();
+  };
+  connect(player, &Playback::Controller::started, this, [=](const Track &track) {
     ui->playButton->hide();
     ui->pauseButton->show();
-    ui->seekBar->show();
+    ui->seekBar->setVisible(!track.isStream()); // a stream has no position
+    show_stream_info(track);
   });
+  connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
+    if (!player->isStopped()) {
+      show_stream_info(track);
+    }
+  });
+  connect(player, &Playback::Controller::stopped, stream_info, &QWidget::hide);
   // while stopped the bar shows the selected track's waveform, and only when there is one
   connect(player, &Playback::Controller::stopped, ui->seekBar, &QWidget::hide);
   connect(player, &Playback::Controller::stopped, this, &MainWindow::showSelectedTrack);
@@ -644,28 +741,19 @@ QMenu *MainWindow::createPopupMenu() {
   return nullptr;
 }
 
-void MainWindow::placeTransport(bool above_cover) {
-  // With the cover shown the buttons sit above it, at the far right of the window; otherwise at the end of the playlist row.
-  auto *slot = static_cast<QBoxLayout *>(transport_slot->layout());
-  QBoxLayout *from = above_cover ? playlist_row : slot;
-  QBoxLayout *to = above_cover ? slot : playlist_row;
-  from->removeWidget(transport_box);
-  if (to->indexOf(transport_box) < 0) {
-    to->addWidget(transport_box);
-  }
-  transport_box->show();
-}
-
 void MainWindow::setupCoverArt() {
   cover_widget = new CoverArt::Widget(this);
 
-  // A pane next to the panels rather than a dock: a dock draws its own outline and always runs the full
-  // height. alignTopWith() insets the cover until its top and bottom meet the library tree and the track table.
+  // A column next to the panels rather than a dock: a dock draws its own outline and always runs the full height.
+  // From the top: the transport buttons, the cover, then what setupBottomBar() adds (info, ReplayGain, order buttons).
+  // alignTopWith() insets the column until its top and bottom meet the library tree and the track table.
   cover_pane = new QWidget(this);
   cover_pane->setFixedWidth(kCoverWidth);
   auto *cover_layout = new QVBoxLayout(cover_pane);
   cover_layout->setContentsMargins(0, 0, 0, 0);
+  cover_widget->setFixedWidth(kCoverWidth); // the height is the width while there is a cover, see placeInfo()
   cover_layout->addWidget(cover_widget);
+  cover_layout->addStretch(1);
   cover_widget->alignTopWith(ui->tableView);
 
   ui->verticalLayout_4->removeWidget(ui->splitter);
@@ -673,15 +761,19 @@ void MainWindow::setupCoverArt() {
   panels->addWidget(ui->splitter, 1);
   panels->addWidget(cover_pane);
   ui->verticalLayout_4->addLayout(panels, 1);
-  cover_pane->setVisible(local_conf.coverEnabled());
 
-  // Top right of the window, above the cover: the transport buttons stay at the edge while the cover is shown.
-  transport_slot = new QWidget(cover_pane);
+  // Top right of the window, above the cover.
+  auto *transport_slot = new QWidget(cover_pane);
   transport_slot->setGeometry(0, 0, kCoverWidth, kTransportSize);
-  auto *slot_layout = new QHBoxLayout(transport_slot);
-  slot_layout->setContentsMargins(0, 0, 0, 0);
-  slot_layout->addStretch();
-  placeTransport(local_conf.coverEnabled());
+  auto *transport = new QHBoxLayout(transport_slot);
+  side_transport_layout = transport;
+  transport->setContentsMargins(0, 0, 0, 0);
+  transport->addStretch();
+  for (QToolButton *b : { ui->prevButton, ui->nextButton, ui->stopButton, ui->pauseButton, ui->playButton }) {
+    b->setAutoRaise(true);
+    b->setFixedSize(kTransportSize, kTransportSize);
+    transport->addWidget(b);
+  }
 
   connect(player, &Playback::Controller::started, cover_widget, &CoverArt::Widget::setTrack);
   connect(player, &Playback::Controller::trackChanged, cover_widget, &CoverArt::Widget::setTrack);
@@ -720,7 +812,7 @@ void MainWindow::setupMainMenu() {
   ui->menuButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
   main_menu = new MainMenu(ui->menuButton, global_conf, local_conf);
-  auto *radio_action = new QAction(tr("Radio"), this);
+  auto *radio_action = new QAction(tr("Radio (streams)"), this);
   radio_action->setCheckable(true);
   radio_action->setChecked(local_conf.radioEnabled());
   connect(radio_action, &QAction::toggled, this, [this](bool on) {
@@ -728,7 +820,7 @@ void MainWindow::setupMainMenu() {
     local_conf.sync();
     library->refreshTabs();
   });
-  auto *playlists_action = new QAction(tr("Playlists (pluribus)"), this);
+  auto *playlists_action = new QAction(tr("Playlists (multiple)"), this);
   playlists_action->setCheckable(true);
   playlists_action->setChecked(local_conf.playlistsEnabled());
   connect(playlists_action, &QAction::toggled, this, [this](bool on) {
@@ -736,16 +828,16 @@ void MainWindow::setupMainMenu() {
     local_conf.sync();
     playlists->setMultiple(on);
   });
-  auto *cover_action = new QAction(tr("Album cover"), this);
-  cover_action->setCheckable(true);
-  cover_action->setChecked(local_conf.coverEnabled());
-  connect(cover_action, &QAction::toggled, this, [this](bool on) {
-    local_conf.saveCoverEnabled(on);
+  auto *side_bar_action = new QAction(tr("Side bar (w/ cover)"), this);
+  side_bar_action->setCheckable(true);
+  side_bar_action->setChecked(!local_conf.statusBarMode());
+  connect(side_bar_action, &QAction::toggled, this, [this](bool on) {
+    local_conf.saveStatusBarMode(!on);
     local_conf.sync();
-    cover_pane->setVisible(on);
-    placeTransport(on);
+    setSideBar(on);
   });
-  main_menu->setViewActions({ cover_action, playlists_action, radio_action });
+  setSideBar(!local_conf.statusBarMode());
+  main_menu->setViewActions({ side_bar_action, playlists_action, radio_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -753,7 +845,6 @@ void MainWindow::setupMainMenu() {
 void MainWindow::openSettings() {
   SettingsDialog dlg(global_conf, local_conf, shortcuts, this);
   connect(&dlg, &SettingsDialog::trayIconToggled, this, &MainWindow::setupTrayIcon);
-  connect(&dlg, &SettingsDialog::waveformToggled, player, &Playback::Controller::setWaveformEnabled);
   connect(&dlg, &SettingsDialog::libraryFoldersChanged, library, &DirectoryUi::Controller::refreshTabs);
   connect(&dlg, &SettingsDialog::colorSchemeChanged, static_cast<MusikApplication *>(qApp), &MusikApplication::applyColorScheme);
 #ifdef ENABLE_GAPLESS
@@ -806,6 +897,16 @@ void MainWindow::setupPlaybackDispatch() {
   connect(player, &Playback::Controller::progress, dispatch, &Playback::Dispatch::on_progress);
   connect(player, &Playback::Controller::stopped, dispatch, &Playback::Dispatch::on_stopped);
   connect(playlist, &PlaylistUi::Controller::changed, dispatch, &Playback::Dispatch::on_playlistContentChanged);
+  connect(playlist, &PlaylistUi::Controller::removing, this, [this](const std::shared_ptr<Playlist::Playlist> &pl, const QVector<Track> &gone) {
+    // the playing track is removed from its playlist: the next one takes over
+    const quint64 playing = dispatch->state().playingTrack();
+    for (const auto &track : gone) {
+      if (playing != 0 && track.uid() == playing) {
+        dispatch->playAfterRemoval(pl, gone);
+        return;
+      }
+    }
+  });
   connect(playlists, &PlaylistsUi::Controller::removed, dispatch, &Playback::Dispatch::on_playlistContentChanged);
 
   connect(player, &Playback::Controller::prevRequested, dispatch, &Playback::Dispatch::on_prevRequested);
@@ -819,7 +920,6 @@ void MainWindow::setupPlaybackDispatch() {
   connect(dispatch, &Playback::Dispatch::trackChangedQueryComplete, player, &Playback::Controller::trackChangedQueryComplete);
   connect(dispatch, &Playback::Dispatch::play, player, &Playback::Controller::play);
   connect(dispatch, &Playback::Dispatch::stop, player, &Playback::Controller::stop);
-  connect(dispatch, &Playback::Dispatch::unloadPlaylistView, playlist, &PlaylistUi::Controller::on_unload);
 
   connect(playlists, &PlaylistsUi::Controller::doubleclicked, dispatch, &Playback::Dispatch::on_startFromPlaylistRequested);
 
@@ -841,7 +941,6 @@ void MainWindow::setupStatusBar() {
   connect(player, &Playback::Controller::started, status_label, &StatusBarLabel::on_playerStarted);
   connect(player, &Playback::Controller::stopped, status_label, &StatusBarLabel::on_playerStopped);
   connect(player, &Playback::Controller::paused, status_label, &StatusBarLabel::on_playerPaused);
-  connect(player, &Playback::Controller::streamFill, status_label, &StatusBarLabel::on_streamBufferFill);
   connect(player, &Playback::Controller::progress, status_label, &StatusBarLabel::on_progress);
 
   connect(status_label, &StatusBarLabel::doubleclicked, this, [=]() {
@@ -854,18 +953,19 @@ void MainWindow::setupStatusBar() {
   });
 
 #if defined(ENABLE_UPDATE_CHECK)
-  ui->statusbar->addWidget(new QWidget(this), 1);
   status_label_update = new QLabel(this);
   status_label_update->setTextFormat(Qt::RichText);
   status_label_update->setTextInteractionFlags(Qt::TextBrowserInteraction);
   status_label_update->setOpenExternalLinks(true);
+  status_label_update->setWordWrap(true);
+  status_label_update->setAlignment(Qt::AlignCenter);
   status_label_update->hide();
-  ui->statusbar->addWidget(status_label_update, 0);
-  ui->statusbar->addWidget(new QWidget(this), 1);
 #endif
 
 #ifdef ENABLE_GAPLESS
   status_label_replaygain = new QLabel(this);
+  status_label_replaygain->setWordWrap(true);
+  status_label_replaygain->setAlignment(Qt::AlignCenter);
   status_label_replaygain->hide();
   status_label_replaygain->setContextMenuPolicy(Qt::CustomContextMenu);
 #endif
@@ -1030,11 +1130,7 @@ void MainWindow::setupReplayGain() {
           &MainWindow::updateReplayGainStatus);
 
   connect(player, &Playback::Controller::started, this, [this](const Track &track) {
-    playing_track = track;
-    updateReplayGainStatus();
-  });
-  connect(player, &Playback::Controller::stopped, this, [this]() {
-    playing_track = Track();
+    info_track = track;
     updateReplayGainStatus();
   });
 
@@ -1078,9 +1174,10 @@ void MainWindow::applyCrossfade() {
 }
 
 void MainWindow::updateReplayGainStatus() {
-  status_label_replaygain->setVisible(playing_track.isValid()); // nothing to show while stopped
-  if (playing_track.isValid()) {
-    status_label_replaygain->setText(replay_gain->statusText(playing_track));
+  status_label_replaygain->setVisible(info_track.isValid()); // nothing to show without a track
+  info_separator->setVisible(!side_bar && info_track.isValid());
+  if (info_track.isValid()) {
+    status_label_replaygain->setText(replay_gain->statusText(info_track));
   }
 }
 

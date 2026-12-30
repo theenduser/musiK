@@ -44,6 +44,18 @@ quint32 StreamMetaData::samplerate() const {
   return i;
 }
 
+QString StreamMetaData::name() const {
+  return _data.value("icy-name", "").trimmed();
+}
+
+QString StreamMetaData::genre() const {
+  return _data.value("icy-genre", "").trimmed();
+}
+
+QString StreamMetaData::url() const {
+  return _data.value("icy-url", "").trimmed();
+}
+
 QString StreamMetaData::nowPlaying() const {
   static const QRegularExpression r("StreamTitle=('|\")(.*?)('|\");");
   auto match = r.match(_data.value("stream", ""));
@@ -70,5 +82,16 @@ QString StreamMetaData::title() const {
 }
 
 QString StreamMetaData::format() const {
-  return _data.value("content-type", "");
+  // "audio/aac" -> "AAC", "audio/mpeg" -> "MP3"
+  QString type = _data.value("content-type", "").section(';', 0, 0).trimmed().toLower().section('/', -1);
+  if (type.startsWith("x-")) {
+    type.remove(0, 2);
+  }
+  if (type == "mpeg") {
+    return "MP3";
+  }
+  if (type == "aacp") {
+    return "AAC";
+  }
+  return type.toUpper();
 }

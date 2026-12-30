@@ -15,10 +15,7 @@ namespace Cli {
     return args.size() == 1 && args.first() == "--version";
   }
 
-  Startup claimInstance(IPC::Instance &instance, bool single_instance, const QStringList &args) {
-    if (!single_instance) {
-      return Startup::Run;
-    }
+  Startup claimInstance(IPC::Instance &instance, const QStringList &args) {
     const int another_pid = instance.anotherPid();
     if (another_pid > 0) {
       qDebug() << "reusing another instance with pid" << another_pid;

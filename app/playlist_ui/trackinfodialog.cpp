@@ -281,7 +281,7 @@ void TrackInfoDialog::add_general_rows() {
   }
   add_table_row(model, tr("Format"), _track.format());
   if (_track.bitrate() > 0) {
-    add_table_row(model, tr("Bitrate"), QString("%1 kbps").arg(_track.bitrate()));
+    add_table_row(model, tr("Bitrate"), QString("%1 kb/s").arg(_track.bitrate()));
   }
   if (_track.sample_rate() > 0) {
     add_table_row(model, tr("Sample rate"), QString("%1 Hz").arg(_track.sample_rate()));
@@ -351,7 +351,7 @@ void TrackInfoDialog::add_other_rows() {
 
   add_table_row(model_other, "Length", Track::formattedTime(p->lengthInMilliseconds()));
   add_table_row(model_other, "Length (ms)", QString::number(p->lengthInMilliseconds()));
-  add_table_row(model_other, "Bitrate", QString("%1 kbps").arg(p->bitrate()));
+  add_table_row(model_other, "Bitrate", QString("%1 kb/s").arg(p->bitrate()));
   add_table_row(model_other, "Sample rate", QString("%1 Hz").arg(p->sampleRate()));
   add_table_row(model_other, "Channels", QString::number(p->channels()));
 
@@ -382,9 +382,9 @@ void TrackInfoDialog::add_other_rows() {
     add_table_row(model_other, "Encrypted", bool_text(x->isEncrypted()));
   } else if (auto *x = dynamic_cast<TagLib::Ogg::Vorbis::Properties *>(p)) {
     add_table_row(model_other, "Vorbis version", QString::number(x->vorbisVersion()));
-    add_table_row(model_other, "Bitrate maximum", QString("%1 kbps").arg(x->bitrateMaximum()));
-    add_table_row(model_other, "Bitrate nominal", QString("%1 kbps").arg(x->bitrateNominal()));
-    add_table_row(model_other, "Bitrate minimum", QString("%1 kbps").arg(x->bitrateMinimum()));
+    add_table_row(model_other, "Bitrate maximum", QString("%1 kb/s").arg(x->bitrateMaximum()));
+    add_table_row(model_other, "Bitrate nominal", QString("%1 kb/s").arg(x->bitrateNominal()));
+    add_table_row(model_other, "Bitrate minimum", QString("%1 kb/s").arg(x->bitrateMinimum()));
   } else if (auto *x = dynamic_cast<TagLib::Ogg::Opus::Properties *>(p)) {
     add_table_row(model_other, "Opus version", QString::number(x->opusVersion()));
     add_table_row(model_other, "Input sample rate", QString("%1 Hz").arg(x->inputSampleRate()));
@@ -393,7 +393,7 @@ void TrackInfoDialog::add_other_rows() {
 #endif
   } else if (auto *x = dynamic_cast<TagLib::Ogg::Speex::Properties *>(p)) {
     add_table_row(model_other, "Speex version", QString::number(x->speexVersion()));
-    add_table_row(model_other, "Bitrate nominal", QString("%1 kbps").arg(x->bitrateNominal()));
+    add_table_row(model_other, "Bitrate nominal", QString("%1 kb/s").arg(x->bitrateNominal()));
   } else if (auto *x = dynamic_cast<TagLib::RIFF::WAV::Properties *>(p)) {
     add_table_row(model_other, "Bits per sample", QString::number(x->bitsPerSample()));
     add_table_row(model_other, "Sample frames", QString::number(x->sampleFrames()));
