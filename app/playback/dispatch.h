@@ -36,12 +36,14 @@ namespace Playback {
     void on_startFromPlaylistRequested(const std::shared_ptr<Playlist::Playlist> plst);
     void on_trackChangedQuery(const QString &track_path, const QString &playlist_name_hint);
     void on_started(const Track &t);
+    void on_progress(const Track &t, int seconds);
     void on_stopped();
     void on_playlistContentChanged();
 
   private:
     bool isRandomMode(const std::shared_ptr<Playlist::Playlist> &plst) const;
     void playTrack(const Track &t);
+    void replayTrack(const Track &t);
     void consume(quint64 uid);
     Track computeNextTrack(bool &ok, bool &should_stop) const;
 
@@ -51,6 +53,7 @@ namespace Playback {
     RandomTrail random_trail;
     PendingNext pending_next;
     int consecutive_skips = 0;
+    int playing_seconds = 0; // how far the playing track has got
     quint64 about_to_finish_uid = 0; // playing track whose aboutToFinish was already received
     bool pending_random_mode = false; // random-mode flag captured when the pending pick was pre-committed
     bool stop_after_current = false;

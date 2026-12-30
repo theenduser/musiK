@@ -323,15 +323,26 @@ QString Track::formattedAudioInfo(quint16 bits_per_sample) const {
   } else if (channels() == 2) {
     c.append(" Stereo");
   }
-  if (isStream()) {
-    if (bitrate() > 0) {
-      c.append(QString(" %1kbps").arg(bitrate()));
-    }
-  } else if (bits_per_sample > 0) {
-    c.append(QString(" %1bit").arg(bits_per_sample));
+  if (isStream() && bitrate() > 0) {
+    c.append(QString(" %1kbps").arg(bitrate()));
   }
+  QStringList quality; // "44.1 kHz/16-bit"
   if (sample_rate() > 0) {
-    c.append(QString(" %1Hz").arg(sample_rate()));
+    QString khz = QString::number(sample_rate() / 1000);
+    if (sample_rate() % 1000 != 0) {
+      QString fraction = QString("%1").arg(sample_rate() % 1000, 3, 10, QLatin1Char('0'));
+      while (fraction.endsWith('0')) {
+        fraction.chop(1);
+      }
+      khz += "." + fraction;
+    }
+    quality << khz + " kHz";
+  }
+  if (!isStream() && bits_per_sample > 0) {
+    quality << QString("%1-bit").arg(bits_per_sample);
+  }
+  if (!quality.isEmpty()) {
+    c.append(" " + quality.join("/"));
   }
   return c;
 }

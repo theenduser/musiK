@@ -5,6 +5,10 @@
 #include <QTimer>
 
 namespace Playback {
+  namespace {
+    constexpr int kReplayAfterSeconds = 3;
+  }
+
   Dispatch::Dispatch(Config::Global &conf, PlaylistsUi::Controller *playlists_ui) :
     QObject(nullptr), global_conf(conf), playlists(playlists_ui) {
   }
@@ -22,6 +26,14 @@ namespace Playback {
     pending_next.clear();
     about_to_finish_uid = 0; // a (re)started track gets its own aboutToFinish from the engine
     random_trail.add(t.uid());
+    emit play(t);
+  }
+
+  void Dispatch::replayTrack(const Track &t) {
+    // like playTrack, but the random trail must not get the same track twice: "previous" would then land on it again
+    resume_uid = 0;
+    pending_next.clear();
+    about_to_finish_uid = 0;
     emit play(t);
   }
 
@@ -194,6 +206,12 @@ namespace Playback {
       return;
     }
 
+    // once the track has been playing for a while "previous" replays it first, the next press goes back
+    if (playing_seconds >= kReplayAfterSeconds) {
+      replayTrack(current_playlist->trackBy(current_track_uid));
+      return;
+    }
+
     auto selected_playlist = playlists->playlistByTrackUid(player_state.selectedTrack());
     if (isRandomMode(selected_playlist)) {
       auto prev_uid = random_trail.goPrev();
@@ -215,12 +233,9 @@ namespace Playback {
     int current = current_playlist->trackIndex(current_track_uid);
     auto prev = current - 1;
     if (prev < 0) {
-      auto max = current_playlist->tracks().size() - 1;
-      Track t = current_playlist->tracks().at(max);
-      playTrack(t);
+      replayTrack(current_playlist->trackBy(current_track_uid)); // the first track: never wrap around to the last
     } else {
-      Track t = current_playlist->tracks().at(prev);
-      playTrack(t);
+      playTrack(current_playlist->tracks().at(prev));
     }
   }
 
@@ -303,7 +318,12 @@ namespace Playback {
     playTrack(t);
   }
 
+  void Dispatch::on_progress(const Track &, int seconds) {
+    playing_seconds = seconds;
+  }
+
   void Dispatch::on_started(const Track &t) {
+    playing_seconds = 0;
     if (about_to_finish_uid != t.uid()) {
       about_to_finish_uid = 0;
     }

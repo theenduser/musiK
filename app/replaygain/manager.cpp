@@ -25,11 +25,11 @@ namespace ReplayGain {
 
     QString appliedName(Applied applied) {
       switch (applied) {
-        case Applied::Track: return QStringLiteral("track");
-        case Applied::Album: return QStringLiteral("album");
+        case Applied::Track: return QStringLiteral("Track");
+        case Applied::Album: return QStringLiteral("Album");
         case Applied::Fallback: break;
       }
-      return QStringLiteral("fallback");
+      return QStringLiteral("Fallback");
     }
 
     QString sourceName(Source source) {
@@ -148,10 +148,10 @@ namespace ReplayGain {
 
   QString Manager::statusText(const Track &track) {
     if (settings_.mode == Mode::Off) {
-      return QStringLiteral("ReplayGain: off");
+      return QStringLiteral("ReplayGain: Off");
     }
     const QString applied = appliedGainText(track);
-    return applied.isEmpty() ? QStringLiteral("ReplayGain: %1").arg(tokenFromMode(settings_.mode))
+    return applied.isEmpty() ? QStringLiteral("ReplayGain: %1").arg(settings_.mode == Mode::Album ? QStringLiteral("Album") : QStringLiteral("Track"))
                              : applied;
   }
 

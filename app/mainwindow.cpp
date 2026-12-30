@@ -573,13 +573,11 @@ void MainWindow::setupStopAfterCurrentButton() {
   stop_after_current_action = new QAction(tr("Stop after current track"), this);
   stop_after_current_action->setCheckable(true);
   connect(stop_after_current_action, &QAction::toggled, dispatch, &Playback::Dispatch::setStopAfterCurrent);
-  // right-click on Stop offers "stop after current track"; Stop looks pressed while it is on
+  // right-click on Stop switches "stop after current track" on or off; Stop looks pressed while it is on
   ui->stopButton->setToolTip(tr("Stop") + QStringLiteral("\n") + tr("Right-click: stop after current track"));
   ui->stopButton->setContextMenuPolicy(Qt::CustomContextMenu);
-  connect(ui->stopButton, &QWidget::customContextMenuRequested, this, [=](const QPoint &pos) {
-    QMenu menu;
-    menu.addAction(stop_after_current_action);
-    menu.exec(ui->stopButton->mapToGlobal(pos));
+  connect(ui->stopButton, &QWidget::customContextMenuRequested, this, [=]() {
+    stop_after_current_action->toggle();
   });
   // while "stop after current track" is on, Stop looks pressed (like the order buttons); a left click must not latch it
   ui->stopButton->setCheckable(true);
@@ -745,6 +743,7 @@ void MainWindow::setupPlaybackDispatch() {
   });
 
   connect(player, &Playback::Controller::started, dispatch, &Playback::Dispatch::on_started);
+  connect(player, &Playback::Controller::progress, dispatch, &Playback::Dispatch::on_progress);
   connect(player, &Playback::Controller::stopped, dispatch, &Playback::Dispatch::on_stopped);
   connect(playlist, &PlaylistUi::Controller::changed, dispatch, &Playback::Dispatch::on_playlistContentChanged);
   connect(playlists, &PlaylistsUi::Controller::removed, dispatch, &Playback::Dispatch::on_playlistContentChanged);
