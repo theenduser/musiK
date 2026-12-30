@@ -1,6 +1,8 @@
 #include "directorycontextmenu.h"
 #include "icons.h"
 #include "move_to_trash.h"
+#include "radio/catalog.h"
+#include "radiolibrary.h"
 
 #include <QMenu>
 #include <QAction>
@@ -80,6 +82,8 @@ namespace DirectoryUi {
     play.setIcon(Icons::get(Icons::Icon::Play));
     QAction open_homepage(tr("Open station homepage"));
     open_homepage.setIcon(Icons::get(Icons::Icon::Info));
+    QAction remove_stations(tr("Remove from list"));
+    remove_stations.setIcon(Icons::get(Icons::Icon::Trash));
     QAction edit_stations(tr("Edit stations..."));
     edit_stations.setIcon(Icons::get(Icons::Icon::Edit));
 
@@ -89,6 +93,7 @@ namespace DirectoryUi {
     connect(&open_homepage, &QAction::triggered, this, [&]() {
       QDesktopServices::openUrl(QUrl(homepage));
     });
+    connect(&remove_stations, &QAction::triggered, this, [&]() { removeStations(selected); });
     connect(&edit_stations, &QAction::triggered, this, [&]() { emit editStations(); });
 
     if (!search->text().isEmpty()) {
@@ -103,8 +108,32 @@ namespace DirectoryUi {
       menu.addAction(&open_homepage);
     }
     menu.addSeparator();
+    remove_stations.setEnabled(std::any_of(selected.begin(), selected.end(), [](const QModelIndex &i) {
+      return i.data(DirectoryModel::RadioRole::IsStation).toBool();
+    }));
+    menu.addAction(&remove_stations);
     menu.addAction(&edit_stations);
     menu.exec(view->viewport()->mapToGlobal(pos));
+  }
+
+  void DirectoryContextMenu::removeStations(const QModelIndexList &indexes) {
+    QStringList ids;
+    for (const auto &i : indexes) {
+      if (i.data(DirectoryModel::RadioRole::IsStation).toBool()) {
+        ids << i.data(DirectoryModel::RadioRole::Path).toString().mid(radioLibraryPath().size());
+      }
+    }
+    if (ids.isEmpty()) {
+      return;
+    }
+    auto stations = global_conf.radioStations();
+    if (stations.isEmpty()) { // the list on screen is the built-in one: keep the rest of it
+      stations = ::Radio::Catalog::builtin();
+    }
+    stations.erase(std::remove_if(stations.begin(), stations.end(), [&](const ::Radio::Station &s) { return ids.contains(s.id); }), stations.end());
+    global_conf.saveRadioStations(stations);
+    global_conf.sync();
+    model->loadAsync(radioLibraryPath());
   }
 
   void DirectoryContextMenu::show(const QPoint &pos) {

@@ -37,6 +37,7 @@ namespace DirectoryUi {
 
   private:
     void showRadioMenu(const QPoint &pos, const QModelIndex &index);
+    void removeStations(const QModelIndexList &indexes);
     QStringList selectedPaths() const;
     bool deletesPermanently() const;
     bool confirmPermanentDelete(const QStringList &paths) const;

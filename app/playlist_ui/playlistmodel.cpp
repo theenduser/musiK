@@ -88,6 +88,7 @@ namespace PlaylistUi {
     if (role == Qt::FontRole) {
       QFont font;
       font.setBold(t.uid() == highlight_uid);
+      font.setItalic(index.column() > 0 && index.column() <= columns_config.count() && columns_config.field(index.column()) == QStringLiteral("title"));
       return font;
     }
 

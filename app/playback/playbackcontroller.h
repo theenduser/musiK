@@ -50,7 +50,6 @@ namespace Playback {
     void volumeChanged(int value);
     void seeked(int value);
     void trackChanged(const Track &track);
-    void monotonicPlaybackTimerIncrement(int by);
     void trackChangedQuery(const QString &track_path, const QString &playlist_name_hint);
     void aboutToFinish();
 #ifdef ENABLE_GAPLESS
@@ -82,7 +81,6 @@ namespace Playback {
   private:
     void on_seek(int position);
     void updateWaveform(const Track &track);
-    void setup_monotonic_timer();
     void applyStreamMeta();
     MediaPlayer &player();
 
@@ -97,7 +95,6 @@ namespace Playback {
     Waveform::Analyzer waveform;
     QString _waveform_path;
 #endif
-    QTimer monotonic_timer;
     StreamMetaData _inline_meta;
     QString _status_now_playing;
     Radio::IcecastStatus _icecast_status;

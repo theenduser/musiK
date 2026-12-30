@@ -212,14 +212,6 @@ namespace Config {
     return storage.get("playback_volume").get<int>();
   }
 
-  int Local::totalPlaybackTime() const {
-    return storage.get("total_playback_time").get<int>();
-  }
-
-  bool Local::saveTotalPlaybackTime(int arg) {
-    return storage.set("total_playback_time", Config::Value(arg));
-  }
-
   QByteArray Local::outputDeviceId() const {
     return storage.getByteArray("output_device_id");
   }

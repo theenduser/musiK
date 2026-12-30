@@ -22,8 +22,6 @@ signals:
 private slots:
   void on_copy(const QPoint &pos) const;
   void on_jumpTo(const QModelIndex &idx);
-  void on_totalPlayTimeChanged(int value);
-  void on_thisSessionPlayTimeChanged(int value);
   void on_search(const QPoint &pos);
 
 private:

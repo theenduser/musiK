@@ -17,9 +17,6 @@ PlaybackLogDialog::PlaybackLogDialog(PlaybackLogUi::Model *m, QWidget *parent) :
   ui->tableView->resizeColumnsToContents();
 
   connect(model, &PlaybackLogUi::Model::changed, ui->tableView, &QTableView::resizeColumnsToContents);
-  connect(model, &PlaybackLogUi::Model::totalPlayTimeChanged, this, &PlaybackLogDialog::on_totalPlayTimeChanged);
-  connect(model, &PlaybackLogUi::Model::thisSessionPlayTimeChanged, this, &PlaybackLogDialog::on_thisSessionPlayTimeChanged);
-  model->incrementPlayTime(0); // trigger signal
 
   setup_context_menu();
 }
@@ -37,14 +34,6 @@ void PlaybackLogDialog::on_copy(const QPoint &pos) const {
 void PlaybackLogDialog::on_jumpTo(const QModelIndex &idx) {
   auto track_uid = model->itemAt(idx).track_uid;
   emit jumpToTrack(track_uid);
-}
-
-void PlaybackLogDialog::on_totalPlayTimeChanged(int value) {
-  ui->labelTotalPlayTime->setText(tr("Total time played") + ": " + Track::formattedTime(quint64(value) * 1000));
-}
-
-void PlaybackLogDialog::on_thisSessionPlayTimeChanged(int value) {
-  ui->labelThisSessionPlayTime->setText(tr("This session time played") + ": " + Track::formattedTime(quint64(value) * 1000));
 }
 
 void PlaybackLogDialog::on_search(const QPoint &pos) {

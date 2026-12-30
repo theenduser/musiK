@@ -210,27 +210,19 @@ namespace DirectoryUi {
     model->loadAsync(path);
   }
 
-  bool Controller::emitRadioTracks(const QModelIndexList &indexes, bool append) {
-    if (!radioMode()) {
-      return false;
+  void Controller::playStation(const QModelIndex &index) { // a station starts right away
+    const auto tracks = model->tracksAt({index});
+    if (!tracks.isEmpty()) {
+      emit playTracksNow(tracks, model->displayName(index));
     }
-    auto tracks = model->tracksAt(indexes);
-    if (tracks.isEmpty()) {
-      return true;
-    }
-    if (append) {
-      emit appendTracksToCurrentPlaylist(tracks);
-    } else {
-      emit createNewPlaylistFromTracks(tracks, model->displayName(indexes.first()));
-    }
-    return true;
   }
 
   void Controller::on_doubleclick(const QModelIndex &index) {
     if (!index.isValid()) {
       return;
     }
-    if (emitRadioTracks({index}, false)) {
+    if (radioMode()) {
+      playStation(index);
       return;
     }
     auto filepath = model->filePath(index);
@@ -252,11 +244,8 @@ namespace DirectoryUi {
       if (me->button() == Qt::MiddleButton) {
         auto index = view->indexAt(me->pos());
         if (index.isValid()) {
-          if (radioMode()) { // a middle click on a station plays it right away
-            const auto tracks = model->tracksAt({index});
-            if (!tracks.isEmpty()) {
-              emit playTracksNow(tracks, model->displayName(index));
-            }
+          if (radioMode()) {
+            playStation(index);
           } else {
             auto filepath = QDir(model->filePath(index));
             emit replaceCurrentPlaylist({filepath});

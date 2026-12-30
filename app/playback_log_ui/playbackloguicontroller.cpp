@@ -2,12 +2,12 @@
 #include "playback_log_ui/playbacklogdialog.h"
 
 namespace PlaybackLogUi {
-  Controller::Controller(Config::Local &local_c, Config::Global &global_c, QObject *parent) : QObject(parent) {
+  Controller::Controller(Config::Global &global_c, QObject *parent) : QObject(parent) {
     int size = 100;
     if (global_c.playbackLogSize() > 0) {
       size = global_c.playbackLogSize();
     }
-    model = new PlaybackLogUi::Model(local_c, size, this);
+    model = new PlaybackLogUi::Model(size, this);
   }
 
   void Controller::append(const Track &t) {
@@ -23,10 +23,6 @@ namespace PlaybackLogUi {
       return;
     }
     model->append(item);
-  }
-
-  void Controller::on_monotonicPlaybackTimeIncrement(int by) {
-    model->incrementPlayTime(by);
   }
 
   void Controller::showWindow() {

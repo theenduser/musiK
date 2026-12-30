@@ -66,8 +66,7 @@ namespace DirectoryUi {
     void reloadLibrary();
     void editStations();
     bool radioMode() const;
-    // Returns true when the index was handled as a radio station/group.
-    bool emitRadioTracks(const QModelIndexList &indexes, bool append);
+    void playStation(const QModelIndex &index);
 
   protected:
     bool eventFilter(QObject *obj, QEvent *event) override;

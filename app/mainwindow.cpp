@@ -103,7 +103,8 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 
   ui->stopButton->setIcon(Icons::get(Icons::Icon::Stop));
   ui->playButton->setIcon(Icons::get(Icons::Icon::Play));
-  ui->pauseButton->setIcon(Icons::get(Icons::Icon::Pause));
+  ui->pauseButton->setIcon(Icons::get(Icons::Icon::Play)); // while playing, Play looks pushed in and pauses when pressed again
+  ui->pauseButton->setCheckable(true);
   ui->nextButton->setIcon(Icons::get(Icons::Icon::Next));
   ui->prevButton->setIcon(Icons::get(Icons::Icon::Prev));
   for (QToolButton *b : { ui->stopButton, ui->playButton, ui->pauseButton, ui->nextButton, ui->prevButton }) {
@@ -575,6 +576,7 @@ void MainWindow::setupPlayPauseButton() {
   };
   connect(player, &Playback::Controller::started, this, [=](const Track &track) {
     ui->playButton->hide();
+    ui->pauseButton->setChecked(true);
     ui->pauseButton->show();
     ui->seekBar->setVisible(!track.isStream()); // a stream has no position
     show_stream_info(track);
@@ -1171,7 +1173,7 @@ void MainWindow::setupWindowTitle() {
 }
 
 void MainWindow::setupPlaybackLog() {
-  playback_log = new PlaybackLogUi::Controller(local_conf, global_conf, this);
+  playback_log = new PlaybackLogUi::Controller(global_conf, this);
   connect(main_menu, &MainMenu::openPlaybackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
   connect(player, &Playback::Controller::started, playback_log, &PlaybackLogUi::Controller::append);
   connect(player, &Playback::Controller::trackChanged, playback_log, &PlaybackLogUi::Controller::append);
@@ -1186,7 +1188,6 @@ void MainWindow::setupPlaybackLog() {
 
   connect(shortcuts, &Shortcuts::openPlabackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
   connect(status_label, &StatusBarLabel::showPlaybackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
-  connect(player, &Playback::Controller::monotonicPlaybackTimerIncrement, playback_log, &PlaybackLogUi::Controller::on_monotonicPlaybackTimeIncrement);
 }
 
 void MainWindow::setupSleepLock() {

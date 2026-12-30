@@ -61,9 +61,6 @@ namespace Config {
 
     int volume() const;
 
-    int totalPlaybackTime() const;
-    bool saveTotalPlaybackTime(int arg);
-
     QByteArray outputDeviceId() const;
     bool saveOutputDeviceId(const QByteArray &arg);
 
