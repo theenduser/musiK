@@ -31,7 +31,7 @@ set(PACKAGE_VERSION "" CACHE STRING "An additional version info passed from pack
 set(MPRIS_SERVICE_SUFFIX "org.musik_player.musik" CACHE STRING "Suffix appended to org.mpris.MediaPlayer2. for the MPRIS bus name")
 # snap needs overrides here too: snapd prefixes the desktop id and requires snap.<snap-name>.* icons
 set(DESKTOP_FILE_ID "org.musik_player.musik" CACHE STRING "Desktop entry id, without the .desktop suffix")
-set(ICON_NAME "rhythmbox" CACHE STRING "Themed icon name")
+set(ICON_NAME "musik" CACHE STRING "Themed icon name")
 
 set(PROJECT_SOURCES
   app/icons.cpp
@@ -443,6 +443,8 @@ configure_file(
   @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/${DESKTOP_FILE_ID}.desktop
   DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES app/resources/icons/musik.svg
+  DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps RENAME ${ICON_NAME}.svg)
 install(FILES license.txt DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/${CMAKE_PROJECT_NAME})
 
 set(APPSTREAM_RELEASE_VERSION "${PROJECT_VERSION}")

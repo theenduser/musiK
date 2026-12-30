@@ -50,11 +50,13 @@ namespace {
 namespace {
   constexpr int kIndent = 20; // a dependent option sits this far in under the one it depends on
 
-  // A gray note, in the theme's placeholder color rather than a hard-coded one.
+  // A note: italic, in the normal text color so it stays readable.
   QLabel *hintLabel(const QString &text) {
     auto *label = new QLabel(text);
     label->setWordWrap(true);
-    label->setForegroundRole(QPalette::PlaceholderText);
+    QFont font = label->font();
+    font.setItalic(true);
+    label->setFont(font);
     return label;
   }
 
