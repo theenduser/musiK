@@ -33,6 +33,7 @@
 #include <QMenu>
 #include <QButtonGroup>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QPointer>
 #include <QTimer>
 #include <QToolBar>
@@ -89,6 +90,9 @@ private:
   MainMenu *main_menu = nullptr;
   StatusBarLabel *status_label = nullptr;
   ElidedLabel *stream_info = nullptr; // station, genre and now playing, where the seek bar sits for files
+  QListWidget *stream_log = nullptr; // what the station played, in place of the playlist while a stream is on
+  QString stream_log_station;
+  bool stream_log_shown = false;
 #if defined(ENABLE_UPDATE_CHECK)
   QLabel *status_label_update = nullptr;
   UpdateChecker *update_checker = nullptr;
@@ -143,6 +147,7 @@ private:
   void setupBottomBar();
   void setupFilters();
   void setupPlayPauseButton();
+  void setupStreamLog();
   void showSelectedTrack();
   void showFilter(QLineEdit *edit);
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);

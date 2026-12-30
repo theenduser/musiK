@@ -49,7 +49,6 @@ namespace Playback {
     void startRequested();
     void volumeChanged(int value);
     void seeked(int value);
-    void streamFill(const Track &track, quint32 bytes);
     void trackChanged(const Track &track);
     void monotonicPlaybackTimerIncrement(int by);
     void trackChangedQuery(const QString &track_path, const QString &playlist_name_hint);

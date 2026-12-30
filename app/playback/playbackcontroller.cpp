@@ -32,10 +32,6 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
       _player.releaseAudio();
     });
 
-    connect(&_player, &MediaPlayer::streamBufferfillChanged, this, [=](quint32 bytes, quint32 thresh) {
-      Q_UNUSED(thresh)
-      emit streamFill(_current_track, bytes);
-    });
 #ifdef ENABLE_GAPLESS
     connect(&_player, &Gapless::GaplessMediaPlayer::effectiveOutputDeviceChanged,
             this, &Controller::effectiveOutputDeviceChanged);

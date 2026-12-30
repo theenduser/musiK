@@ -31,8 +31,7 @@ namespace DirectoryUi {
     void createNewPlaylist(const QList<QDir> &filepaths);
     void appendToCurrentPlaylist(const QList<QDir> &filepaths);
     void replaceCurrentPlaylist(const QList<QDir> &filepaths);
-    void createNewPlaylistFromTracks(const QVector<Track> &tracks, const QString &name);
-    void appendTracksToCurrentPlaylist(const QVector<Track> &tracks);
+    void playTracksNow(const QVector<Track> &tracks, const QString &name);
     void editStations();
     void entriesRemoved(const QStringList &paths);
 

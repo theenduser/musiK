@@ -26,8 +26,6 @@ private slots:
   void on_thisSessionPlayTimeChanged(int value);
   void on_search(const QPoint &pos);
 
-  void on_buttonSaveCsv_clicked();
-
 private:
   Ui::PlaybackLogDialog *ui;
   PlaybackLogUi::Model *model;

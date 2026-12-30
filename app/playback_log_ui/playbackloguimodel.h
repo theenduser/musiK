@@ -36,8 +36,6 @@ namespace PlaybackLogUi {
     Item last() const;
     Item itemAt(const QModelIndex& index) const;
 
-    QString itemsToCsv() const;
-
   signals:
     void changed();
     void totalPlayTimeChanged(int value);
@@ -48,11 +46,16 @@ namespace PlaybackLogUi {
     void incrementPlayTime(int by = 1);
 
   private:
+    static QString logPath();
+    void load();
+    void rewrite() const;
+
     Config::Local &local_config;
     int max_size;
     QList<Item> items;
     int total_play_time;
     int this_session_play_time;
+    int lines_on_disk = 0;
   };
 }
 

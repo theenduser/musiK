@@ -20,6 +20,8 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QTimer>
+#include <QTime>
+#include <QStyledItemDelegate>
 #include <QToolBar>
 #include <QAction>
 #include <QFileInfo>
@@ -155,6 +157,15 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   });
   connect(library, &DirectoryUi::Controller::createNewPlaylistFromTracks, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
   connect(library, &DirectoryUi::Controller::appendTracksToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendTracks);
+  connect(library, &DirectoryUi::Controller::playTracksNow, this, [=](const QVector<Track> &tracks, const QString &name) {
+    // make the playlist, and start it as soon as it is there
+    auto conn = std::make_shared<QMetaObject::Connection>();
+    *conn = connect(playlists, &PlaylistsUi::Controller::loaded, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+      disconnect(*conn);
+      dispatch->on_startFromPlaylistRequested(pl);
+    });
+    playlists->on_createPlaylistFromTracks(tracks, name);
+  });
   connect(playlist, &PlaylistUi::Controller::createPlaylistRequested, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(playlist, &PlaylistUi::Controller::createPlaylistFromTracksRequested, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
   connect(playlists, &PlaylistsUi::Controller::removeTracksRequested, playlist, &PlaylistUi::Controller::on_removeTracks);
@@ -181,6 +192,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   setupBottomBar();
   setupFilters();
   setupPlayPauseButton();
+  setupStreamLog();
   setupResume();
   setupStopAfterCurrentButton();
   setupMainMenu();
@@ -587,6 +599,104 @@ void MainWindow::setupPlayPauseButton() {
   };
   connect(player, &Playback::Controller::paused, this, show_play);
   connect(player, &Playback::Controller::stopped, this, show_play);
+}
+
+namespace {
+  // One row of the stream history: the time softened at the left, the title centered in italics, the newest row bold.
+  class StreamLogDelegate : public QStyledItemDelegate {
+  public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override {
+      QSize size = QStyledItemDelegate::sizeHint(option, index);
+      size.setHeight(option.fontMetrics.height() + 10);
+      return size;
+    }
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override {
+      QStyleOptionViewItem opt = option;
+      initStyleOption(&opt, index);
+      opt.text.clear();
+      QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+      style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+
+      QFont font = opt.font;
+      font.setBold(index.row() == 0);
+      font.setItalic(true);
+      QFont time_font = opt.font; // the time stays upright
+      time_font.setBold(index.row() == 0);
+      const int indent = opt.rect.width() / 8;
+      const QFontMetrics metrics(font);
+      const int time_width = indent + QFontMetrics(time_font).horizontalAdvance(QStringLiteral("00:00")) + 16;
+      QColor soft = opt.palette.color(QPalette::Text);
+      soft.setAlpha(170);
+
+      painter->save();
+      painter->setFont(time_font);
+      painter->setPen(soft);
+      painter->drawText(opt.rect.adjusted(indent, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                        index.data(Qt::UserRole + 1).toString());
+      painter->setFont(font);
+      painter->setPen(opt.palette.color(QPalette::Text));
+      const QRect text_rect = opt.rect.adjusted(time_width, 0, -time_width, 0);
+      painter->drawText(text_rect, Qt::AlignHCenter | Qt::AlignVCenter,
+                        metrics.elidedText(index.data(Qt::UserRole).toString(), Qt::ElideRight, text_rect.width()));
+      painter->restore();
+    }
+  };
+}
+
+// While a stream plays, a list of what the station has played shares the playlist area.
+// It stays, also when playback stops, until a local file starts.
+void MainWindow::setupStreamLog() {
+  stream_log = new QListWidget(this);
+  stream_log->setSelectionMode(QAbstractItemView::NoSelection);
+  stream_log->setFocusPolicy(Qt::NoFocus);
+  stream_log->setTextElideMode(Qt::ElideRight);
+  stream_log->setItemDelegate(new StreamLogDelegate(stream_log));
+  stream_log->hide();
+  auto *layout = static_cast<QBoxLayout *>(ui->tableView->parentWidget()->layout());
+  layout->insertWidget(layout->indexOf(ui->tableView) + 1, stream_log, 3);
+  layout->setStretchFactor(ui->tableView, 1);
+
+  const auto show_log = [=](bool on) {
+    if (on == stream_log_shown) {
+      return;
+    }
+    stream_log_shown = on;
+    stream_log->setVisible(on);
+  };
+  const auto add = [=](const QString &text) {
+    if (text.isEmpty() || (stream_log->count() > 0 && stream_log->item(0)->data(Qt::UserRole).toString() == text)) {
+      return;
+    }
+    const QString time = QTime::currentTime().toString(QStringLiteral("HH:mm"));
+    auto *item = new QListWidgetItem(time + QStringLiteral("  ") + text);
+    item->setData(Qt::UserRole, text);
+    item->setData(Qt::UserRole + 1, time);
+    item->setToolTip(text);
+    stream_log->insertItem(0, item);
+    while (stream_log->count() > 500) {
+      delete stream_log->takeItem(stream_log->count() - 1);
+    }
+  };
+
+  connect(player, &Playback::Controller::started, this, [=](const Track &track) {
+    if (!track.isStream()) {
+      show_log(false);
+      return;
+    }
+    show_log(true);
+    if (track.url().toString() != stream_log_station) { // a new station starts a fresh list
+      stream_log_station = track.url().toString();
+      stream_log->clear();
+    }
+  });
+  connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
+    if (track.isStream() && !player->isStopped() && track.url().toString() == stream_log_station) {
+      add(track.streamMeta().nowPlaying());
+    }
+  });
 }
 
 void MainWindow::setupResume() {
@@ -1048,6 +1158,12 @@ void MainWindow::setupWindowTitle() {
       title += QStringLiteral(" (%1)").arg(track.formattedDuration());
     }
     setWindowTitle(title);
+  });
+  connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
+    // a stream announces its songs while it plays
+    if (track.isStream() && !player->isStopped() && !track.streamMeta().nowPlaying().isEmpty()) {
+      setWindowTitle(Text::elide(track.streamMeta().nowPlaying(), kWindowTitleTrackLimit));
+    }
   });
   connect(player, &Playback::Controller::stopped, this, [=]() {
     setWindowTitle(app_name);

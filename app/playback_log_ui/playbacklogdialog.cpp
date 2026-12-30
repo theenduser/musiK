@@ -1,13 +1,10 @@
 #include "playback_log_ui/playbacklogdialog.h"
 #include "ui_playbacklogdialog.h"
 #include "track.h"
-#include "icons.h"
 
 #include <QMenu>
 #include <QAction>
 #include <QClipboard>
-#include <QFileDialog>
-#include <QFile>
 #include <QDesktopServices>
 
 PlaybackLogDialog::PlaybackLogDialog(PlaybackLogUi::Model *m, QWidget *parent) : QDialog(parent), ui(new Ui::PlaybackLogDialog), model(m) {
@@ -18,8 +15,6 @@ PlaybackLogDialog::PlaybackLogDialog(PlaybackLogUi::Model *m, QWidget *parent) :
   ui->tableView->setEditTriggers(QAbstractItemView::NoEditTriggers);
   ui->tableView->setModel(model);
   ui->tableView->resizeColumnsToContents();
-
-  ui->buttonSaveCsv->setIcon(Icons::get(Icons::Icon::Save));
 
   connect(model, &PlaybackLogUi::Model::changed, ui->tableView, &QTableView::resizeColumnsToContents);
   connect(model, &PlaybackLogUi::Model::totalPlayTimeChanged, this, &PlaybackLogDialog::on_totalPlayTimeChanged);
@@ -88,15 +83,4 @@ void PlaybackLogDialog::setup_context_menu() {
   });
 
   connect(ui->tableView, &QTableView::doubleClicked, this, &PlaybackLogDialog::on_jumpTo);
-}
-
-void PlaybackLogDialog::on_buttonSaveCsv_clicked() {
-  QString fname = QFileDialog::getSaveFileName(this, tr("Save as CSV"), ".", "CSV (*.csv)");
-  QFile f(fname);
-  if (f.open(QIODevice::WriteOnly | QIODevice::Text)) {
-    f.write(model->itemsToCsv().toUtf8());
-    f.close();
-  } else {
-    qWarning() << "error opening file " << fname << "for writing";
-  }
 }

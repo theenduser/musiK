@@ -134,8 +134,7 @@ namespace DirectoryUi {
     connect(context_menu, &DirectoryContextMenu::appendToCurrentPlaylist, this, &Controller::appendToCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::replaceCurrentPlaylist, this, &Controller::replaceCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::entriesRemoved, this, &Controller::entriesRemoved);
-    connect(context_menu, &DirectoryContextMenu::createNewPlaylistFromTracks, this, &Controller::createNewPlaylistFromTracks);
-    connect(context_menu, &DirectoryContextMenu::appendTracksToCurrentPlaylist, this, &Controller::appendTracksToCurrentPlaylist);
+    connect(context_menu, &DirectoryContextMenu::playTracksNow, this, &Controller::playTracksNow);
     connect(context_menu, &DirectoryContextMenu::editStations, this, &Controller::editStations);
     connect(view, &QTreeView::customContextMenuRequested, context_menu, &DirectoryContextMenu::show);
 
@@ -252,9 +251,16 @@ namespace DirectoryUi {
       QMouseEvent *me = dynamic_cast<QMouseEvent *>(event);
       if (me->button() == Qt::MiddleButton) {
         auto index = view->indexAt(me->pos());
-        if (index.isValid() && !emitRadioTracks({index}, false)) {
-          auto filepath = QDir(model->filePath(index));
-          emit replaceCurrentPlaylist({filepath});
+        if (index.isValid()) {
+          if (radioMode()) { // a middle click on a station plays it right away
+            const auto tracks = model->tracksAt({index});
+            if (!tracks.isEmpty()) {
+              emit playTracksNow(tracks, model->displayName(index));
+            }
+          } else {
+            auto filepath = QDir(model->filePath(index));
+            emit replaceCurrentPlaylist({filepath});
+          }
         }
       }
       if (me->button() == Qt::BackButton) {

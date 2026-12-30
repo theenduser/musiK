@@ -2,7 +2,6 @@
     <qresource prefix="/">
         <file alias="CHANGELOG.md">../CHANGELOG.md</file>
         <file alias="app/resources/icons/musik.svg">resources/icons/musik.svg</file>
-        <file alias="app/resources/icons/musik-template.svg">resources/icons/musik-template.svg</file>
         <file alias="app/resources/radio/radio.json">resources/radio/radio.json</file>
         <file alias="app/resources/icons/radio.svg">resources/icons/radio.svg</file>
    </qresource>

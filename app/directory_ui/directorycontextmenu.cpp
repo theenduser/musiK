@@ -76,20 +76,15 @@ namespace DirectoryUi {
     QMenu menu;
     QAction clear_filter(tr("Clear filter"));
     clear_filter.setIcon(Icons::get(Icons::Icon::Cancel));
-    QAction create_playlist(tr("Create new playlist"));
-    create_playlist.setIcon(Icons::get(Icons::Icon::NewPlaylist));
-    QAction append_to_playlist(tr("Append to current playlist"));
-    append_to_playlist.setIcon(Icons::get(Icons::Icon::AddToPlaylist));
+    QAction play(tr("Play"));
+    play.setIcon(Icons::get(Icons::Icon::Play));
     QAction open_homepage(tr("Open station homepage"));
     open_homepage.setIcon(Icons::get(Icons::Icon::Info));
     QAction edit_stations(tr("Edit stations..."));
     edit_stations.setIcon(Icons::get(Icons::Icon::Edit));
 
-    connect(&create_playlist, &QAction::triggered, this, [&]() {
-      emit createNewPlaylistFromTracks(tracks, model->displayName(index));
-    });
-    connect(&append_to_playlist, &QAction::triggered, this, [&]() {
-      emit appendTracksToCurrentPlaylist(tracks);
+    connect(&play, &QAction::triggered, this, [&]() {
+      emit playTracksNow(tracks, model->displayName(index));
     });
     connect(&open_homepage, &QAction::triggered, this, [&]() {
       QDesktopServices::openUrl(QUrl(homepage));
@@ -102,10 +97,8 @@ namespace DirectoryUi {
       menu.addSeparator();
     }
 
-    create_playlist.setEnabled(!tracks.isEmpty());
-    append_to_playlist.setEnabled(!tracks.isEmpty());
-    menu.addAction(&create_playlist);
-    menu.addAction(&append_to_playlist);
+    play.setEnabled(!tracks.isEmpty());
+    menu.addAction(&play);
     if (!homepage.isEmpty()) {
       menu.addAction(&open_homepage);
     }
