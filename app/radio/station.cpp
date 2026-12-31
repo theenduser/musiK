@@ -15,6 +15,6 @@ namespace Radio {
     if (codec.isEmpty()) {
       return QString();
     }
-    return bitrate > 0 ? QString("%1 %2k").arg(codec.toUpper()).arg(bitrate) : codec.toUpper();
+    return bitrate > 0 ? QString("%1 %2 kb/s").arg(codec.toUpper()).arg(bitrate) : codec.toUpper();
   }
 }

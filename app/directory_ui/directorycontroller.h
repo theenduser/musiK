@@ -18,6 +18,7 @@
 #include <QTabBar>
 #include <QToolButton>
 #include <QTimer>
+#include <QUrl>
 
 namespace DirectoryUi {
   class Controller : public QObject {
@@ -29,6 +30,8 @@ namespace DirectoryUi {
     bool createPlaylistFromSelection();
     // Builds one tab per music folder plus the Radio tab, and loads the selected one. Called again after the folders changed in Settings.
     void refreshTabs();
+    // A playing stream reports its real bitrate: store it for the matching station when it differs.
+    void learnStationBitrate(const QUrl &url, quint16 bitrate);
 
   signals:
     void openSettings();

@@ -563,8 +563,9 @@ void MainWindow::setupPlayPauseButton() {
         parts << part;
       }
     }
-    if (parts.isEmpty()) {
-      parts << track.title(); // the station's own name, or its address
+    if (m.nowPlaying().isEmpty()) { // no song title from the station: show nothing
+      stream_info->hide();
+      return;
     }
     QStringList tip = parts;
     if (!m.url().isEmpty()) {
@@ -579,11 +580,16 @@ void MainWindow::setupPlayPauseButton() {
     ui->pauseButton->setChecked(true);
     ui->pauseButton->show();
     ui->seekBar->setVisible(!track.isStream()); // a stream has no position
+    ui->stopButton->setVisible(!track.isStream()); // and its pause button already stops it
     show_stream_info(track);
   });
+  connect(player, &Playback::Controller::stopped, ui->stopButton, &QWidget::show);
   connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
     if (!player->isStopped()) {
       show_stream_info(track);
+    }
+    if (track.isStream()) {
+      library->learnStationBitrate(track.url(), track.bitrate());
     }
   });
   connect(player, &Playback::Controller::stopped, stream_info, &QWidget::hide);

@@ -4,6 +4,7 @@
 #include "radiodelegate.h"
 #include "radiolibrary.h"
 #include "radiostationsdialog.h"
+#include "radio/catalog.h"
 
 #include <QAction>
 #include <QDebug>
@@ -261,6 +262,31 @@ namespace DirectoryUi {
     }
 
     return QObject::eventFilter(obj, event);
+  }
+
+  void Controller::learnStationBitrate(const QUrl &url, quint16 bitrate) {
+    if (bitrate == 0) {
+      return;
+    }
+    auto stations = global_conf.radioStations();
+    if (stations.isEmpty()) { // the list on screen is the built-in one: keep the rest of it
+      stations = ::Radio::Catalog::builtin();
+    }
+    bool changed = false;
+    for (auto &s : stations) {
+      if (QUrl(s.url) == url && s.bitrate != bitrate) {
+        s.bitrate = bitrate;
+        changed = true;
+      }
+    }
+    if (!changed) {
+      return;
+    }
+    global_conf.saveRadioStations(stations);
+    global_conf.sync();
+    if (radioMode()) {
+      model->loadAsync(radioLibraryPath());
+    }
   }
 
   void Controller::editStations() {

@@ -358,7 +358,7 @@
       "group": "Intergalactic FM",
       "url": "https://radio.intergalactic.fm/2",
       "codec": "mp3",
-      "bitrate": 0,
+      "bitrate": 192,
       "homepage": "https://intergalactic.fm/"
     },
     {
@@ -367,7 +367,7 @@
       "group": "Intergalactic FM",
       "url": "https://radio.intergalactic.fm/3",
       "codec": "mp3",
-      "bitrate": 0,
+      "bitrate": 192,
       "homepage": "https://intergalactic.fm/"
     }
   ]
