@@ -5,6 +5,7 @@
 #include "radio/catalog.h"
 
 #include <QHash>
+#include <algorithm>
 #include <QUrl>
 
 namespace DirectoryUi {
@@ -34,6 +35,10 @@ namespace DirectoryUi {
       if (stations.isEmpty()) {
         stations = ::Radio::Catalog::builtin();
       }
+      std::sort(stations.begin(), stations.end(), [](const ::Radio::Station &a, const ::Radio::Station &b) {
+        const int g = a.group.compare(b.group, Qt::CaseInsensitive);
+        return g != 0 ? g < 0 : a.name.compare(b.name, Qt::CaseInsensitive) < 0;
+      });
 
       QHash<QString, RadioItem *> group_items;
 

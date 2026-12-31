@@ -342,6 +342,33 @@
       "codec": "mp3",
       "bitrate": 320,
       "homepage": "https://nightride.fm/"
+    },
+    {
+      "id": "ifm-cbs",
+      "name": "Cybernetic Broadcasting System",
+      "group": "Intergalactic FM",
+      "url": "https://radio.intergalactic.fm/1",
+      "codec": "mp3",
+      "bitrate": 192,
+      "homepage": "https://intergalactic.fm/"
+    },
+    {
+      "id": "ifm-disco",
+      "name": "Disco Fetish",
+      "group": "Intergalactic FM",
+      "url": "https://radio.intergalactic.fm/2",
+      "codec": "mp3",
+      "bitrate": 0,
+      "homepage": "https://intergalactic.fm/"
+    },
+    {
+      "id": "ifm-dream",
+      "name": "The Dream Machine",
+      "group": "Intergalactic FM",
+      "url": "https://radio.intergalactic.fm/3",
+      "codec": "mp3",
+      "bitrate": 0,
+      "homepage": "https://intergalactic.fm/"
     }
   ]
 }

@@ -66,6 +66,9 @@ namespace DirectoryUi {
     // restore the expanded folders: whenever a folder has loaded, expand its saved subfolders (which makes them load in turn)
     connect(model, &DirectoryUi::DirectoryModel::Proxy::directoryLoaded, this, [=](const QString &dir) {
       const QString loaded = QDir::cleanPath(dir);
+      if (model->isRadioActive()) {
+        view->expandAll(); // radio folders always stay open
+      }
       for (const QString &path : std::as_const(expanded_paths)) {
         if (QFileInfo(path).absolutePath() == loaded) {
           const auto index = model->indexOf(path);
@@ -166,7 +169,7 @@ namespace DirectoryUi {
     }
     model->filter(term);
     if (radioMode()) {
-      term.isEmpty() ? view->collapseAll() : view->expandAll();
+      view->expandAll();
     }
   }
 
