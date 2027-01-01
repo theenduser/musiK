@@ -9,8 +9,8 @@ Pick your music folders, play a folder (middle-click it, or right-click → Play
 - **Folders as the library.** Browse your collection as a tree, with a filter that only appears when you need it (Ctrl+F).
 - **Internet radio.** Stations live right in the tree, in folders, sorted by name. Add, edit and remove them with a right-click. Bitrates are learned automatically, and a log of the songs a station has played is kept, with the station name. Right-click a song in the log to search for it on Spotify or the web, or copy the title.
 - **Picks up where you left off.** musiK remembers the track and position you were at, and the next track after "Stop after current".
-- **One playlist or many.** Use tabs for several playlists, or switch to a single playlist and keep the screen simple.
-- **The usual things, done properly.** CUE sheets, a tag editor, cover art, a waveform in the seek bar, and MPRIS media control.
+- **One playlist, or many.** A single playlist by default, to keep the screen simple. Turn on View → Multiple playlists for tabs.
+- **The usual things, done properly.** a tag editor, cover art, a waveform in the seek bar, and MPRIS media control.
 - **Looks native on KDE.** Icons and fonts come from your desktop theme, with as few buttons as possible.
 
 Linux and Qt 6 only. It is also small: about 29,000 lines of code, roughly 30% less than mpz.
