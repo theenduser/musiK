@@ -11,14 +11,15 @@ namespace PlaybackLogUi {
   }
 
   void Controller::append(const Track &t) {
-    QString text = t.formattedTitle();
-    if (t.isStream()) { // only what the station plays, never the station itself
-      text = t.streamMeta().nowPlaying();
-      if (text.isEmpty()) {
-        return;
-      }
+    if (!t.isStream()) { // the log holds only what stations play, never the station itself
+      return;
+    }
+    const QString text = t.streamMeta().nowPlaying();
+    if (text.isEmpty()) {
+      return;
     }
     PlaybackLogUi::Item item(t.uid(), text);
+    item.station = t.stationName();
     if (model->rowCount() > 0 && model->last().text == item.text && model->last().track_uid == item.track_uid) {
       return;
     }

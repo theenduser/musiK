@@ -24,6 +24,8 @@ namespace DirectoryUi {
 
     bool handleKeyPress(const QKeyEvent *event);
 
+    void addStation();
+
   public slots:
     void show(const QPoint &pos);
 
@@ -32,12 +34,14 @@ namespace DirectoryUi {
     void appendToCurrentPlaylist(const QList<QDir> &filepaths);
     void replaceCurrentPlaylist(const QList<QDir> &filepaths);
     void playTracksNow(const QVector<Track> &tracks, const QString &name);
-    void editStations();
     void entriesRemoved(const QStringList &paths);
 
   private:
     void showRadioMenu(const QPoint &pos, const QModelIndex &index);
     void removeStations(const QModelIndexList &indexes);
+    void editStation(const QModelIndex &index);
+    QVector<::Radio::Station> savedStations() const;
+    void saveStations(const QVector<::Radio::Station> &stations);
     QStringList selectedPaths() const;
     bool deletesPermanently() const;
     bool confirmPermanentDelete(const QStringList &paths) const;

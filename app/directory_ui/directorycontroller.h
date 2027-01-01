@@ -67,7 +67,7 @@ namespace DirectoryUi {
     // The music folders, or just ~/Music when none is set.
     QStringList folders() const;
     void reloadLibrary();
-    void editStations();
+    void addStation();
     bool radioMode() const;
     void playStation(const QModelIndex &index);
 

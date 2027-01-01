@@ -91,7 +91,6 @@ private:
   StatusBarLabel *status_label = nullptr;
   ElidedLabel *stream_info = nullptr; // station, genre and now playing, where the seek bar sits for files
   QListWidget *stream_log = nullptr; // what the station played, in place of the playlist while a stream is on
-  QString stream_log_station;
   bool stream_log_shown = false;
 #if defined(ENABLE_UPDATE_CHECK)
   QLabel *status_label_update = nullptr;
@@ -148,6 +147,7 @@ private:
   void setupFilters();
   void setupPlayPauseButton();
   void setupStreamLog();
+  void refillStreamLog();
   void showSelectedTrack();
   void showFilter(QLineEdit *edit);
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);

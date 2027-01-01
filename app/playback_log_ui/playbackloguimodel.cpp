@@ -11,7 +11,7 @@ namespace PlaybackLogUi {
     load();
   }
 
-  // The log is kept in a plain file, oldest line first: "yyyy-MM-dd HH:mm<TAB>text".
+  // The log is kept in a plain file, oldest line first: "yyyy-MM-dd HH:mm<TAB>text<TAB>station".
   QString Model::logPath() {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dir);
@@ -32,7 +32,9 @@ namespace PlaybackLogUi {
       if (tab <= 0) {
         continue;
       }
-      Item item(0, line.mid(tab + 1));
+      const QStringList parts = line.split('\t');
+      Item item(0, parts.value(1));
+      item.station = parts.value(2);
       const QString stamp = line.left(tab);
       item.time = QDateTime::fromString(stamp, "yyyy-MM-dd HH:mm").toUTC();
       if (!item.time.isValid()) { // an older file holds milliseconds
@@ -55,7 +57,7 @@ namespace PlaybackLogUi {
     QTextStream out(&file);
     out.setEncoding(QStringConverter::Utf8);
     for (int i = items.size() - 1; i >= 0; i--) {
-      out << items.at(i).time.toLocalTime().toString("yyyy-MM-dd HH:mm") << '\t' << QString(items.at(i).text).replace('\t', ' ').replace('\n', ' ') << '\n';
+      out << items.at(i).time.toLocalTime().toString("yyyy-MM-dd HH:mm") << '\t' << QString(items.at(i).text).replace('\t', ' ').replace('\n', ' ') << '\t' << QString(items.at(i).station).replace('\t', ' ').replace('\n', ' ') << '\n';
     }
   }
 
@@ -70,7 +72,7 @@ namespace PlaybackLogUi {
     if (parent.isValid()) {
       return 0;
     }
-    return 2;
+    return 3;
   }
 
   QVariant Model::data(const QModelIndex &index, int role) const {
@@ -88,6 +90,8 @@ namespace PlaybackLogUi {
           return item.time.toLocalTime().toString("HH:mm:ss");
         case 1:
           return item.text;
+        case 2:
+          return item.station;
         default:
           break;
       }
@@ -122,7 +126,7 @@ namespace PlaybackLogUi {
       if (file.open(QIODevice::Append | QIODevice::Text)) {
         QTextStream out(&file);
         out.setEncoding(QStringConverter::Utf8);
-        out << item.time.toLocalTime().toString("yyyy-MM-dd HH:mm") << '\t' << QString(item.text).replace('\t', ' ').replace('\n', ' ') << '\n';
+        out << item.time.toLocalTime().toString("yyyy-MM-dd HH:mm") << '\t' << QString(item.text).replace('\t', ' ').replace('\n', ' ') << '\t' << QString(item.station).replace('\t', ' ').replace('\n', ' ') << '\n';
       }
     }
 

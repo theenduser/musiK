@@ -3,7 +3,6 @@
 #include "icons.h"
 #include "radiodelegate.h"
 #include "radiolibrary.h"
-#include "radiostationsdialog.h"
 #include "radio/catalog.h"
 
 #include <QAction>
@@ -122,7 +121,7 @@ namespace DirectoryUi {
       }
       QMenu menu;
       if (tab >= folders().size()) {
-        menu.addAction(Icons::get(Icons::Icon::Edit), tr("Edit stations..."), this, &Controller::editStations);
+        menu.addAction(Icons::get(Icons::Icon::Edit), tr("Add station..."), this, &Controller::addStation);
       } else {
         menu.addAction(Icons::get(Icons::Icon::Edit), tr("Music folders..."), this, &Controller::openSettings);
       }
@@ -139,7 +138,6 @@ namespace DirectoryUi {
     connect(context_menu, &DirectoryContextMenu::replaceCurrentPlaylist, this, &Controller::replaceCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::entriesRemoved, this, &Controller::entriesRemoved);
     connect(context_menu, &DirectoryContextMenu::playTracksNow, this, &Controller::playTracksNow);
-    connect(context_menu, &DirectoryContextMenu::editStations, this, &Controller::editStations);
     connect(view, &QTreeView::customContextMenuRequested, context_menu, &DirectoryContextMenu::show);
 
     view->viewport()->installEventFilter(this); // viewport for mouse events, doesn't work otherwise
@@ -289,15 +287,8 @@ namespace DirectoryUi {
     }
   }
 
-  void Controller::editStations() {
-    RadioStationsDialog dlg(global_conf.radioStations(), view);
-    if (dlg.exec() == QDialog::Accepted) {
-      global_conf.saveRadioStations(dlg.stations());
-      global_conf.sync();
-      if (radioMode()) {
-        model->loadAsync(radioLibraryPath());
-      }
-    }
+  void Controller::addStation() {
+    context_menu->addStation();
   }
 
   bool Controller::createPlaylistFromSelection() {

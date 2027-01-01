@@ -88,7 +88,6 @@ set(PROJECT_SOURCES
   app/directory_ui/directorymodel/radio.cpp
   app/directory_ui/radiodelegate.cpp
   app/directory_ui/radiostationdialog.cpp
-  app/directory_ui/radiostationsdialog.cpp
   app/playlist_ui/columnsconfig.cpp
   app/playlist_ui/playlistcontroller.cpp
   app/playlist_ui/playlistmodel.cpp

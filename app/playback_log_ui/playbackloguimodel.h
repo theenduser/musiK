@@ -17,6 +17,7 @@ namespace PlaybackLogUi {
     QString text;
     quint64 track_uid;
     QDateTime time;
+    QString station; // the radio station that played it
   };
 }
 

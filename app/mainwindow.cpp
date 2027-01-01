@@ -635,7 +635,8 @@ namespace {
       time_font.setBold(index.row() == 0);
       const int indent = opt.rect.width() / 8;
       const QFontMetrics metrics(font);
-      const int time_width = indent + QFontMetrics(time_font).horizontalAdvance(QStringLiteral("00:00")) + 16;
+      // both sides get the same room, so the title stays centered: the time at the left, the station at the right
+      const int time_width = qMax(indent + QFontMetrics(time_font).horizontalAdvance(QStringLiteral("00:00")) + 16, opt.rect.width() / 4);
       QColor soft = opt.palette.color(QPalette::Text);
       soft.setAlpha(170);
 
@@ -644,6 +645,9 @@ namespace {
       painter->setPen(soft);
       painter->drawText(opt.rect.adjusted(indent, 0, 0, 0), Qt::AlignLeft | Qt::AlignVCenter,
                         index.data(Qt::UserRole + 1).toString());
+      const QRect station_rect = opt.rect.adjusted(opt.rect.width() - time_width + 8, 0, -8, 0);
+      painter->drawText(station_rect, Qt::AlignRight | Qt::AlignVCenter,
+                        QFontMetrics(time_font).elidedText(index.data(Qt::UserRole + 2).toString(), Qt::ElideRight, station_rect.width()));
       painter->setFont(font);
       painter->setPen(opt.palette.color(QPalette::Text));
       const QRect text_rect = opt.rect.adjusted(time_width, 0, -time_width, 0);
@@ -674,20 +678,6 @@ void MainWindow::setupStreamLog() {
     stream_log_shown = on;
     stream_log->setVisible(on);
   };
-  const auto add = [=](const QString &text) {
-    if (text.isEmpty() || (stream_log->count() > 0 && stream_log->item(0)->data(Qt::UserRole).toString() == text)) {
-      return;
-    }
-    const QString time = QTime::currentTime().toString(QStringLiteral("HH:mm"));
-    auto *item = new QListWidgetItem(time + QStringLiteral("  ") + text);
-    item->setData(Qt::UserRole, text);
-    item->setData(Qt::UserRole + 1, time);
-    item->setToolTip(text);
-    stream_log->insertItem(0, item);
-    while (stream_log->count() > 500) {
-      delete stream_log->takeItem(stream_log->count() - 1);
-    }
-  };
 
   connect(player, &Playback::Controller::started, this, [=](const Track &track) {
     if (!track.isStream()) {
@@ -695,16 +685,27 @@ void MainWindow::setupStreamLog() {
       return;
     }
     show_log(true);
-    if (track.url().toString() != stream_log_station) { // a new station starts a fresh list
-      stream_log_station = track.url().toString();
-      stream_log->clear();
-    }
+    refillStreamLog();
   });
-  connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
-    if (track.isStream() && !player->isStopped() && track.url().toString() == stream_log_station) {
-      add(track.streamMeta().nowPlaying());
-    }
-  });
+}
+
+// The list under the playlist shows the playback log, newest first.
+void MainWindow::refillStreamLog() {
+  if (playback_log == nullptr) {
+    return;
+  }
+  const auto *log = playback_log->logModel();
+  stream_log->clear();
+  for (int i = 0; i < log->rowCount(); i++) {
+    const auto entry = log->itemAt(log->index(i, 0));
+    const QString time = entry.time.toLocalTime().toString(QStringLiteral("HH:mm"));
+    auto *item = new QListWidgetItem(time + QStringLiteral("  ") + entry.text);
+    item->setData(Qt::UserRole, entry.text);
+    item->setData(Qt::UserRole + 1, time);
+    item->setData(Qt::UserRole + 2, entry.station);
+    item->setToolTip(entry.station.isEmpty() ? entry.text : entry.text + QStringLiteral("\n") + entry.station);
+    stream_log->addItem(item);
+  }
 }
 
 void MainWindow::setupResume() {
@@ -1183,6 +1184,7 @@ void MainWindow::setupPlaybackLog() {
   connect(main_menu, &MainMenu::openPlaybackLog, playback_log, &PlaybackLogUi::Controller::showWindow);
   connect(player, &Playback::Controller::started, playback_log, &PlaybackLogUi::Controller::append);
   connect(player, &Playback::Controller::trackChanged, playback_log, &PlaybackLogUi::Controller::append);
+  connect(playback_log->logModel(), &PlaybackLogUi::Model::changed, this, &MainWindow::refillStreamLog);
 
   connect(playback_log, &PlaybackLogUi::Controller::jumpToTrack, this, [=](quint64 track_uid) {
     auto plst = playlists->playlistByTrackUid(track_uid);

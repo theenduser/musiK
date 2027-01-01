@@ -22,6 +22,9 @@ namespace PlaybackLogUi {
     void append(const Track& t);
     void showWindow();
 
+  public:
+    const PlaybackLogUi::Model *logModel() const { return model; }
+
   private:
     PlaybackLogUi::Model *model;
   };

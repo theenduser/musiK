@@ -23,7 +23,7 @@ library_filter_scope: all_levels
 minimize_to_tray: false
 mixramp: false
 mixramp_db: -17
-playback_log_size: 100
+playback_log_size: 1000
 replay_gain_allow_clipping: false
 replay_gain_dynamics_pct: 0
 replay_gain_fallback_db: -3

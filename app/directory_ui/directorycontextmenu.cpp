@@ -2,6 +2,7 @@
 #include "icons.h"
 #include "move_to_trash.h"
 #include "radio/catalog.h"
+#include "radiostationdialog.h"
 #include "radiolibrary.h"
 
 #include <QMenu>
@@ -14,6 +15,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QUuid>
 
 #include <algorithm>
 #include <utility>
@@ -84,8 +86,10 @@ namespace DirectoryUi {
     open_homepage.setIcon(Icons::get(Icons::Icon::Info));
     QAction remove_stations(tr("Remove from list"));
     remove_stations.setIcon(Icons::get(Icons::Icon::Trash));
-    QAction edit_stations(tr("Edit stations..."));
-    edit_stations.setIcon(Icons::get(Icons::Icon::Edit));
+    QAction add_station(tr("Add station..."));
+    add_station.setIcon(Icons::get(Icons::Icon::Edit));
+    QAction edit_station(tr("Edit station..."));
+    edit_station.setIcon(Icons::get(Icons::Icon::Edit));
 
     connect(&play, &QAction::triggered, this, [&]() {
       emit playTracksNow(tracks, model->displayName(index));
@@ -94,7 +98,8 @@ namespace DirectoryUi {
       QDesktopServices::openUrl(QUrl(homepage));
     });
     connect(&remove_stations, &QAction::triggered, this, [&]() { removeStations(selected); });
-    connect(&edit_stations, &QAction::triggered, this, [&]() { emit editStations(); });
+    connect(&add_station, &QAction::triggered, this, [&]() { addStation(); });
+    connect(&edit_station, &QAction::triggered, this, [&]() { editStation(index); });
 
     if (!search->text().isEmpty()) {
       connect(&clear_filter, &QAction::triggered, this, [&]() { search->clear(); });
@@ -111,9 +116,61 @@ namespace DirectoryUi {
     remove_stations.setEnabled(std::any_of(selected.begin(), selected.end(), [](const QModelIndex &i) {
       return i.data(DirectoryModel::RadioRole::IsStation).toBool();
     }));
+    menu.addAction(&add_station);
+    edit_station.setEnabled(index.data(DirectoryModel::RadioRole::IsStation).toBool());
+    menu.addAction(&edit_station);
     menu.addAction(&remove_stations);
-    menu.addAction(&edit_stations);
     menu.exec(view->viewport()->mapToGlobal(pos));
+  }
+
+  QVector<::Radio::Station> DirectoryContextMenu::savedStations() const {
+    auto stations = global_conf.radioStations();
+    if (stations.isEmpty()) { // the list on screen is the built-in one: keep the rest of it
+      stations = ::Radio::Catalog::builtin();
+    }
+    return stations;
+  }
+
+  void DirectoryContextMenu::saveStations(const QVector<::Radio::Station> &stations) {
+    global_conf.saveRadioStations(stations);
+    global_conf.sync();
+    model->loadAsync(radioLibraryPath());
+  }
+
+  void DirectoryContextMenu::addStation() {
+    RadioStationDialog dlg(::Radio::Station{}, view);
+    if (dlg.exec() != QDialog::Accepted) {
+      return;
+    }
+    auto stations = savedStations();
+    auto station = dlg.station();
+    const auto taken = [&](const QString &id) {
+      return std::any_of(stations.begin(), stations.end(), [&](const ::Radio::Station &s) { return s.id == id; });
+    };
+    while (taken(station.id)) {
+      station.id = QStringLiteral("user-") + QUuid::createUuid().toString(QUuid::Id128);
+    }
+    stations << station;
+    saveStations(stations);
+  }
+
+  void DirectoryContextMenu::editStation(const QModelIndex &index) {
+    if (!index.data(DirectoryModel::RadioRole::IsStation).toBool()) {
+      return;
+    }
+    const QString id = index.data(DirectoryModel::RadioRole::Path).toString().mid(radioLibraryPath().size());
+    auto stations = savedStations();
+    for (auto &s : stations) {
+      if (s.id == id) {
+        RadioStationDialog dlg(s, view);
+        if (dlg.exec() != QDialog::Accepted) {
+          return;
+        }
+        s = dlg.station();
+        saveStations(stations);
+        return;
+      }
+    }
   }
 
   void DirectoryContextMenu::removeStations(const QModelIndexList &indexes) {
@@ -141,9 +198,9 @@ namespace DirectoryUi {
     if (!index.isValid()) {
       if (model->isRadioActive()) {
         QMenu menu;
-        QAction edit_stations(Icons::get(Icons::Icon::Edit), tr("Edit stations..."));
-        connect(&edit_stations, &QAction::triggered, this, [&]() { emit editStations(); });
-        menu.addAction(&edit_stations);
+        QAction add_station(Icons::get(Icons::Icon::Edit), tr("Add station..."));
+        connect(&add_station, &QAction::triggered, this, [&]() { addStation(); });
+        menu.addAction(&add_station);
         menu.exec(view->viewport()->mapToGlobal(pos));
       }
       return;
