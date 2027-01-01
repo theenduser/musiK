@@ -13,9 +13,6 @@ namespace ReplayGainUi {
   public:
     explicit StatusMenu(ReplayGain::Manager &r, Config::Global &global_c, QWidget *parent = nullptr);
 
-  signals:
-    void openDialog();
-
   private:
     void populate();
     void selectMode(ReplayGain::Mode mode);

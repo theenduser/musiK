@@ -474,6 +474,51 @@ QWidget *SettingsDialog::buildPlaybackTab() {
   connect(spin_crossfade, qOverload<int>(&QSpinBox::valueChanged), this, sync_crossfade_rows);
   connect(check_mixramp, &QCheckBox::toggled, this, sync_crossfade_rows);
   sync_crossfade_rows();
+
+  auto *gb_rg = new QGroupBox(tr("ReplayGain"));
+  auto *rform = newForm();
+  gb_rg->setLayout(rform);
+
+  combo_rg_mode = new QComboBox;
+  combo_rg_mode->addItem(tr("Off"), QStringLiteral("off"));
+  combo_rg_mode->addItem(tr("Track gain"), QStringLiteral("track"));
+  combo_rg_mode->addItem(tr("Album gain"), QStringLiteral("album"));
+  combo_rg_mode->setCurrentIndex(std::max(0, combo_rg_mode->findData(global_conf.replayGainMode())));
+  rform->addRow(tr("Mode:"), combo_rg_mode);
+
+  spin_rg_preamp = new QDoubleSpinBox;
+  spin_rg_preamp->setRange(-15.0, 15.0);
+  spin_rg_preamp->setSingleStep(0.5);
+  spin_rg_preamp->setDecimals(1);
+  spin_rg_preamp->setSuffix(" " + tr("dB"));
+  spin_rg_preamp->setValue(global_conf.replayGainPreampDb());
+  rform->addRow(tr("Preamp:"), spin_rg_preamp);
+
+  spin_rg_dynamics = new QSpinBox;
+  spin_rg_dynamics->setRange(0, 100);
+  spin_rg_dynamics->setSingleStep(10);
+  spin_rg_dynamics->setSuffix(" %");
+  spin_rg_dynamics->setValue(std::clamp(global_conf.replayGainDynamicsPct(), 0, 100));
+  spin_rg_dynamics->setToolTip(
+      tr("ReplayGain measures dense, heavily compressed music as louder than it sounds, so metal "
+         "and pop end up too quiet next to classical or jazz. This nudges them back. 0 % turns it "
+         "off. Needs a peak value in the tags."));
+  rform->addRow(tr("Dynamics compensation:"), spin_rg_dynamics);
+
+  spin_rg_fallback = new QDoubleSpinBox;
+  spin_rg_fallback->setRange(-15.0, 15.0);
+  spin_rg_fallback->setSingleStep(0.5);
+  spin_rg_fallback->setDecimals(1);
+  spin_rg_fallback->setSuffix(" " + tr("dB"));
+  spin_rg_fallback->setValue(global_conf.replayGainFallbackDb());
+  rform->addRow(tr("Untagged tracks:"), spin_rg_fallback);
+
+  check_rg_clip = new QCheckBox(tr("Prevent clipping (use the peak in the tags)"));
+  check_rg_clip->setChecked(!global_conf.replayGainAllowClipping());
+  rform->addRow(check_rg_clip);
+
+  rform->addRow(hintLabel(tr("The gain is read from the ReplayGain tags in your files. Tracks without tags and radio streams use the untagged level.")));
+  pv->addWidget(gb_rg);
 #endif
 
   auto *gb_buffer = new QGroupBox(tr("Buffering"));
@@ -730,6 +775,21 @@ void SettingsDialog::apply() {
   global_conf.saveMixRampDb(spin_mixramp_db->value());
   if (crossfade_changed) {
     emit crossfadeChanged();
+  }
+
+  const bool replay_gain_changed =
+      global_conf.replayGainMode() != combo_rg_mode->currentData().toString() ||
+      global_conf.replayGainPreampDb() != spin_rg_preamp->value() ||
+      global_conf.replayGainDynamicsPct() != spin_rg_dynamics->value() ||
+      global_conf.replayGainFallbackDb() != spin_rg_fallback->value() ||
+      global_conf.replayGainAllowClipping() == check_rg_clip->isChecked();
+  global_conf.saveReplayGainMode(combo_rg_mode->currentData().toString());
+  global_conf.saveReplayGainPreampDb(spin_rg_preamp->value());
+  global_conf.saveReplayGainDynamicsPct(spin_rg_dynamics->value());
+  global_conf.saveReplayGainFallbackDb(spin_rg_fallback->value());
+  global_conf.saveReplayGainAllowClipping(!check_rg_clip->isChecked());
+  if (replay_gain_changed) {
+    emit replayGainChanged();
   }
 #endif
 

@@ -12,6 +12,8 @@
 #include <QDebug>
 #include <QTabBar>
 #include <QApplication>
+#include <QClipboard>
+#include <QDesktopServices>
 #include <QStyle>
 #include <QEvent>
 #include <QTableWidget>
@@ -35,8 +37,6 @@
 #include "settings_ui/settingsdialog.h"
 #ifdef ENABLE_GAPLESS
   #include "equalizer_ui/equalizerdialog.h"
-  #include "replaygain/scanworker.h"
-  #include "replaygain_ui/replaygaindialog.h"
   #include "playlist/loader.h"
   #include <QtConcurrent>
 #endif
@@ -97,6 +97,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->verticalLayout_3->insertLayout(0, playlist_row);
   playlists = new PlaylistsUi::Controller(playlist_tabs, local_conf, tasks, this);
   playlists->setMultiple(local_conf.playlistsEnabled());
+  library->setMultiplePlaylists(local_conf.playlistsEnabled());
   playlist = new PlaylistUi::Controller(ui->tableView, ui->tableViewSearch, tasks, local_conf, global_conf, this);
 
   ui->toolButtonLibrarySort->setIcon(Icons::get(Icons::Icon::Sort));
@@ -126,6 +127,21 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
   connect(library, &DirectoryUi::Controller::replaceCurrentPlaylist, playlist, &PlaylistUi::Controller::on_replacePlaylist);
+  connect(library, &DirectoryUi::Controller::playFolders, this, [=](const QList<QDir> &dirs) {
+    // coming from a station: the local playlist it replaced returns first, and is the one that gets replaced
+    auto conn = std::make_shared<QMetaObject::Connection>();
+    *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=]() {
+      disconnect(*conn);
+      playlist->on_replaceAndPlay(dirs);
+    });
+    if (!playlists->removeStationPlaylists(nullptr)) {
+      disconnect(*conn);
+      playlist->on_replaceAndPlay(dirs);
+    }
+  });
+  connect(playlist, &PlaylistUi::Controller::playRequested, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+    dispatch->on_startFromPlaylistRequested(pl);
+  });
   connect(library, &DirectoryUi::Controller::entriesRemoved, this, [this](const QStringList &paths) {
     // files that were trashed or deleted leave every playlist; if the playing track was one of them, the next one takes over
     const quint64 playing = dispatch->state().playingTrack();
@@ -163,9 +179,40 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     auto conn = std::make_shared<QMetaObject::Connection>();
     *conn = connect(playlists, &PlaylistsUi::Controller::loaded, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
       disconnect(*conn);
+      if (pl != nullptr && !pl->tracks().isEmpty()) { // Play after Stop must restart this station, not an earlier one
+        dispatch->state().setSelected(pl->tracks().first().uid());
+      }
       dispatch->on_startFromPlaylistRequested(pl);
+      playlists->removeStationPlaylists(pl); // one station playlist at a time
     });
+    const auto shown = playlists->currentPlaylist();
+    if (shown == nullptr || shown->tracks().size() != 1 || !shown->tracks().first().isStream()) {
+      local_selected = dispatch->state().selectedTrack();
+    }
     playlists->on_createPlaylistFromTracks(tracks, name);
+  });
+  // the playlist tab, while a station's playlist is shown: back to the local playlist, on the track it was on
+  connect(playlists, &PlaylistsUi::Controller::leaveStationRequested, this, [=]() {
+    const auto shown = playlists->currentPlaylist();
+    if (shown == nullptr || shown->tracks().size() != 1 || !shown->tracks().first().isStream()) {
+      return;
+    }
+    auto conn = std::make_shared<QMetaObject::Connection>();
+    *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+      disconnect(*conn);
+      if (pl == nullptr || pl->tracks().isEmpty()) {
+        return;
+      }
+      const int at = pl->trackIndex(local_selected);
+      const Track track = pl->tracks().at(at < 0 ? 0 : at);
+      dispatch->state().setSelected(track.uid());
+      playlist->on_scrollTo(track);
+    });
+    if (playlists->removeStationPlaylists(nullptr)) {
+      player->stop(); // the station's playlist is gone
+    } else {
+      disconnect(*conn);
+    }
   });
   connect(playlist, &PlaylistUi::Controller::createPlaylistRequested, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(playlist, &PlaylistUi::Controller::createPlaylistFromTracksRequested, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
@@ -294,13 +341,17 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     local_conf.saveResumeTrackPath(progress_path);
     local_conf.saveResumeTrackSeconds(progress_seconds);
   } else if (!(player->isStopped() && !resume_path.isEmpty())) { // nothing was played since the start: keep what was remembered
-    local_conf.saveResumeTrackPath(QString());
+    // stopped (after "Stop after current", say): the next start picks up at the selected track
+    QString path;
+    const quint64 uid = dispatch->state().selectedTrack();
+    const auto pl = playlists->playlistByTrackUid(uid);
+    if (pl != nullptr && !pl->trackBy(uid).isStream()) {
+      path = pl->trackBy(uid).path();
+    }
+    local_conf.saveResumeTrackPath(path);
     local_conf.saveResumeTrackSeconds(0);
   }
   player->stop();
-#ifdef ENABLE_GAPLESS
-  replay_gain->cancelScan();
-#endif
   local_conf.saveWindowGeometry(saveGeometry());
   local_conf.saveWindowState(saveState());
   local_conf.sync();
@@ -547,52 +598,17 @@ void MainWindow::setupPlayPauseButton() {
   ui->horizontalLayout->removeWidget(ui->menuButton);
   ui->horizontalLayout->addWidget(ui->menuButton);
   ui->seekBar->hide();
-  // a stream has no position: what it sends goes where the bar would be
-  stream_info = new ElidedLabel(this);
-  stream_info->hide();
-  ui->horizontalLayout->insertWidget(ui->horizontalLayout->indexOf(ui->seekBar) + 1, stream_info, 1);
-  const auto show_stream_info = [=](const Track &track) {
-    if (!track.isStream()) {
-      stream_info->hide();
-      return;
-    }
-    const StreamMetaData &m = track.streamMeta();
-    QStringList parts;
-    for (const QString &part : { m.name(), m.genre(), m.nowPlaying() }) {
-      if (!part.isEmpty()) {
-        parts << part;
-      }
-    }
-    if (m.nowPlaying().isEmpty()) { // no song title from the station: show nothing
-      stream_info->hide();
-      return;
-    }
-    QStringList tip = parts;
-    if (!m.url().isEmpty()) {
-      tip.prepend(m.url());
-    }
-    stream_info->setText(parts.join(QStringLiteral(" \u00b7 ")));
-    stream_info->setToolTip(tip.join('\n'));
-    stream_info->show();
-  };
   connect(player, &Playback::Controller::started, this, [=](const Track &track) {
     ui->playButton->hide();
     ui->pauseButton->setChecked(true);
     ui->pauseButton->show();
     ui->seekBar->setVisible(!track.isStream()); // a stream has no position
-    ui->stopButton->setVisible(!track.isStream()); // and its pause button already stops it
-    show_stream_info(track);
   });
-  connect(player, &Playback::Controller::stopped, ui->stopButton, &QWidget::show);
   connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
-    if (!player->isStopped()) {
-      show_stream_info(track);
-    }
     if (track.isStream()) {
       library->learnStationBitrate(track.url(), track.bitrate());
     }
   });
-  connect(player, &Playback::Controller::stopped, stream_info, &QWidget::hide);
   // while stopped the bar shows the selected track's waveform, and only when there is one
   connect(player, &Playback::Controller::stopped, ui->seekBar, &QWidget::hide);
   connect(player, &Playback::Controller::stopped, this, &MainWindow::showSelectedTrack);
@@ -667,6 +683,20 @@ void MainWindow::setupStreamLog() {
   stream_log->setTextElideMode(Qt::ElideRight);
   stream_log->setItemDelegate(new StreamLogDelegate(stream_log));
   stream_log->hide();
+  stream_log->setContextMenuPolicy(Qt::CustomContextMenu);
+  connect(stream_log, &QWidget::customContextMenuRequested, this, [=](const QPoint &pos) {
+    const auto *item = stream_log->itemAt(pos);
+    if (item == nullptr) {
+      return;
+    }
+    const QString song = item->data(Qt::UserRole).toString();
+    const QString query = QString::fromLatin1(QUrl::toPercentEncoding(song));
+    QMenu menu;
+    menu.addAction(tr("Copy title"), this, [=]() { QApplication::clipboard()->setText(song); });
+    menu.addAction(tr("Search online"), this, [=]() { QDesktopServices::openUrl(QUrl(QStringLiteral("https://duckduckgo.com/?q=") + query)); });
+    menu.addAction(tr("Search in Spotify"), this, [=]() { QDesktopServices::openUrl(QUrl(QStringLiteral("https://open.spotify.com/search/") + query)); });
+    menu.exec(stream_log->viewport()->mapToGlobal(pos));
+  });
   auto *layout = static_cast<QBoxLayout *>(ui->tableView->parentWidget()->layout());
   layout->insertWidget(layout->indexOf(ui->tableView) + 1, stream_log, 3);
   layout->setStretchFactor(ui->tableView, 1);
@@ -677,7 +707,15 @@ void MainWindow::setupStreamLog() {
     }
     stream_log_shown = on;
     stream_log->setVisible(on);
+    ui->tableView->setVisible(!on); // a station has no use for the playlist: the log takes the room
   };
+
+  // a local playlist (a new one, or another tab) brings the playlist back, so its tracks can be played
+  connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+    if (pl != nullptr && !pl->tracks().isEmpty() && !pl->tracks().first().isStream()) {
+      show_log(false);
+    }
+  });
 
   connect(player, &Playback::Controller::started, this, [=](const Track &track) {
     if (!track.isStream()) {
@@ -937,13 +975,14 @@ void MainWindow::setupMainMenu() {
     local_conf.sync();
     library->refreshTabs();
   });
-  auto *playlists_action = new QAction(tr("Playlists (multiple)"), this);
+  auto *playlists_action = new QAction(tr("Multiple playlists"), this);
   playlists_action->setCheckable(true);
   playlists_action->setChecked(local_conf.playlistsEnabled());
   connect(playlists_action, &QAction::toggled, this, [this](bool on) {
     local_conf.savePlaylistsEnabled(on);
     local_conf.sync();
     playlists->setMultiple(on);
+    library->setMultiplePlaylists(on);
   });
   auto *side_bar_action = new QAction(tr("Side bar (w/ cover)"), this);
   side_bar_action->setCheckable(true);
@@ -966,6 +1005,7 @@ void MainWindow::openSettings() {
   connect(&dlg, &SettingsDialog::colorSchemeChanged, static_cast<MusikApplication *>(qApp), &MusikApplication::applyColorScheme);
 #ifdef ENABLE_GAPLESS
   connect(&dlg, &SettingsDialog::crossfadeChanged, this, &MainWindow::applyCrossfade);
+  connect(&dlg, &SettingsDialog::replayGainChanged, replay_gain, &ReplayGain::Manager::reload);
 #endif
   dlg.exec();
 }
@@ -1043,6 +1083,32 @@ void MainWindow::setupPlaybackDispatch() {
   connect(dispatch, &Playback::Dispatch::noTrackToStart, this, [=]() {
     autoplay_created_playlist = library->createPlaylistFromSelection();
   });
+
+  // previous and next only show when there is a track before or after the current one; their slots stay empty otherwise
+  for (QToolButton *b : { ui->prevButton, ui->nextButton }) {
+    QSizePolicy policy = b->sizePolicy();
+    policy.setRetainSizeWhenHidden(true);
+    b->setSizePolicy(policy);
+  }
+  const auto update_skip_buttons = [=]() {
+    quint64 uid = dispatch->state().playingTrack();
+    if (uid == 0) {
+      uid = dispatch->state().selectedTrack();
+    }
+    const auto pl = playlists->playlistByTrackUid(uid);
+    const bool several = pl != nullptr && pl->tracks().size() > 1;
+    const bool shuffled = several && pl->random() == Playlist::Playlist::Random;
+    ui->prevButton->setVisible(several && (shuffled || pl->trackIndex(uid) > 0));
+    ui->nextButton->setVisible(several && (shuffled || pl->trackIndex(uid) < pl->tracks().size() - 1));
+    ui->stopButton->setVisible(pl == nullptr || !pl->trackBy(uid).isStream()); // a station has no use for it: pause already stops it
+  };
+  connect(player, &Playback::Controller::started, this, update_skip_buttons);
+  connect(player, &Playback::Controller::stopped, this, update_skip_buttons);
+  connect(playlist, &PlaylistUi::Controller::selected, this, update_skip_buttons);
+  connect(playlist, &PlaylistUi::Controller::cursorRestored, this, update_skip_buttons);
+  connect(playlist, &PlaylistUi::Controller::changed, this, update_skip_buttons);
+  connect(playlists, &PlaylistsUi::Controller::selected, this, update_skip_buttons);
+  update_skip_buttons();
   connect(playlists, &PlaylistsUi::Controller::loaded, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
     if (!autoplay_created_playlist) {
       return;
@@ -1058,6 +1124,7 @@ void MainWindow::setupStatusBar() {
   connect(player, &Playback::Controller::started, status_label, &StatusBarLabel::on_playerStarted);
   connect(player, &Playback::Controller::stopped, status_label, &StatusBarLabel::on_playerStopped);
   connect(player, &Playback::Controller::paused, status_label, &StatusBarLabel::on_playerPaused);
+  connect(player, &Playback::Controller::streamFailed, status_label, &StatusBarLabel::on_streamFailed);
   connect(player, &Playback::Controller::progress, status_label, &StatusBarLabel::on_progress);
 
   connect(status_label, &StatusBarLabel::doubleclicked, this, [=]() {
@@ -1171,7 +1238,7 @@ void MainWindow::setupWindowTitle() {
   connect(player, &Playback::Controller::trackChanged, this, [=](const Track &track) {
     // a stream announces its songs while it plays
     if (track.isStream() && !player->isStopped() && !track.streamMeta().nowPlaying().isEmpty()) {
-      setWindowTitle(Text::elide(track.streamMeta().nowPlaying(), kWindowTitleTrackLimit));
+      setWindowTitle(Text::elide(track.streamMeta().nowPlaying() + QStringLiteral(" \u00b7 ") + track.stationName(), kWindowTitleTrackLimit));
     }
   });
   connect(player, &Playback::Controller::stopped, this, [=]() {
@@ -1241,8 +1308,6 @@ void MainWindow::openEqualizerDialog() {
 
 void MainWindow::setupReplayGain() {
   replay_gain = new ReplayGain::Manager(global_conf, this);
-  replay_gain->setScanWorker(QCoreApplication::applicationFilePath(),
-                             {ReplayGain::scanWorkerFlag()});
 
   player->setReplayGainResolver([this](const Track &t) { return replay_gain->gainDbFor(t); });
   connect(replay_gain, &ReplayGain::Manager::gainsChanged, this, [this]() {
@@ -1257,32 +1322,11 @@ void MainWindow::setupReplayGain() {
     updateReplayGainStatus();
   });
 
-  connect(replay_gain, &ReplayGain::Manager::progress, this, [this](int done, int total, const QString &) {
-    if (rg_task == 0) {
-      rg_task = tasks->begin(tr("ReplayGain scan"), true);
-    }
-    tasks->setProgress(rg_task, QFileInfo(replay_gain->progressPath()).fileName(), done, total);
-  });
-  connect(replay_gain, &ReplayGain::Manager::scanFinished, this, [this]() {
-    tasks->end(rg_task);
-    rg_task = 0;
-  });
-  connect(tasks, &BackgroundTasks::activated, this, [this](quint64 id) {
-    if (id == rg_task) {
-      openReplayGainDialog();
-    }
-  });
-
   rg_status_menu = new ReplayGainUi::StatusMenu(*replay_gain, global_conf, this);
-  connect(rg_status_menu, &ReplayGainUi::StatusMenu::openDialog, this,
-          &MainWindow::openReplayGainDialog);
   connect(status_label_replaygain, &QLabel::customContextMenuRequested, this,
           [this](const QPoint &pos) {
             rg_status_menu->popup(status_label_replaygain->mapToGlobal(pos));
           });
-
-  connect(shortcuts, &Shortcuts::openReplayGain, this, &MainWindow::openReplayGainDialog);
-  connect(main_menu, &MainMenu::openReplayGain, shortcuts, &Shortcuts::openReplayGain);
 
   updateReplayGainStatus();
 }
@@ -1302,21 +1346,6 @@ void MainWindow::updateReplayGainStatus() {
   if (info_track.isValid()) {
     status_label_replaygain->setText(replay_gain->statusText(info_track));
   }
-}
-
-void MainWindow::openReplayGainDialog() {
-  if (!rg_dialog) {
-    rg_dialog = new ReplayGainUi::ReplayGainDialog(*replay_gain, global_conf);
-    rg_dialog->setAttribute(Qt::WA_DeleteOnClose);
-    rg_dialog->setModal(false);
-    rg_dialog->setWindowIcon(windowIcon());
-  }
-  rg_dialog->setPlaylistTracks(playlist->currentTracks());
-  rg_dialog->setSelectedTracks(playlist->selectedTracks());
-  rg_dialog->setLibraryPaths(local_conf.libraryPaths());
-  rg_dialog->show();
-  rg_dialog->raise();
-  rg_dialog->activateWindow();
 }
 
 void MainWindow::applyEqForDevice(const QByteArray &device_id) {

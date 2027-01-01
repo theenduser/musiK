@@ -24,6 +24,9 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     connect(&_player, &MediaPlayer::trackFinished, this, &Controller::trackFinished);
     connect(&_player, &MediaPlayer::prevRequested, this, &Controller::prevRequested);
     connect(&_player, &MediaPlayer::aboutToFinish, this, &Controller::aboutToFinish);
+    connect(&_player, &MediaPlayer::streamError, this, [this](const QString &message) {
+      emit streamFailed(_current_track.stationName(), message);
+    });
     connect(&_player, &MediaPlayer::error, this, [](const QString &message) {
       qWarning() << "playback error:" << message;
     });

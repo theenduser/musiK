@@ -81,9 +81,6 @@ namespace Config {
     QString replayGainMode() const;
     void saveReplayGainMode(const QString &arg);
 
-    QString replayGainStorage() const;
-    void saveReplayGainStorage(const QString &arg);
-
     double replayGainPreampDb() const;
     void saveReplayGainPreampDb(double arg);
 

@@ -52,7 +52,6 @@
 
 #ifdef ENABLE_GAPLESS
   #include "equalizer_ui/equalizerdialog.h"
-  #include "replaygain_ui/replaygaindialog.h"
   #include "replaygain_ui/statusmenu.h"
 #endif
 
@@ -89,7 +88,6 @@ private:
   TrayIcon *trayicon = nullptr;
   MainMenu *main_menu = nullptr;
   StatusBarLabel *status_label = nullptr;
-  ElidedLabel *stream_info = nullptr; // station, genre and now playing, where the seek bar sits for files
   QListWidget *stream_log = nullptr; // what the station played, in place of the playlist while a stream is on
   bool stream_log_shown = false;
 #if defined(ENABLE_UPDATE_CHECK)
@@ -106,12 +104,10 @@ private:
   QLabel *info_separator = nullptr; // the "|" between the audio info and ReplayGain in the bottom bar
   ReplayGainUi::StatusMenu *rg_status_menu = nullptr;
   Track info_track; // what the ReplayGain line is about: the playing track, or the selected one while stopped
-  quint64 rg_task = 0;
 #endif
   PlaybackLogUi::Controller *playback_log = nullptr;
 #ifdef ENABLE_GAPLESS
   EqualizerUi::EqualizerDialog *eq_dialog = nullptr;
-  QPointer<ReplayGainUi::ReplayGainDialog> rg_dialog;
 #endif
   SleepLock *sleep_lock = nullptr;
   QToolBar *controls_toolbar = nullptr;
@@ -124,6 +120,7 @@ private:
   QString resume_path;
   int resume_seconds = 0;
   bool resume_armed = false;
+  quint64 local_selected = 0; // the local track that was selected when a station took over
   QWidget *cover_pane = nullptr;
   QWidget *info_box = nullptr;
   QWidget *order_box = nullptr;
@@ -177,7 +174,6 @@ private:
   void openEqualizerDialog();
   void applyEqForDevice(const QByteArray &device_id);
   void setupReplayGain();
-  void openReplayGainDialog();
   void applyCrossfade();
   void updateReplayGainStatus();
 #endif

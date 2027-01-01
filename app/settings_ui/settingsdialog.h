@@ -9,6 +9,7 @@
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QLayout>
@@ -29,6 +30,7 @@ signals:
   void trayIconToggled();
   void colorSchemeChanged(const QString &scheme);
   void crossfadeChanged();
+  void replayGainChanged();
   void libraryFoldersChanged();
 
 private:
@@ -41,6 +43,11 @@ private:
   QCheckBox *check_crossfade_skip_album = nullptr;
   QCheckBox *check_mixramp = nullptr;
   QSpinBox *spin_mixramp_db = nullptr;
+  QComboBox *combo_rg_mode = nullptr;
+  QDoubleSpinBox *spin_rg_preamp = nullptr;
+  QSpinBox *spin_rg_dynamics = nullptr;
+  QDoubleSpinBox *spin_rg_fallback = nullptr;
+  QCheckBox *check_rg_clip = nullptr;
 #endif
   QSpinBox *spin_buffer_kib = nullptr;
 

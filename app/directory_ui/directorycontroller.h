@@ -30,6 +30,7 @@ namespace DirectoryUi {
     bool createPlaylistFromSelection();
     // Builds one tab per music folder plus the Radio tab, and loads the selected one. Called again after the folders changed in Settings.
     void refreshTabs();
+    void setMultiplePlaylists(bool on);
     // A playing stream reports its real bitrate: store it for the matching station when it differs.
     void learnStationBitrate(const QUrl &url, quint16 bitrate);
 
@@ -38,6 +39,7 @@ namespace DirectoryUi {
     void createNewPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);
     void appendToCurrentPlaylist(const QList<QDir> &filepaths);
     void replaceCurrentPlaylist(const QList<QDir> &filepaths);
+    void playFolders(const QList<QDir> &filepaths);
     void entriesRemoved(const QStringList &paths);
     // Radio bypasses the QDir payload: QDir mangles a stream URL (it drops the trailing slash) and Playlist::Loader only scans the filesystem.
     void createNewPlaylistFromTracks(const QVector<Track> &tracks, const QString &name);
@@ -59,6 +61,7 @@ namespace DirectoryUi {
     QStringList expanded_paths;
     QTimer *scroll_timer = nullptr;
     DirectoryContextMenu *context_menu;
+    bool multiple_playlists = true;
     DirectoryUi::SortMenu *sort_menu;
     QTabBar *tabs;
     QToolButton *libsort;

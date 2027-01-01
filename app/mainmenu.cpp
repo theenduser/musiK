@@ -19,7 +19,6 @@ void MainMenu::on_open() {
 
   QAction settings(Icons::get(Icons::Icon::Settings), tr("Settings"));
   QAction equalizer(Icons::get(Icons::Icon::Equalizer), tr("Equalizer"));
-  QAction replaygain(Icons::get(Icons::Icon::VolumeHigh), tr("ReplayGain"));
   QAction lpog(Icons::get(Icons::Icon::PlaybackLog), tr("Playback log"));
   QAction about(Icons::get(Icons::Icon::About), tr("About musiK"));
   QAction quit(Icons::get(Icons::Icon::Quit), tr("Quit"));
@@ -32,13 +31,11 @@ void MainMenu::on_open() {
   connect(&lpog, &QAction::triggered, this, &MainMenu::openPlaybackLog);
 #ifdef ENABLE_GAPLESS
   connect(&equalizer, &QAction::triggered, this, &MainMenu::openEqualizer);
-  connect(&replaygain, &QAction::triggered, this, &MainMenu::openReplayGain);
 #endif
 
   menu.addAction(&settings);
 #ifdef ENABLE_GAPLESS
   menu.addAction(&equalizer);
-  menu.addAction(&replaygain);
 #endif
   if (!view_actions.isEmpty()) {
     menu.addSeparator();

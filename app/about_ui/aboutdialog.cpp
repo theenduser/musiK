@@ -62,7 +62,6 @@ AboutDialog::AboutDialog(Config::Global &global_c, Config::Local &local_c, QWidg
 #endif
   os << libraryInfo("yaml-cpp", "https://github.com/jbeder/yaml-cpp");
 #ifdef ENABLE_GAPLESS
-  os << libraryInfo("SQLite", "https://www.sqlite.org/");
   os << libraryInfo("libebur128", "https://github.com/jiixyj/libebur128");
 #endif
   os << libraryInfo("Bootstrap Icons", "https://icons.getbootstrap.com/");

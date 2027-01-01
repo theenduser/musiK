@@ -190,15 +190,8 @@ namespace DirectoryUi {
       }
 
       switch (role) {
-      case Qt::DisplayRole: {
-        if (!item->is_group) {
-          return item->name;
-        }
-        const int count = item->visible_children_count();
-        return count == 1
-                 ? tr("%1  ·  1 station").arg(item->name)
-                 : tr("%1  ·  %2 stations").arg(item->name).arg(count);
-      }
+      case Qt::DisplayRole:
+        return item->name;
       case Qt::ToolTipRole:
         return item->is_group ? none : QVariant(item->stream_url);
       case Qt::DecorationRole:

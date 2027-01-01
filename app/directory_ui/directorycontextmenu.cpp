@@ -223,10 +223,10 @@ namespace DirectoryUi {
     QAction create_playlist(tr("Create new playlist"));
     create_playlist.setIcon(Icons::get(Icons::Icon::NewPlaylist));
 
-    QAction append_to_playlist(tr("Append to current playlist"));
+    QAction append_to_playlist(tr("Append to playlist"));
     append_to_playlist.setIcon(Icons::get(Icons::Icon::AddToPlaylist));
-    QAction replace_playlist(tr("Replace current playlist"));
-    replace_playlist.setIcon(Icons::get(Icons::Icon::MoveToPlaylist));
+    QAction replace_playlist(multiple_playlists ? tr("Replace current playlist") : tr("Play"));
+    replace_playlist.setIcon(Icons::get(multiple_playlists ? Icons::Icon::MoveToPlaylist : Icons::Icon::Play));
     QAction open_in_filemanager(tr("Open in file manager"));
     open_in_filemanager.setIcon(Icons::get(Icons::Icon::FolderReveal));
     QAction rename(tr("Rename…"));
@@ -243,7 +243,11 @@ namespace DirectoryUi {
       emit appendToCurrentPlaylist(selected_dirs);
     });
     connect(&replace_playlist, &QAction::triggered, this, [&]() {
-      emit replaceCurrentPlaylist(selected_dirs);
+      if (multiple_playlists) {
+        emit replaceCurrentPlaylist(selected_dirs);
+      } else { // with a single playlist the choice is simply to play
+        emit playFolders(selected_dirs);
+      }
     });
     connect(&open_in_filemanager, &QAction::triggered, [&]() {
       QDesktopServices::openUrl(QUrl::fromLocalFile(filepath.absolutePath()));
@@ -262,10 +266,11 @@ namespace DirectoryUi {
       menu.addSeparator();
     }
 
-    menu.addAction(&create_playlist);
-    menu.addAction(&append_to_playlist);
     menu.addAction(&replace_playlist);
-    menu.addAction(&open_in_filemanager);
+    if (multiple_playlists) {
+      menu.addAction(&create_playlist);
+    }
+    menu.addAction(&append_to_playlist);
     if (model->fileOperationsAvailable() && !selected_paths.isEmpty()) {
       menu.addSeparator();
       if (selected_paths.size() == 1) {
@@ -273,6 +278,8 @@ namespace DirectoryUi {
       }
       menu.addAction(&remove);
     }
+    menu.addSeparator();
+    menu.addAction(&open_in_filemanager);
     menu.exec(view->viewport()->mapToGlobal(pos));
   }
 

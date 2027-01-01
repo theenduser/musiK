@@ -22,6 +22,7 @@ public slots:
   void on_playerStopped();
   void on_playerStarted(const Track &track);
   void on_playerPaused(const Track &track);
+  void on_streamFailed(const QString &station, const QString &message);
   void on_progress(const Track &track, int current_seconds);
 
 signals:
@@ -40,6 +41,7 @@ private:
   QString trackInfo(const Track &t) const;
 
   QString _state;
+  QString _failure; // why the last station didn't play, until the next track starts
   quint16 _bits_per_sample = 0;
   QString trackTitle() const;
 };

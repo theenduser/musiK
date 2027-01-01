@@ -39,6 +39,7 @@ namespace PlaylistUi {
     void createPlaylistRequested(const QList<QDir> &filepaths, const QString &libraryDir);
     void createPlaylistFromTracksRequested(const QVector<Track> &tracks, const QString &name);
     void trackInfoRequested(const Track &track);
+    void playRequested(const std::shared_ptr<Playlist::Playlist> pl);
 
   public slots:
     void on_load(const std::shared_ptr<Playlist::Playlist> pi);
@@ -50,6 +51,7 @@ namespace PlaylistUi {
     void on_trackMetaChanged(const Track &t);
     void on_appendToPlaylist(const QList<QDir> &filepaths);
     void on_replacePlaylist(const QList<QDir> &filepaths);
+    void on_replaceAndPlay(const QList<QDir> &filepaths);
     void on_appendTracks(const QVector<Track> &tracks);
     void on_removeTracks(quint64 playlist_uid, const QVector<Track> &tracks);
     void on_consume(const std::shared_ptr<Playlist::Playlist> &pl, const Track &track);
@@ -76,6 +78,7 @@ namespace PlaylistUi {
     PlaylistContextMenu *context_menu;
     ColumnsConfig columns_config;
     quint64 live_stream_uid = 0;
+    std::shared_ptr<Playlist::Playlist> play_when_loaded; // start it once the new tracks are in
     bool restoring_cursor = false;
     bool fit_pending = false;
     QVector<int> wanted_widths; // what each column's content asks for, index 0 is the state column

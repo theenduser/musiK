@@ -139,16 +139,9 @@ if (ENABLE_GAPLESS)
     app/playback/gapless/streamsource.cpp
     app/playback/gapless/engine.cpp
     app/playback/gapless/gaplessmediaplayer.cpp
-    app/replaygain/analyzer.cpp
     app/replaygain/resolver.cpp
-    app/replaygain/store.cpp
     app/replaygain/tags.cpp
-    app/replaygain/jobcodec.cpp
-    app/replaygain/jobrunner.cpp
     app/replaygain/manager.cpp
-    app/replaygain/scanner.cpp
-    app/replaygain/scanworker.cpp
-    app/replaygain_ui/replaygaindialog.cpp
     app/replaygain_ui/statusmenu.cpp
     app/eq/equalizer.cpp
     app/eq/autoeqimport.cpp
@@ -366,27 +359,6 @@ else()
   message(STATUS "global hotkeys OFF")
 endif()
 # ENDOF QHOTKEY
-
-# SQLITE3
-option(USE_SYSTEM_SQLITE3 "Use sqlite3 provided by the OS" OFF)
-if (USE_SYSTEM_SQLITE3)
-  message(STATUS "using system-wide sqlite3")
-  find_package(SQLite3 REQUIRED)
-  add_library(sqlite3 INTERFACE)
-  # SQLite3::SQLite3 only exists from CMake 4.3; before that the name was SQLite::SQLite3,
-  # which newer CMake still provides but warns about
-  if (TARGET SQLite3::SQLite3)
-    target_link_libraries(sqlite3 INTERFACE SQLite3::SQLite3)
-  else()
-    target_link_libraries(sqlite3 INTERFACE SQLite::SQLite3)
-  endif()
-else()
-  include(3rdparty/sqlite3.cmake)
-endif()
-if (ENABLE_GAPLESS)
-  target_link_libraries(${MUSIK_LIB} PUBLIC sqlite3)
-endif()
-# ENDOF SQLITE3
 
 # CPPTRACE
 # Crash handler with cpptrace: libdl + dladdr gives demangled function names from stripped

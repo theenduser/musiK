@@ -230,6 +230,11 @@ namespace PlaylistUi {
     }
   }
 
+  void Controller::on_replaceAndPlay(const QList<QDir> &filepaths) {
+    play_when_loaded = proxy->activeModel()->playlist();
+    on_replacePlaylist(filepaths);
+  }
+
   void Controller::on_appendTracks(const QVector<Track> &tracks) {
     if (proxy->activeModel()->playlist() != nullptr) {
       proxy->activeModel()->appendTracks(tracks);
@@ -290,6 +295,10 @@ namespace PlaylistUi {
 
     proxy->activeModel()->reload();
     emit changed(proxy->activeModel()->playlist());
+    if (play_when_loaded != nullptr && play_when_loaded == pl) {
+      play_when_loaded = nullptr;
+      emit playRequested(pl);
+    }
   }
 
   void Controller::on_tracksChanged(const std::shared_ptr<Playlist::Playlist> pl, const QList<quint64> &uids) {

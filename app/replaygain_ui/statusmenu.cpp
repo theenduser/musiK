@@ -35,10 +35,6 @@ namespace ReplayGainUi {
       });
       addAction(action);
     }
-
-    addSeparator();
-    auto open = addAction(tr("ReplayGain…"));
-    connect(open, &QAction::triggered, this, &StatusMenu::openDialog);
   }
 
   void StatusMenu::selectMode(ReplayGain::Mode mode) {

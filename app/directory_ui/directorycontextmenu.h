@@ -25,6 +25,7 @@ namespace DirectoryUi {
     bool handleKeyPress(const QKeyEvent *event);
 
     void addStation();
+    void setMultiplePlaylists(bool on) { multiple_playlists = on; }
 
   public slots:
     void show(const QPoint &pos);
@@ -33,6 +34,7 @@ namespace DirectoryUi {
     void createNewPlaylist(const QList<QDir> &filepaths);
     void appendToCurrentPlaylist(const QList<QDir> &filepaths);
     void replaceCurrentPlaylist(const QList<QDir> &filepaths);
+    void playFolders(const QList<QDir> &filepaths);
     void playTracksNow(const QVector<Track> &tracks, const QString &name);
     void entriesRemoved(const QStringList &paths);
 
@@ -52,6 +54,7 @@ namespace DirectoryUi {
     QTreeView *view;
     QLineEdit *search;
     Config::Global &global_conf;
+    bool multiple_playlists = true; // with a single playlist there is nothing to create
   };
 }
 

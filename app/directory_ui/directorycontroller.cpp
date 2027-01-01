@@ -136,6 +136,7 @@ namespace DirectoryUi {
     connect(context_menu, &DirectoryContextMenu::createNewPlaylist, this, &Controller::on_createNewPlaylist);
     connect(context_menu, &DirectoryContextMenu::appendToCurrentPlaylist, this, &Controller::appendToCurrentPlaylist);
     connect(context_menu, &DirectoryContextMenu::replaceCurrentPlaylist, this, &Controller::replaceCurrentPlaylist);
+    connect(context_menu, &DirectoryContextMenu::playFolders, this, &Controller::playFolders);
     connect(context_menu, &DirectoryContextMenu::entriesRemoved, this, &Controller::entriesRemoved);
     connect(context_menu, &DirectoryContextMenu::playTracksNow, this, &Controller::playTracksNow);
     connect(view, &QTreeView::customContextMenuRequested, context_menu, &DirectoryContextMenu::show);
@@ -250,7 +251,11 @@ namespace DirectoryUi {
             playStation(index);
           } else {
             auto filepath = QDir(model->filePath(index));
-            emit replaceCurrentPlaylist({filepath});
+            if (multiple_playlists) {
+              emit replaceCurrentPlaylist({filepath});
+            } else { // with a single playlist the choice is simply to play
+              emit playFolders({filepath});
+            }
           }
         }
       }
@@ -260,6 +265,11 @@ namespace DirectoryUi {
     }
 
     return QObject::eventFilter(obj, event);
+  }
+
+  void Controller::setMultiplePlaylists(bool on) {
+    multiple_playlists = on;
+    context_menu->setMultiplePlaylists(on);
   }
 
   void Controller::learnStationBitrate(const QUrl &url, quint16 bitrate) {

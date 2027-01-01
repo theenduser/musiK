@@ -100,8 +100,10 @@ namespace PlaylistsUi {
     while (tabs->count() > 0) {
       tabs->removeTab(0);
     }
-    if (!multiple) { // a single, static tab that only serves as a header
-      tabs->addTab(tr("Playlist"));
+    if (!multiple) { // a single, static tab that only serves as a header; while a station is shown it leads back
+      const auto shown = currentPlaylist();
+      const bool station = shown != nullptr && shown->tracks().size() == 1 && shown->tracks().first().isStream();
+      tabs->addTab(station ? tr("\u2190 Back to playlist") : tr("Playlist"));
       return;
     }
     const auto model = proxy->activeModel();
@@ -158,7 +160,10 @@ namespace PlaylistsUi {
 
   bool Controller::eventFilter(QObject *obj, QEvent *event) {
     if (obj == tabs) {
-      if (!multiple) {
+      if (!multiple) { // the one static tab: clicking it leaves a station
+        if (event->type() == QEvent::MouseButtonRelease && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
+          emit leaveStationRequested();
+        }
         return QObject::eventFilter(obj, event);
       }
       if (handleDnd(event)) {
@@ -375,6 +380,39 @@ namespace PlaylistsUi {
       tabs->setCurrentIndex(index.row());
     }
     proxy->activeModel()->asyncTracksLoad(item);
+  }
+
+  // A station's playlist holds just that station. Only one is kept (`except`), so local playlists are never pushed out.
+  // When the current playlist is one of the removed, the last remaining playlist takes its place and is loaded:
+  // true then, and selected() follows.
+  bool Controller::removeStationPlaylists(const std::shared_ptr<Playlist::Playlist> &except) {
+    const auto model = proxy->activeModel();
+    const auto current = model->itemAt(model->currentPlaylistIndex());
+    bool current_removed = false;
+    bool any_removed = false;
+    for (const auto &pl : model->itemList()) {
+      const bool station = pl->tracks().size() == 1 && pl->tracks().first().isStream();
+      if (!station || model->listSize() == 1 || (except != nullptr && pl->uid() == except->uid())) {
+        continue;
+      }
+      current_removed = current_removed || (current != nullptr && pl->uid() == current->uid());
+      model->remove(model->itemIndex(pl));
+      any_removed = true;
+    }
+    if (!any_removed) {
+      return false;
+    }
+    emit removed();
+    if (current_removed) {
+      on_itemActivated(proxy->index(proxy->rowCount() - 1, 0));
+      refreshTabs();
+      return true;
+    }
+    if (current != nullptr) {
+      model->saveCurrentPlaylistIndex(model->itemIndex(current));
+    }
+    refreshTabs();
+    return false;
   }
 
   void Controller::on_playlistLoadFinished(std::shared_ptr<Playlist::Playlist> pl) {

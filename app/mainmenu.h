@@ -22,7 +22,6 @@ signals:
   void openSettings();
   void openPlaybackLog();
   void openEqualizer();
-  void openReplayGain();
 
 public slots:
   void on_open();

@@ -29,6 +29,7 @@ namespace PlaylistsUi {
     QList<std::shared_ptr<Playlist::Playlist>> allPlaylists() const;
     int playlistsCount() const;
     void setMultiple(bool on);
+    bool removeStationPlaylists(const std::shared_ptr<Playlist::Playlist> &except);
 
   public slots:
     void on_createPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);
@@ -43,6 +44,7 @@ namespace PlaylistsUi {
     void loaded(const std::shared_ptr<Playlist::Playlist> item);
     void emptied();
     void removed();
+    void leaveStationRequested();
     void doubleclicked(const std::shared_ptr<Playlist::Playlist> item);
     void asyncLoadFinished();
     void removeTracksRequested(quint64 playlist_uid, const QVector<Track> &tracks);

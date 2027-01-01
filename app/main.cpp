@@ -9,9 +9,6 @@
 #include "config/local.h"
 #include "config/storage.h"
 #include <QtGlobal>
-#ifdef ENABLE_GAPLESS
-  #include "replaygain/scanworker.h"
-#endif
 #ifdef ENABLE_CRASH_HANDLER
   #include "crash_handler.h"
   #include "sysinfo.h"
@@ -54,12 +51,6 @@ void load_locale(MusikApplication &a, const QString &conf_language) {
 }
 
 int main(int argc, char *argv[]) {
-#ifdef ENABLE_GAPLESS
-  // Ahead of the crash handler: a crash in a decode worker is a result the parent reads, not an incident to report.
-  if (ReplayGain::isScanWorkerInvocation(argc, argv)) {
-    return ReplayGain::runScanWorker(argc, argv);
-  }
-#endif
 #ifdef ENABLE_CRASH_HANDLER
   musik::install_crash_handler();
 #endif

@@ -248,14 +248,6 @@ namespace Config {
     storage.set("replay_gain_mode", Config::Value(arg));
   }
 
-  QString Global::replayGainStorage() const {
-    return storage.get("replay_gain_storage").get<QString>();
-  }
-
-  void Global::saveReplayGainStorage(const QString &arg) {
-    storage.set("replay_gain_storage", Config::Value(arg));
-  }
-
   double Global::replayGainPreampDb() const {
     return storage.get("replay_gain_preamp_db").get<QString>().toDouble();
   }

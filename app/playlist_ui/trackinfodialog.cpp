@@ -495,7 +495,6 @@ void TrackInfoDialog::add_replaygain_rows() {
   const auto peak = [](double v) { return QString::number(v, 'f', 6); };
 
   switch (resolved.source) {
-    case ReplayGain::Source::Sidecar: add_table_row(model_replaygain, tr("Source"), tr("Database")); break;
     case ReplayGain::Source::Tags: add_table_row(model_replaygain, tr("Source"), tr("Tags")); break;
     case ReplayGain::Source::Cue: add_table_row(model_replaygain, tr("Source"), tr("CUE sheet")); break;
     case ReplayGain::Source::None: add_table_row(model_replaygain, tr("Source"), tr("None")); break;

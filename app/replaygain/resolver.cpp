@@ -1,31 +1,14 @@
 #include "replaygain/resolver.h"
 
-#include "replaygain/store.h"
 #include "replaygain/tags.h"
 
 namespace ReplayGain {
-  Resolver::Resolver(Store *store) : store_(store) {
-  }
-
-  void Resolver::setStore(Store *s) {
-    store_ = s;
-    cache.clear();
-  }
-
   void Resolver::setSettings(const Settings &s) {
     settings_ = s;
   }
 
-  void Resolver::invalidate() {
-    cache.clear();
-  }
-
-  void Resolver::invalidate(const QString &path, quint64 begin_ms) {
-    cache.remove(Store::Key(path, begin_ms));
-  }
-
-  Store::Key Resolver::keyFor(const Track &track) {
-    return Store::Key(track.path(), track.begin());
+  QString Resolver::keyFor(const Track &track) {
+    return track.path() + QLatin1Char('#') + QString::number(track.begin());
   }
 
   Resolved Resolver::resolve(const Track &track) {
@@ -33,24 +16,15 @@ namespace ReplayGain {
       return Resolved();
     }
 
-    const Store::Key key = keyFor(track);
+    const QString key = keyFor(track);
     if (const Resolved *cached = cache.object(key)) {
       return *cached;
     }
 
-    // the store is written in both modes, and a fresh scan lands there first
     Resolved r;
-    if (store_) {
-      r.gain = store_->get(track.path(), track.begin());
-      if (r.gain.isValid()) {
-        r.source = Source::Sidecar;
-      }
-    }
-    if (!r.gain.isValid()) {
-      r.gain = track.replayGain();
-      if (r.gain.isValid()) {
-        r.source = Source::Cue;
-      }
+    r.gain = track.replayGain();
+    if (r.gain.isValid()) {
+      r.source = Source::Cue;
     }
     if (!r.gain.isValid() && !track.isCue()) {
       // A cue container's tags describe the whole file, not one slice.

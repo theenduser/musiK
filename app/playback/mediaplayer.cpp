@@ -84,6 +84,7 @@ namespace Playback {
     connect(&stream, &Stream::metadataChanged, this, &MediaPlayer::streamMetaChanged);
     connect(&stream, &Stream::error, [&](const QString& message) {
       qWarning() << "stream error" << message;
+      emit streamError(message);
     });
     offset_begin = 0;
     offset_end = 0;

@@ -19,11 +19,17 @@ StatusBarLabel::StatusBarLabel(QWidget *parent) : QLabel(parent) {
 
 void StatusBarLabel::on_playerStopped() {
   _state = tr("Stopped");
-  showText(QString()); // nothing to say while nothing plays
+  showText(_failure); // nothing to say while nothing plays, unless a station just failed
+}
+
+void StatusBarLabel::on_streamFailed(const QString &station, const QString &message) {
+  _failure = tr("Couldn't play %1: %2").arg(station, message);
+  showText(_failure);
 }
 
 void StatusBarLabel::on_playerStarted(const Track &track) {
   _state.clear(); // playing is the default and needs no label
+  _failure.clear();
   _bits_per_sample = track.isStream() ? 0 : Track::audioPropertiesOf(track.path()).bits_per_sample;
   auto t = _state + trackInfo(track);
   showText(t);

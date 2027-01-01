@@ -41,6 +41,7 @@ namespace Playback {
   signals:
     void started(const Track &track);
     void stopped();
+    void streamFailed(const QString &station, const QString &message);
     void paused(const Track &track);
     void progress(const Track &track, int current_seconds);
     void prevRequested();
