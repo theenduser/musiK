@@ -44,7 +44,6 @@ namespace DirectoryUi {
     // Radio bypasses the QDir payload: QDir mangles a stream URL (it drops the trailing slash) and Playlist::Loader only scans the filesystem.
     void createNewPlaylistFromTracks(const QVector<Track> &tracks, const QString &name);
     void playTracksNow(const QVector<Track> &tracks, const QString &name);
-    void appendTracksToCurrentPlaylist(const QVector<Track> &tracks);
 
   private slots:
     void on_search(const QString& term);

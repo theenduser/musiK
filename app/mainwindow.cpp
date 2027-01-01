@@ -173,7 +173,6 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     }
   });
   connect(library, &DirectoryUi::Controller::createNewPlaylistFromTracks, playlists, &PlaylistsUi::Controller::on_createPlaylistFromTracks);
-  connect(library, &DirectoryUi::Controller::appendTracksToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendTracks);
   connect(library, &DirectoryUi::Controller::playTracksNow, this, [=](const QVector<Track> &tracks, const QString &name) {
     // make the playlist, and start it as soon as it is there
     auto conn = std::make_shared<QMetaObject::Connection>();
@@ -301,7 +300,7 @@ void MainWindow::showWindow() {
 int MainWindow::streamBuffer() {
   int stream_buffer = global_conf.streamBufferSize();
   if (stream_buffer == 0) {
-    stream_buffer = 262144;
+    stream_buffer = 65536;
     global_conf.saveStreamBufferSize(stream_buffer);
   }
   return stream_buffer;

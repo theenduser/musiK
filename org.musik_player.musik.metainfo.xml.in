@@ -5,27 +5,20 @@
   <project_license>GPL-3.0-or-later</project_license>
 
   <name>musiK Music Player</name>
-  <summary>Play local music by folder</summary>
+  <summary>Local music player with internet radio</summary>
 
   <launchable type="desktop-id">@DESKTOP_FILE_ID@.desktop</launchable>
 
   <description>
     <p>
-      A folder player for big local music collections. Instead of indexing
-      every file into a library, musik treats your files and folders as the
-      library and provides a convenient way to build playlists directly from
-      folders.
+      An intuitive local music player with built-in internet radio. Your
+      folders are the library: no database, so no indexing. Play a folder
+      and musiK builds the playlist from it.
     </p>
     <p>
-      The main feature is the three-column UI: a directory tree, the list of
-      playlists, and the tracks of the current playlist — similar to
-      Foobar2000's Album List. Choose library folders, middle-click a folder,
-      and a playlist is created from it.
-    </p>
-    <p>
-      Also supported: gapless playback, a 10-band and parametric equalizer with
-      AutoEq presets, ReplayGain volume normalization, internet radio, CUE
-      sheets, a tag editor, cover art, and MPRIS media control.
+      Also: gapless playback, a graphic and parametric equalizer with AutoEq
+      presets, ReplayGain from tags, a tag editor, cover art, and MPRIS media
+      control.
     </p>
   </description>
 
@@ -42,7 +35,6 @@
     <keyword>equalizer</keyword>
     <keyword>replaygain</keyword>
     <keyword>flac</keyword>
-    <keyword>cue</keyword>
     <keyword>radio</keyword>
     <keyword>foobar2000</keyword>
   </keywords>

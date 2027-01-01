@@ -57,7 +57,6 @@ namespace PlaylistUi {
     virtual void remove(const QList<QModelIndex> &items);
 
     virtual QFuture<void> appendToPlaylistAsync(const QList<QDir> &filepaths);
-    void appendTracks(const QVector<Track> &tracks);
     virtual QFuture<void> insertTracksAsync(const QList<QDir> &filepaths, int atRow);
     void insertTracks(const QVector<Track> &new_tracks, int atRow);
 

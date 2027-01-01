@@ -13,7 +13,6 @@
 #include "volumecontrol.h"
 #include "mainmenu.h"
 #include "statusbarlabel.h"
-#include "elidedlabel.h"
 #include "shortcuts.h"
 #include "playback_log_ui/playbackloguicontroller.h"
 #include "ipc/instance.h"

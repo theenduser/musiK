@@ -52,7 +52,6 @@ namespace PlaylistUi {
     void on_appendToPlaylist(const QList<QDir> &filepaths);
     void on_replacePlaylist(const QList<QDir> &filepaths);
     void on_replaceAndPlay(const QList<QDir> &filepaths);
-    void on_appendTracks(const QVector<Track> &tracks);
     void on_removeTracks(quint64 playlist_uid, const QVector<Track> &tracks);
     void on_consume(const std::shared_ptr<Playlist::Playlist> &pl, const Track &track);
     void on_tracksAppended(const std::shared_ptr<Playlist::Playlist> pl);
