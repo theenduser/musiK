@@ -126,8 +126,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 
   connect(library, &DirectoryUi::Controller::createNewPlaylist, playlists, &PlaylistsUi::Controller::on_createPlaylist);
   connect(library, &DirectoryUi::Controller::appendToCurrentPlaylist, playlist, &PlaylistUi::Controller::on_appendToPlaylist);
-  connect(library, &DirectoryUi::Controller::replaceCurrentPlaylist, playlist, &PlaylistUi::Controller::on_replacePlaylist);
-  connect(library, &DirectoryUi::Controller::playFolders, this, [=](const QList<QDir> &dirs) {
+  const auto play_folders = [=](const QList<QDir> &dirs) { // replacing the current playlist also plays it
     // coming from a station: the local playlist it replaced returns first, and is the one that gets replaced
     auto conn = std::make_shared<QMetaObject::Connection>();
     *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=]() {
@@ -138,7 +137,9 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
       disconnect(*conn);
       playlist->on_replaceAndPlay(dirs);
     }
-  });
+  };
+  connect(library, &DirectoryUi::Controller::playFolders, this, play_folders);
+  connect(library, &DirectoryUi::Controller::replaceCurrentPlaylist, this, play_folders);
   connect(playlist, &PlaylistUi::Controller::playRequested, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
     dispatch->on_startFromPlaylistRequested(pl);
   });

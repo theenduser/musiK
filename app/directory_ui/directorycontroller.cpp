@@ -189,7 +189,8 @@ namespace DirectoryUi {
       tabs->removeTab(0);
     }
     for (const QString &path : paths) {
-      const int tab = tabs->addTab(QFileInfo(path).fileName().isEmpty() ? path : QFileInfo(path).fileName());
+      const QString name = QDir(path).dirName(); // the folder's own name, also with a trailing slash
+      const int tab = tabs->addTab(name.isEmpty() ? path : name);
       tabs->setTabToolTip(tab, path);
     }
     if (local_conf.radioEnabled()) {
