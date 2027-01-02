@@ -13,7 +13,6 @@ namespace Playback {
     bool validFor(quint64 playing_track_uid) const;
     Track peek() const;
     Track take();
-    quint64 boundaryUid() const;
 
   private:
     bool has_pending = false;

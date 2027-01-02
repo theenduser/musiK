@@ -63,8 +63,6 @@ namespace Config {
     bool inhibitSleepWhilePlaying() const;
     void saveInhibitSleepWhilePlaying(bool arg);
 
-    bool showPlaylistHeaders() const;
-    void saveShowPlaylistHeaders(bool arg);
 
     QStringList mprisBlacklist() const;
     bool saveMprisBlacklist(const QStringList &arg);

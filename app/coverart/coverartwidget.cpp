@@ -3,6 +3,7 @@
 #include "coverart/online/downloader.h"
 #include "icons.h"
 
+#include <QEvent>
 #include <QLayout>
 #include <QResizeEvent>
 #include <QShowEvent>
@@ -69,6 +70,7 @@ namespace CoverArt {
     if (path.isEmpty() || cover.isNull()) {
       _cover_path.clear();
       source = QPixmap();
+      setPixmap(QPixmap()); // drop the previous cover, or it stays on screen under the text
       // request() may not have run yet, so ask rather than assume.
       const bool searching = Online::Downloader::instance().isSearching(_track.artist(), _track.album());
       setText(searching ? tr("Searching cover art...") : tr("No cover art"));
@@ -122,6 +124,19 @@ namespace CoverArt {
 
   void Widget::alignTopWith(QWidget *anchor) {
     _anchor = anchor;
+    // The panels settle after the first show (and whenever the window changes), so follow them.
+    anchor->installEventFilter(this);
+    if (parentWidget() != nullptr) {
+      parentWidget()->installEventFilter(this);
+    }
+  }
+
+  bool Widget::eventFilter(QObject *watched, QEvent *event) {
+    const auto type = event->type();
+    if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show || type == QEvent::LayoutRequest) {
+      QTimer::singleShot(0, this, &Widget::align);
+    }
+    return QLabel::eventFilter(watched, event);
   }
 
   void Widget::showEvent(QShowEvent *event) {

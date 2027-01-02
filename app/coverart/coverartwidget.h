@@ -31,6 +31,7 @@ namespace CoverArt {
   protected:
     void resizeEvent(QResizeEvent *event) override;
     void showEvent(QShowEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
   private slots:
     void showContextMenu(const QPoint &pos);

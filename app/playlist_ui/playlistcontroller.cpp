@@ -12,31 +12,8 @@
 #include <QTimer>
 #include <QMouseEvent>
 #include <QResizeEvent>
-#include <QPainter>
 #include <QDropEvent>
 #include <QMimeData>
-
-namespace {
-  // The header draws a divider at the end of every section. The last one would sit at the right edge of the
-  // table, where nothing marks the left edge, so it is pushed out of sight.
-  class EdgelessHeader : public QHeaderView {
-  public:
-    explicit EdgelessHeader(QWidget *parent) : QHeaderView(Qt::Horizontal, parent) {
-    }
-
-  protected:
-    void paintSection(QPainter *painter, const QRect &rect, int logicalIndex) const override {
-      if (visualIndex(logicalIndex) != count() - 1) {
-        QHeaderView::paintSection(painter, rect, logicalIndex);
-        return;
-      }
-      painter->save();
-      painter->setClipRect(rect);
-      QHeaderView::paintSection(painter, rect.adjusted(0, 0, 16, 0), logicalIndex);
-      painter->restore();
-    }
-  };
-}
 
 namespace PlaylistUi {
   QString Controller::dirsLabel(const QList<QDir> &dirs) const {
@@ -53,15 +30,11 @@ namespace PlaylistUi {
 
     loadColumnsConfig();
 
-    auto *header = new EdgelessHeader(view);
-    header->setHighlightSections(true); // as the table's own header has it
-    view->setHorizontalHeader(header);
 
     proxy = new ProxyFilterModel(view->style(), columns_config, this);
     view->setModel(proxy);
     view->setItemDelegate(new StreamRowDelegate(this));
-    view->horizontalHeader()->setVisible(global_conf.showPlaylistHeaders());
-    view->horizontalHeader()->setSectionsClickable(false);
+    view->horizontalHeader()->hide(); // no column headers: the columns are sized by their content
     view->verticalHeader()->hide();
     view->setSelectionBehavior(QAbstractItemView::SelectRows);
     view->setSelectionMode(QAbstractItemView::ExtendedSelection);
@@ -410,11 +383,10 @@ namespace PlaylistUi {
 
   void Controller::measureColumns() {
     constexpr int kRowsToMeasure = 300; // the top of the list is enough, and keeps big playlists cheap
-    auto *header = view->horizontalHeader();
     const int rows = qMin(proxy->rowCount(), kRowsToMeasure);
     wanted_widths = QVector<int>(columns_config.count() + 1, 0);
     for (int col = 1; col <= columns_config.count(); ++col) {
-      int wanted = header->sectionSizeHint(col);
+      int wanted = 0;
       for (int row = 0; row < rows; ++row) {
         const QModelIndex index = proxy->index(row, col);
         if (index.data(Model::IsStreamRole).toBool()) { // a stream's title spans the columns, it says nothing about this one
@@ -495,11 +467,6 @@ namespace PlaylistUi {
         }
       });
     }
-  }
-
-  QVector<Track> Controller::currentTracks() const {
-    const auto playlist = proxy->activeModel()->playlist();
-    return playlist == nullptr ? QVector<Track>() : playlist->tracks();
   }
 
   QVector<Track> Controller::selectedTracks() const {

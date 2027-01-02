@@ -152,6 +152,12 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     }
   }
 
+  void Controller::previousTrack() { // the keyboard and the media controls skip back
+    if (_current_track.uid() != 0) {
+      player().prev();
+    }
+  }
+
   void Controller::on_controlsPrev() { // the button replays the current track
     if (_current_track.uid() != 0 && !_current_track.isStream()) {
       player().setPosition(0);
@@ -309,9 +315,4 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     emit trackChanged(_current_track);
   }
 
-  void Controller::trackChangedQueryComplete(const Track &track) {
-    setCurrentTrack(track);
-    player().setTrack(track);
-    emit started(track);
-  }
 }

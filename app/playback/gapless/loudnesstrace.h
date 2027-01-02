@@ -29,7 +29,6 @@ namespace Playback::Gapless {
     void reset();
 
     qint64 coveredBegin() const { return origin; }
-    qint64 coveredEnd() const;
 
     // Quiet time from begin_frame to the first block at or above level_db, searched in [begin_frame, limit_frame).
     Quiet quietHead(qint64 begin_frame, double level_db, qint64 limit_frame) const;

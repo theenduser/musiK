@@ -26,8 +26,4 @@ namespace Playback {
     clear();
     return t;
   }
-
-  quint64 PendingNext::boundaryUid() const {
-    return boundary_uid;
-  }
 }

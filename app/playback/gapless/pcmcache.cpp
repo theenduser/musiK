@@ -189,12 +189,4 @@ namespace Playback::Gapless {
     }
     return e->retained() < e->allowance || frontEvictable(*e);
   }
-
-  qint64 PcmCache::totalBytes() const {
-    qint64 total = 0;
-    for (const Entry &e : entries) {
-      total += e.retained();
-    }
-    return total;
-  }
 }

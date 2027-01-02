@@ -55,10 +55,10 @@ private:
   QCheckBox *check_tray_icon = nullptr;
   QCheckBox *check_minimize_to_tray = nullptr;
   QCheckBox *check_auto_update = nullptr;
-  QCheckBox *check_show_headers = nullptr;
   QComboBox *combo_color_scheme = nullptr;
 
   QComboBox *combo_library_filter_scope = nullptr;
+  QCheckBox *check_radio = nullptr;
   QCheckBox *check_library_delete_permanently = nullptr;
 
   QTableWidget *table_columns = nullptr;

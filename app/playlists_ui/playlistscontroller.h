@@ -24,7 +24,6 @@ namespace PlaylistsUi {
   public:
     explicit Controller(QTabBar *tabs, Config::Local &conf, BackgroundTasks *_tasks, QObject *parent = nullptr);
     std::shared_ptr<Playlist::Playlist> playlistByTrackUid(quint64 track_uid) const;
-    std::shared_ptr<Playlist::Playlist> playlistByName(const QString &name) const;
     std::shared_ptr<Playlist::Playlist> currentPlaylist() const;
     QList<std::shared_ptr<Playlist::Playlist>> allPlaylists() const;
     int playlistsCount() const;
@@ -47,7 +46,6 @@ namespace PlaylistsUi {
     void removed();
     void leaveStationRequested();
     void doubleclicked(const std::shared_ptr<Playlist::Playlist> item);
-    void asyncLoadFinished();
     void removeTracksRequested(quint64 playlist_uid, const QVector<Track> &tracks);
     void tracksAppended(const std::shared_ptr<Playlist::Playlist> pl);
 

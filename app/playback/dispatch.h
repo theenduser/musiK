@@ -20,7 +20,6 @@ namespace Playback {
   signals:
     void play(const Track &track);
     void stop();
-    void trackChangedQueryComplete(const Track &track);
     void prepareNext(const Track &track);
     void noTrackToStart();
     void consumeRequested(const std::shared_ptr<Playlist::Playlist> &playlist, const Track &track);
@@ -34,7 +33,6 @@ namespace Playback {
     void on_prevRequested();
     void on_startRequested();
     void on_startFromPlaylistRequested(const std::shared_ptr<Playlist::Playlist> plst);
-    void on_trackChangedQuery(const QString &track_path, const QString &playlist_name_hint);
     void on_started(const Track &t);
     void on_progress(const Track &t, int seconds);
     void on_stopped();

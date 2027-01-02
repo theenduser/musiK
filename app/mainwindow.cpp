@@ -589,14 +589,23 @@ void MainWindow::showFilter(QLineEdit *edit) {
   edit->selectAll();
 }
 
-void MainWindow::showSelectedTrack() {
-  auto selected_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
-  const Track track = selected_playlist != nullptr ? selected_playlist->trackBy(dispatch->state().selectedTrack()) : Track();
-  if (selected_playlist != nullptr) {
+void MainWindow::showSelectedTrack(const Track &known) {
+  Track track = known;
+  if (!track.isValid()) {
+    auto selected_playlist = playlists->playlistByTrackUid(dispatch->state().selectedTrack());
+    if (selected_playlist != nullptr) {
+      track = selected_playlist->trackBy(dispatch->state().selectedTrack());
+    }
+  }
+  if (track.isValid()) {
     player->previewWaveform(track);
-    // while stopped, the cover shows the selected track too
-    if (player->isStopped()) {
+  }
+  // while stopped, the cover shows the selected track too, never the one before it
+  if (player->isStopped()) {
+    if (track.isValid()) {
       cover_widget->setTrack(track);
+    } else {
+      cover_widget->clear();
     }
   }
   // and so does the info under it
@@ -631,7 +640,7 @@ void MainWindow::setupPlayPauseButton() {
   });
   // while stopped the bar shows the selected track's waveform, and only when there is one
   connect(player, &Playback::Controller::stopped, ui->seekBar, &QWidget::hide);
-  connect(player, &Playback::Controller::stopped, this, &MainWindow::showSelectedTrack);
+  connect(player, &Playback::Controller::stopped, this, [this]() { showSelectedTrack(); });
   connect(ui->seekBar, &Playback::Seekbar::peaksChanged, this, [=](bool present) {
     if (player->isStopped()) {
       ui->seekBar->setVisible(present);
@@ -987,14 +996,6 @@ void MainWindow::setupMainMenu() {
   ui->menuButton->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
   main_menu = new MainMenu(ui->menuButton, global_conf, local_conf);
-  auto *radio_action = new QAction(tr("Radio (streams)"), this);
-  radio_action->setCheckable(true);
-  radio_action->setChecked(local_conf.radioEnabled());
-  connect(radio_action, &QAction::toggled, this, [this](bool on) {
-    local_conf.saveRadioEnabled(on);
-    local_conf.sync();
-    library->refreshTabs();
-  });
   auto *playlists_action = new QAction(tr("Multiple playlists"), this);
   playlists_action->setCheckable(true);
   playlists_action->setChecked(local_conf.playlistsEnabled());
@@ -1013,7 +1014,7 @@ void MainWindow::setupMainMenu() {
     setSideBar(on);
   });
   setSideBar(!local_conf.statusBarMode());
-  main_menu->setViewActions({ side_bar_action, playlists_action, radio_action });
+  main_menu->setViewActions({ side_bar_action, playlists_action });
   connect(main_menu, &MainMenu::exit, this, &MainWindow::requestQuit);
   connect(main_menu, &MainMenu::openSettings, this, &MainWindow::openSettings);
 }
@@ -1062,12 +1063,12 @@ void MainWindow::setupPlaybackDispatch() {
 
   connect(playlist, &PlaylistUi::Controller::selected, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    showSelectedTrack();
+    showSelectedTrack(track);
   });
 
   connect(playlist, &PlaylistUi::Controller::cursorRestored, this, [=](const Track &track) {
     dispatch->state().setSelected(track.uid());
-    showSelectedTrack();
+    showSelectedTrack(track);
   });
 
   connect(player, &Playback::Controller::started, dispatch, &Playback::Dispatch::on_started);
@@ -1093,8 +1094,6 @@ void MainWindow::setupPlaybackDispatch() {
   connect(dispatch, &Playback::Dispatch::consumeRequested, playlist, &PlaylistUi::Controller::on_consume);
   connect(dispatch, &Playback::Dispatch::prepareNext, player, &Playback::Controller::prepareNextTrack);
   connect(player, &Playback::Controller::startRequested, dispatch, &Playback::Dispatch::on_startRequested);
-  connect(player, &Playback::Controller::trackChangedQuery, dispatch, &Playback::Dispatch::on_trackChangedQuery);
-  connect(dispatch, &Playback::Dispatch::trackChangedQueryComplete, player, &Playback::Controller::trackChangedQueryComplete);
   connect(dispatch, &Playback::Dispatch::play, player, &Playback::Controller::play);
   connect(dispatch, &Playback::Dispatch::stop, player, &Playback::Controller::stop);
 
@@ -1225,7 +1224,7 @@ void MainWindow::setupShortcuts() {
   });
   connect(shortcuts, &Shortcuts::stop, player->controls().stop, &QToolButton::click);
   connect(shortcuts, &Shortcuts::pause, player->controls().pause, &QToolButton::click);
-  connect(shortcuts, &Shortcuts::prev, player->controls().prev, &QToolButton::click);
+  connect(shortcuts, &Shortcuts::prev, player, &Playback::Controller::previousTrack);
   connect(shortcuts, &Shortcuts::next, player->controls().next, &QToolButton::click);
 
   connect(shortcuts, &Shortcuts::openMainMenu, main_menu, &MainMenu::on_open);

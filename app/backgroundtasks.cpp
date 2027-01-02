@@ -25,18 +25,6 @@ void BackgroundTasks::track(const QFuture<void> &work, const QString &text) {
   watcher->setFuture(work);
 }
 
-void BackgroundTasks::setProgress(quint64 id, const QString &detail, int done, int total) {
-  Task *task = find(id);
-  if (task == nullptr) {
-    return;
-  }
-  task->detail = detail;
-  task->done = done;
-  task->total = total;
-  task->has_progress = true;
-  emit changed();
-}
-
 void BackgroundTasks::end(quint64 id) {
   for (int i = 0; i < tasks_.size(); i++) {
     if (tasks_.at(i).id == id) {

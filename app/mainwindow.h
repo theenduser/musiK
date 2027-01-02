@@ -145,7 +145,7 @@ private:
   void setupPlayPauseButton();
   void setupStreamLog();
   void refillStreamLog();
-  void showSelectedTrack();
+  void showSelectedTrack(const Track &known = Track());
   void showFilter(QLineEdit *edit);
   void showPlaylistOrder(const std::shared_ptr<Playlist::Playlist> &playlist);
   void setupStopAfterCurrentButton();

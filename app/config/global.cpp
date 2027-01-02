@@ -157,14 +157,6 @@ namespace Config {
     storage.set("inhibit_sleep_while_playing", Config::Value(arg));
   }
 
-  bool Global::showPlaylistHeaders() const {
-    return storage.get("show_playlist_headers").get<bool>();
-  }
-
-  void Global::saveShowPlaylistHeaders(bool arg) {
-    storage.set("show_playlist_headers", Config::Value(arg));
-  }
-
   QStringList Global::mprisBlacklist() const {
     auto raw = storage.get("mpris_blacklist");
     QStringList result;

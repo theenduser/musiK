@@ -52,7 +52,6 @@ namespace Playback {
     void volumeChanged(int value);
     void seeked(int value);
     void trackChanged(const Track &track);
-    void trackChangedQuery(const QString &track_path, const QString &playlist_name_hint);
     void aboutToFinish();
 #ifdef ENABLE_GAPLESS
     void effectiveOutputDeviceChanged(const QByteArray &device_id);
@@ -64,6 +63,7 @@ namespace Playback {
   public slots:
     void play(const Track &track);
     void stop();
+    void previousTrack();
     void prepareNextTrack(const Track &track);
     void setVolume(int value);
     void seek(int seconds);
@@ -77,7 +77,6 @@ namespace Playback {
     void setOutputDevice(QByteArray deviceid);
 #endif
     void setCurrentTrack(const Track &track);
-    void trackChangedQueryComplete(const Track &track);
     void previewWaveform(const Track &track);
 
   private:

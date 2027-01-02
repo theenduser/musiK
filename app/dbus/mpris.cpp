@@ -41,7 +41,7 @@ Mpris::Mpris(Playback::Controller *pl, Config::Global &c, QObject *parent) : QOb
   connect(this, &Mpris::pause, player->controls().pause, &QToolButton::click);
   connect(this, &Mpris::stop, player->controls().stop, &QToolButton::click);
   connect(this, &Mpris::next, player->controls().next, &QToolButton::click);
-  connect(this, &Mpris::prev, player->controls().prev, &QToolButton::click);
+  connect(this, &Mpris::prev, player, &Playback::Controller::previousTrack);
 
   connect(player, &Playback::Controller::started, this, [=](const Track &t) {
     Q_UNUSED(t)

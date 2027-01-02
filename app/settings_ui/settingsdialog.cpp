@@ -293,6 +293,10 @@ QWidget *SettingsDialog::buildLibraryTab() {
   }
   options->addRow(tr("Filter scope:"), combo_library_filter_scope);
 
+  check_radio = new QCheckBox(tr("Internet radio (adds a stations tab to the library)"));
+  check_radio->setChecked(local_conf.radioEnabled());
+  options->addRow(check_radio);
+
   if (trashSupported()) {
     check_library_delete_permanently = new QCheckBox(tr("Delete files permanently instead of moving to trash"));
     check_library_delete_permanently->setChecked(global_conf.libraryDeletePermanently());
@@ -327,10 +331,6 @@ QWidget *SettingsDialog::buildLibraryTab() {
 QWidget *SettingsDialog::buildPlaylistTab() {
   auto *page = new QWidget;
   auto *cv = new QVBoxLayout(page);
-
-  check_show_headers = new QCheckBox(tr("Show column headers"));
-  check_show_headers->setChecked(global_conf.showPlaylistHeaders());
-  cv->addWidget(check_show_headers);
 
   const ChoiceDelegate::Choices fields = {
     { "artist", tr("Artist") }, { "album_artist", tr("Album artist") }, { "album", tr("Album") },
@@ -532,6 +532,7 @@ QWidget *SettingsDialog::buildPlaybackTab() {
   if (bytes <= 0) bytes = 128 * BUFFER_BYTES_PER_KIB;
   spin_buffer_kib->setValue(bytes / BUFFER_BYTES_PER_KIB);
   bform->addRow(tr("Stream buffer size:"), spin_buffer_kib);
+  bform->addRow(hintLabel(tr("Increase this if your radio stream is stuttering.")));
 
 #ifdef ENABLE_GAPLESS
   spin_gapless_cache_mb = new QSpinBox;
@@ -580,23 +581,17 @@ QWidget *SettingsDialog::buildAdvancedTab() {
   auto *vbox = new QVBoxLayout(page);
 
 #if defined(ENABLE_QHOTKEY)
-  // Global media keys
-  const bool wayland = QGuiApplication::platformName() == "wayland";
-
-  auto *gb_keys = new QGroupBox(tr("Media keys"));
-  auto *kv = new QVBoxLayout(gb_keys);
-  if (wayland) {
-    // no checkbox: there is nothing to switch on a platform that does not allow it
-    kv->addWidget(hintLabel(tr(
-      "Wayland does not let applications grab global keys. Assign the media keys "
-      "in your desktop environment's keyboard settings instead - they reach musiK over MPRIS.")));
-  } else {
+  // Global media keys. Wayland does not allow grabbing them, so there is nothing to show there;
+  // the desktop's own keyboard settings reach musiK over MPRIS.
+  if (QGuiApplication::platformName() != "wayland") {
+    auto *gb_keys = new QGroupBox(tr("Media keys"));
+    auto *kv = new QVBoxLayout(gb_keys);
     check_global_hotkeys = new QCheckBox(tr("Grab global media keys"));
     check_global_hotkeys->setChecked(!local_conf.disableQhotkey());
     kv->addWidget(check_global_hotkeys);
     kv->addWidget(hintLabel(tr("Takes effect after a restart.")));
+    vbox->addWidget(gb_keys);
   }
-  vbox->addWidget(gb_keys);
 #endif
 
   // Playback log
@@ -614,8 +609,10 @@ QWidget *SettingsDialog::buildAdvancedTab() {
 #ifdef MPRIS_ENABLE
   auto *gb_mpris = new QGroupBox(tr("MPRIS blacklist"));
   auto *mv = new QVBoxLayout(gb_mpris);
-  mv->addWidget(hintLabel(
-    tr("Ignore MPRIS sender names (e.g. \"wireplumber\"):")));
+  mv->addWidget(hintLabel(tr(
+    "Media keys and other programs control musiK over MPRIS. Commands from a program "
+    "whose command line contains one of these names are ignored, for example when a "
+    "background service keeps pausing or skipping tracks (try \"wireplumber\").")));
   list_mpris_blacklist = new QListWidget;
   list_mpris_blacklist->setMaximumHeight(100);
   mv->addWidget(list_mpris_blacklist);
@@ -813,7 +810,6 @@ void SettingsDialog::apply() {
 
   // Columns
   global_conf.saveColumnsConfig(collectColumns());
-  global_conf.saveShowPlaylistHeaders(check_show_headers->isChecked());
 
   // Online covers
   global_conf.saveCoverProviders(collectProviders(list_covers));
@@ -844,8 +840,10 @@ void SettingsDialog::apply() {
   for (int i = 0; i < list_folders->count(); ++i) {
     folders << list_folders->item(i)->text();
   }
-  const bool folders_changed = folders != local_conf.libraryPaths();
-  if (folders_changed) {
+  const bool radio_changed = check_radio->isChecked() != local_conf.radioEnabled();
+  local_conf.saveRadioEnabled(check_radio->isChecked());
+  const bool folders_changed = radio_changed || folders != local_conf.libraryPaths();
+  if (folders != local_conf.libraryPaths()) {
     local_conf.saveLibraryPaths(folders);
   }
 

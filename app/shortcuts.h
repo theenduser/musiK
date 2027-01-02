@@ -26,7 +26,6 @@ public:
     FocusPlaylists,
     FocusPlaylist,
     FocusFilterLibrary,
-    FocusFilterPlaylists,
     FocusFilterPlaylist,
     FilterActivePane,
     Play,
@@ -35,8 +34,6 @@ public:
     Prev,
     Next,
     PlayPause,
-    VolumeUp,
-    VolumeDown,
     Settings,
     OpenMainMenu,
     OpenPlaybackLog,
@@ -58,7 +55,6 @@ public:
   static QVector<Spec> resolve(const QMap<QString, QString> &overrides);
 
   const QVector<Spec> &specs() const;
-  QKeySequence sequenceFor(Action action) const;
 
   void applyOverrides(const QMap<QString, QString> &overrides);
 
@@ -70,7 +66,6 @@ signals:
   void focusPlaylists();
   void focusPlaylist();
   void focusFilterLibrary();
-  void focusFilterPlaylists();
   void focusFilterPlaylist();
   void filterActivePane();
   void play();
@@ -79,8 +74,6 @@ signals:
   void prev();
   void next();
   void playPause();
-  void volumeUp();
-  void volumeDown();
   void openSettings();
   void openEqualizer();
   void openMainMenu();

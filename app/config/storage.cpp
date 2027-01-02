@@ -29,7 +29,6 @@ replay_gain_dynamics_pct: 0
 replay_gain_fallback_db: -3
 replay_gain_mode: album
 replay_gain_preamp_db: 0
-show_playlist_headers: true
 stream_buffer_size: 65536
 tray_icon_enabled: false
 )yaml";

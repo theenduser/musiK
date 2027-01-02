@@ -27,7 +27,6 @@ namespace PlaylistUi {
   public:
     explicit Controller(QTableView *v, QLineEdit *search, BackgroundTasks *_tasks, Config::Local &local_cfg, Config::Global &global_cfg, QObject *parent = nullptr);
 
-    QVector<Track> currentTracks() const;
     QVector<Track> selectedTracks() const;
 
   signals:

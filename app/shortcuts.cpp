@@ -100,15 +100,6 @@ const QVector<Shortcuts::Spec> &Shortcuts::specs() const {
   return _specs;
 }
 
-QKeySequence Shortcuts::sequenceFor(Action action) const {
-  for (const auto &spec : _specs) {
-    if (spec.action == action) {
-      return spec.sequence;
-    }
-  }
-  return QKeySequence();
-}
-
 void Shortcuts::applyOverrides(const QMap<QString, QString> &overrides) {
   // merge, not replace: keys unknown to this build must survive
   auto stored = global_conf.shortcuts();
@@ -179,7 +170,6 @@ void Shortcuts::emitFor(Action action) {
     case Action::FocusPlaylists: emit focusPlaylists(); break;
     case Action::FocusPlaylist: emit focusPlaylist(); break;
     case Action::FocusFilterLibrary: emit focusFilterLibrary(); break;
-    case Action::FocusFilterPlaylists: emit focusFilterPlaylists(); break;
     case Action::FocusFilterPlaylist: emit focusFilterPlaylist(); break;
     case Action::FilterActivePane: emit filterActivePane(); break;
     case Action::Play: emit play(); break;
@@ -188,8 +178,6 @@ void Shortcuts::emitFor(Action action) {
     case Action::Prev: emit prev(); break;
     case Action::Next: emit next(); break;
     case Action::PlayPause: emit playPause(); break;
-    case Action::VolumeUp: emit volumeUp(); break;
-    case Action::VolumeDown: emit volumeDown(); break;
     case Action::Settings: emit openSettings(); break;
     case Action::OpenMainMenu: emit openMainMenu(); break;
     case Action::OpenPlaybackLog: emit openPlabackLog(); break;

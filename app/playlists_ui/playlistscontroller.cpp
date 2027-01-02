@@ -6,6 +6,7 @@
 #include "tracksmimedata.h"
 #include "icons.h"
 
+#include <QSet>
 #include <QDebug>
 #include <QLineEdit>
 #include <QFuture>
@@ -81,7 +82,6 @@ namespace PlaylistsUi {
     connect(context_menu, &PlaylistsContextMenu::loadPlaylistFiles, this, &Controller::on_importPlayistFiles);
     connect(context_menu, &PlaylistsContextMenu::renamed, this, &Controller::refreshTabs);
 
-    connect(proxy, &PlaylistsUi::ProxyFilterModel::asyncLoadFinished, this, &PlaylistsUi::Controller::asyncLoadFinished);
   }
 
   void Controller::setMultiple(bool on) {
@@ -100,11 +100,28 @@ namespace PlaylistsUi {
     while (tabs->count() > 0) {
       tabs->removeTab(0);
     }
+    const auto model = proxy->activeModel();
     if (!multiple) { // a single, static tab that only serves as a header
-      tabs->addTab(tr("Playlist"));
+      const auto current_pl = model->itemAt(model->currentPlaylistIndex());
+      bool named = current_pl != nullptr && !current_pl->name().isEmpty();
+      if (named) { // several albums in one playlist: no single name fits
+        QSet<QString> albums;
+        for (const auto &t : current_pl->tracks()) {
+          if (!t.album().isEmpty()) {
+            albums.insert(t.album());
+          }
+        }
+        named = albums.size() <= 1;
+      }
+      const int tab = tabs->addTab(named ? current_pl->name() : tr("Playlist"));
+      if (named) {
+        tabs->setTabToolTip(tab, current_pl->name());
+        if (current_pl->tracks().size() == 1 && current_pl->tracks().first().isStream()) {
+          tabs->setTabIcon(tab, Icons::get(Icons::Icon::Radio));
+        }
+      }
       return;
     }
-    const auto model = proxy->activeModel();
     for (const auto &pl : model->itemList()) {
       const int tab = tabs->addTab(pl->name());
       tabs->setTabToolTip(tab, pl->name());
@@ -135,15 +152,6 @@ namespace PlaylistsUi {
 
   std::shared_ptr<Playlist::Playlist> Controller::playlistByTrackUid(quint64 track_uid) const {
     return proxy->activeModel()->itemByTrack(track_uid);
-  }
-
-  std::shared_ptr<Playlist::Playlist> Controller::playlistByName(const QString &name) const {
-    for (const auto &it : proxy->activeModel()->itemList()) {
-      if (it->name() == name) {
-        return it;
-      }
-    }
-    return nullptr;
   }
 
   std::shared_ptr<Playlist::Playlist> Controller::currentPlaylist() const {

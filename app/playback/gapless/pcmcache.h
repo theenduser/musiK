@@ -28,7 +28,6 @@ namespace Playback::Gapless {
 
     void protect(const QUrl &url, qint64 floor_frame);
     bool wantsMoreData(const QUrl &url) const;
-    qint64 totalBytes() const;
 
   private:
     static constexpr qint64 kNoFloor = std::numeric_limits<qint64>::max();

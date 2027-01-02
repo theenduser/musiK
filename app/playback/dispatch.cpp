@@ -1,9 +1,7 @@
 #include "dispatch.h"
 #include "rnjesus.h"
 
-#include <QEventLoop>
 #include <QSet>
-#include <QTimer>
 
 namespace Playback {
   namespace {
@@ -273,50 +271,6 @@ namespace Playback {
     if (plst != nullptr && !plst->tracks().isEmpty()) {
       Track t = plst->tracks().first();
       playTrack(t);
-    }
-  }
-
-  void Dispatch::on_trackChangedQuery(const QString &track_path, const QString &playlist_name_hint) {
-    if (playlists->playlistsCount() == 0) {
-      // on initial load there might no playlists yet
-      QEventLoop loop;
-      QTimer timer;
-      auto conn_loop = connect(playlists, &PlaylistsUi::Controller::asyncLoadFinished, &loop, &QEventLoop::quit);
-      auto conn_tmr = connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-      timer.setSingleShot(true);
-      timer.start(666);
-      loop.exec();
-      disconnect(conn_loop);
-      disconnect(conn_tmr);
-    }
-
-    auto current_playlist = playlists->playlistByName(playlist_name_hint);
-    if (!current_playlist) {
-      current_playlist = playlists->currentPlaylist();
-      if (!current_playlist) {
-        return;
-      }
-    }
-    if (current_playlist->tracks().isEmpty()) {
-      // on initial app open the current playlist may not be loaded yet
-      // wait a bit for playlist load
-      for (int i = 0; i < 15; i++) {
-        QEventLoop loop;
-        QTimer timer;
-        connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-        timer.setSingleShot(true);
-        timer.start(50);
-        loop.exec();
-        if (!current_playlist->tracks().isEmpty()) {
-          break;
-        }
-      }
-    }
-    for (const auto &it : current_playlist->tracks()) {
-      if (it.path() == track_path) {
-        emit trackChangedQueryComplete(it);
-        break;
-      }
     }
   }
 

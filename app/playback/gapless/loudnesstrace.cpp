@@ -122,10 +122,6 @@ namespace Playback::Gapless {
     return true;
   }
 
-  qint64 LoudnessTrace::coveredEnd() const {
-    return blockStart(qint64(volumes.size()));
-  }
-
   LoudnessTrace::Quiet LoudnessTrace::quietHead(qint64 begin_frame, double level_db, qint64 limit_frame) const {
     if (block_frames <= 0 || begin_frame < origin || limit_frame <= begin_frame) {
       return {};
