@@ -100,10 +100,8 @@ namespace PlaylistsUi {
     while (tabs->count() > 0) {
       tabs->removeTab(0);
     }
-    if (!multiple) { // a single, static tab that only serves as a header; while a station is shown it leads back
-      const auto shown = currentPlaylist();
-      const bool station = shown != nullptr && shown->tracks().size() == 1 && shown->tracks().first().isStream();
-      tabs->addTab(station ? tr("\u2190 Back to playlist") : tr("Playlist"));
+    if (!multiple) { // a single, static tab that only serves as a header
+      tabs->addTab(tr("Playlist"));
       return;
     }
     const auto model = proxy->activeModel();
@@ -160,10 +158,7 @@ namespace PlaylistsUi {
 
   bool Controller::eventFilter(QObject *obj, QEvent *event) {
     if (obj == tabs) {
-      if (!multiple) { // the one static tab: clicking it leaves a station
-        if (event->type() == QEvent::MouseButtonRelease && static_cast<QMouseEvent *>(event)->button() == Qt::LeftButton) {
-          emit leaveStationRequested();
-        }
+      if (!multiple) {
         return QObject::eventFilter(obj, event);
       }
       if (handleDnd(event)) {

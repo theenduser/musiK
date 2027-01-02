@@ -187,17 +187,30 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     const auto shown = playlists->currentPlaylist();
     if (shown == nullptr || shown->tracks().size() != 1 || !shown->tracks().first().isStream()) {
       local_selected = dispatch->state().selectedTrack();
+      local_playlist = shown;
     }
     playlists->on_createPlaylistFromTracks(tracks, name);
   });
-  // the playlist tab, while a station's playlist is shown: back to the local playlist, on the track it was on
+  // a station that is stopped or fails to play: back to the local playlist, on the track it was on
+  connect(player, &Playback::Controller::streamStopped, playlists, &PlaylistsUi::Controller::leaveStationRequested, Qt::QueuedConnection);
+  connect(player, &Playback::Controller::streamFailed, playlists, &PlaylistsUi::Controller::leaveStationRequested, Qt::QueuedConnection);
   connect(playlists, &PlaylistsUi::Controller::leaveStationRequested, this, [=]() {
     const auto shown = playlists->currentPlaylist();
     if (shown == nullptr || shown->tracks().size() != 1 || !shown->tracks().first().isStream()) {
       return;
     }
+    // with several playlists: the one that was open before the station, if it is still there
+    std::shared_ptr<Playlist::Playlist> target;
+    for (const auto &pl : playlists->allPlaylists()) {
+      if (local_playlist != nullptr && pl->uid() == local_playlist->uid()) {
+        target = pl;
+      }
+    }
     auto conn = std::make_shared<QMetaObject::Connection>();
     *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=](const std::shared_ptr<Playlist::Playlist> pl) {
+      if (target != nullptr && pl != nullptr && pl->uid() != target->uid()) {
+        return; // the last playlist opens first, on the way to the target
+      }
       disconnect(*conn);
       if (pl == nullptr || pl->tracks().isEmpty()) {
         return;
@@ -209,6 +222,10 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     });
     if (playlists->removeStationPlaylists(nullptr)) {
       player->stop(); // the station's playlist is gone
+      const auto now = playlists->currentPlaylist();
+      if (target != nullptr && now != nullptr && now->uid() != target->uid()) {
+        playlists->on_jumpTo(target);
+      }
     } else {
       disconnect(*conn);
     }

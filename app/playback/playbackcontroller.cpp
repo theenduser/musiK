@@ -140,6 +140,7 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
   void Controller::on_controlsPause() {
     if (_current_track.isStream()) { // a live stream can't be paused: it stops
       player().stop();
+      emit streamStopped();
       return;
     }
     player().pause();

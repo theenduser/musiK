@@ -120,6 +120,7 @@ private:
   int resume_seconds = 0;
   bool resume_armed = false;
   quint64 local_selected = 0; // the local track that was selected when a station took over
+  std::shared_ptr<Playlist::Playlist> local_playlist; // and its playlist
   QWidget *cover_pane = nullptr;
   QWidget *info_box = nullptr;
   QWidget *order_box = nullptr;
