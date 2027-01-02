@@ -30,6 +30,7 @@ namespace PlaylistsUi {
     int playlistsCount() const;
     void setMultiple(bool on);
     bool removeStationPlaylists(const std::shared_ptr<Playlist::Playlist> &except);
+    void renameCurrent(const QList<QDir> &dirs); // a replaced playlist is named after what it holds now
 
   public slots:
     void on_createPlaylist(const QList<QDir> &filepaths, const QString &libraryDir);

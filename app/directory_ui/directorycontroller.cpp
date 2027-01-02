@@ -189,12 +189,11 @@ namespace DirectoryUi {
       tabs->removeTab(0);
     }
     for (const QString &path : paths) {
-      const QString name = QDir(path).dirName(); // the folder's own name, also with a trailing slash
-      const int tab = tabs->addTab(name.isEmpty() ? path : name);
+      const int tab = tabs->addTab(path);
       tabs->setTabToolTip(tab, path);
     }
     if (local_conf.radioEnabled()) {
-      tabs->addTab(Icons::get(Icons::Icon::Radio), tr("Stations"));
+      tabs->addTab(Icons::get(Icons::Icon::Radio), tr("stations"));
     }
     tabs->setCurrentIndex(qBound(0, local_conf.currentLibraryPath(), tabs->count() - 1));
     tabs->blockSignals(was_blocked);

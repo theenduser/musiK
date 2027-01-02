@@ -213,16 +213,10 @@ namespace PlaylistsUi {
   }
 
   QString Model::playlistNameBy(const QDir &path, const QString &libraryDir) {
-    QString result = path.absolutePath();
-    // Strip the library only as a leading path component: remove() would also eat the library name where it repeats
-    // deeper in the path, and a bare startsWith would turn /musicvideos into videos for the /music library.
-    const QString root = libraryDir.isEmpty() ? QString() : QDir(libraryDir).absolutePath();
-    if (!root.isEmpty() && (result == root || result.startsWith(root + "/"))) {
-      result.remove(0, root.size());
-    }
-    if (result.startsWith("/")) {
-      result.remove(0, 1);
-    }
-    return result;
+    Q_UNUSED(libraryDir)
+    // just the folder's own name: the tab has little room, and the library already shows where it lives
+    const QString full = path.absolutePath();
+    const QString name = QFileInfo(full).fileName();
+    return name.isEmpty() ? full : name;
   }
 }

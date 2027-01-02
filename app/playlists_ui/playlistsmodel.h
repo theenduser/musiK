@@ -34,6 +34,7 @@ namespace PlaylistsUi {
     quint64 highlightedUid() const;
     virtual QModelIndex currentPlaylistIndex();
     virtual void saveCurrentPlaylistIndex(const QModelIndex &idx);
+    QString playlistNameBy(const QDir &path, const QString &libraryDir = "");
     virtual QFuture<void> createPlaylistAsync(const QList<QDir> &filepaths, const QString &libraryDir);
     // Tracks are already built (radio stations), so there is nothing to scan.
     void createPlaylistFromTracks(const QVector<Track> &tracks, const QString &name);
@@ -49,8 +50,6 @@ namespace PlaylistsUi {
     void asyncTracksLoadFinished(std::shared_ptr<Playlist::Playlist> playlist);
 
   protected:
-    QString playlistNameBy(const QDir &path, const QString &libraryDir = "");
-
     QList<std::shared_ptr<Playlist::Playlist>> list;
     Config::Local &local_conf;
 

@@ -75,7 +75,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
 
   auto *library_tabs = new QTabBar(this);
   library_tabs->setDocumentMode(true);
-  library_tabs->setExpanding(true);
+  library_tabs->setExpanding(false); // tabs as wide as their content: the radio icon sits right next to its label
   library_tabs->setElideMode(Qt::ElideRight);
   auto *library_row = new QHBoxLayout;
   library_row->setContentsMargins(0, 0, 0, 0);
@@ -107,7 +107,8 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
   ui->pauseButton->setIcon(Icons::get(Icons::Icon::Play)); // while playing, Play looks pushed in and pauses when pressed again
   ui->pauseButton->setCheckable(true);
   ui->nextButton->setIcon(Icons::get(Icons::Icon::Next));
-  ui->prevButton->setIcon(Icons::get(Icons::Icon::Prev));
+  ui->prevButton->setIcon(Icons::get(Icons::Icon::Reload)); // replays the current track
+  ui->prevButton->setToolTip(tr("Replay"));
   for (QToolButton *b : { ui->stopButton, ui->playButton, ui->pauseButton, ui->nextButton, ui->prevButton }) {
     b->setIconSize(QSize(32, 32));
   }
@@ -132,10 +133,12 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
     *conn = connect(playlists, &PlaylistsUi::Controller::selected, this, [=]() {
       disconnect(*conn);
       playlist->on_replaceAndPlay(dirs);
+      playlists->renameCurrent(dirs);
     });
     if (!playlists->removeStationPlaylists(nullptr)) {
       disconnect(*conn);
       playlist->on_replaceAndPlay(dirs);
+      playlists->renameCurrent(dirs);
     }
   };
   connect(library, &DirectoryUi::Controller::playFolders, this, play_folders);
@@ -190,7 +193,7 @@ MainWindow::MainWindow(const QStringList &args, IPC::Instance *instance, Config:
       local_selected = dispatch->state().selectedTrack();
       local_playlist = shown;
     }
-    playlists->on_createPlaylistFromTracks(tracks, name);
+    playlists->on_createPlaylistFromTracks(tracks, name.section(QStringLiteral(" \u2215 "), -1)); // the tab shows the station, not its folder
   });
   // a station that is stopped or fails to play: back to the local playlist, on the track it was on
   connect(player, &Playback::Controller::streamStopped, playlists, &PlaylistsUi::Controller::leaveStationRequested, Qt::QueuedConnection);
@@ -1115,7 +1118,7 @@ void MainWindow::setupPlaybackDispatch() {
     const auto pl = playlists->playlistByTrackUid(uid);
     const bool several = pl != nullptr && pl->tracks().size() > 1;
     const bool shuffled = several && pl->random() == Playlist::Playlist::Random;
-    ui->prevButton->setVisible(several && (shuffled || pl->trackIndex(uid) > 0));
+    ui->prevButton->setVisible(dispatch->state().playingTrack() != 0 && pl != nullptr && !pl->trackBy(uid).isStream());
     ui->nextButton->setVisible(several && (shuffled || pl->trackIndex(uid) < pl->tracks().size() - 1));
     ui->stopButton->setVisible(pl == nullptr || !pl->trackBy(uid).isStream()); // a station has no use for it: pause already stops it
   };

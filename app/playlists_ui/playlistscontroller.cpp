@@ -108,7 +108,9 @@ namespace PlaylistsUi {
     for (const auto &pl : model->itemList()) {
       const int tab = tabs->addTab(pl->name());
       tabs->setTabToolTip(tab, pl->name());
-      if (pl->uid() == model->highlightedUid()) {
+      if (pl->tracks().size() == 1 && pl->tracks().first().isStream()) {
+        tabs->setTabIcon(tab, Icons::get(Icons::Icon::Radio)); // a station
+      } else if (pl->uid() == model->highlightedUid()) {
         tabs->setTabIcon(tab, Icons::get(Icons::Icon::Play)); // the playlist that is playing
       }
     }
@@ -356,6 +358,20 @@ namespace PlaylistsUi {
     }
 
     on_itemActivated(proxy->mapFromSource(proxy->activeModel()->itemIndex(playlist)));
+  }
+
+  void Controller::renameCurrent(const QList<QDir> &dirs) {
+    const auto pl = currentPlaylist();
+    if (pl == nullptr || dirs.isEmpty()) {
+      return;
+    }
+    QStringList names;
+    for (const auto &dir : dirs) {
+      names << proxy->activeModel()->playlistNameBy(dir);
+    }
+    pl->rename(names.join(", "));
+    refreshTabs();
+    proxy->activeModel()->persist();
   }
 
   void Controller::on_playlistChanged(const std::shared_ptr<Playlist::Playlist> pl) {

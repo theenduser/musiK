@@ -152,9 +152,12 @@ Controller::Controller(const Controls &c, quint32 stream_buffer_size, QByteArray
     }
   }
 
-  void Controller::on_controlsPrev() {
-    if (_current_track.uid() != 0) {
-      player().prev();
+  void Controller::on_controlsPrev() { // the button replays the current track
+    if (_current_track.uid() != 0 && !_current_track.isStream()) {
+      player().setPosition(0);
+      if (player().state() == MediaPlayer::PausedState) {
+        player().play();
+      }
     }
   }
 
